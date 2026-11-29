@@ -27,12 +27,29 @@ registry bus (`runtime->mod_registry()->Subscribe(name, ...)`), payload fields
   of counter milestones is the maximum value ever seen. Plain stats that read
   the loaded save (play time, gold, levels, scenario) are NOT latched; they
   track the current save.
-* **Counted** means "counted by the integration" from events since pairing:
-  it starts at 0 at first pairing and is persisted; history before pairing is
-  unrecoverable.
-* **Definitions.** Do not send `definitions`; the pack is the catalogue. Send
-  only `state`. Custom (mod) achievements (`is_custom == 1`) are ignored: their
-  ids are unstable between runs.
+* **Counted** means "counted by the integration" from events and persisted.
+  History before the first pairing is unrecoverable, but a new install seeds
+  its counts from the server state (see below), so they continue.
+* **Authoritative pack.** The pack sets `"authoritative": true`: it is the only
+  source of truth about the game, and mods are not supported by design. The
+  integration never sends `definitions` (no `rcomp_define_*`, adapter
+  `define_achievements` off) and never mirrors custom (mod) achievements
+  (`is_custom == 1`; ids above the native range). The game build keeps
+  `RCOMP_EXPORT_SYMBOLS` OFF so mods cannot reach `rcomp_*`. An id the pack does
+  not list is dropped by the server and counted in the sync reply's `ignored`;
+  the integration logs a non-zero `rcomp_get_ignored` at warn, since it means
+  a mapping bug.
+* **Server state seeding.** Once paired, the integration fetches the catalogue
+  (`rcomp_fetch_catalogue`, logged with its version) and the server state
+  (`rcomp_fetch_server_state`). It merges the state into the local counters
+  file by maximum, never lowering anything: milestones with `done` are
+  latched (keeping the server's `at`), `progress` raises `maxes`, and counted
+  stats and `area_time` keys take the larger of local and server. This covers
+  a missing or older counters file (a new PC). The server's `areas_visited` is
+  kept as a floor under the local set size. Plain stats (play time, gold,
+  levels, scenario) are not seeded: they follow the loaded save. Until the
+  seed has been applied, counted stats and `area_time` are not sent, so a fresh
+  install cannot overwrite the server's history with zeros.
 * **Time.** Windows FILETIME to Unix seconds: `ft / 10_000_000 - 11644473600`.
   For milestones without a native timestamp, `at` is the wall clock time the
   integration first saw them done.
@@ -150,6 +167,47 @@ chapter, `docs/flags.md` 4).
 | `photos_developed` | count | event `eternalsonata.photo.developed` | counted: +1 per event |
 | `items_distinct` | count | `EternalSonataGetOwnedItemCount()` | direct |
 | `encore_count` | count | `EternalSonataGetEncoreCount()` | direct |
+| `area_time` | seconds (breakdown) | event `eternalsonata.overworld.area_entered`, gameplay state | counted: whole seconds added every tick while in gameplay (battle, cutscene, or a field with the play clock running; never in menus, paused or loading), see "Time in each area" |
+
+### Time in each area
+
+`area_time` is a breakdown stat (spec 8.2): its value is an object of
+`"<group>/<area>": seconds`, fed with `rcomp_add_stat_breakdown`. The group is
+`first` while `EternalSonataGetEncoreCount() == 0` and `encore` afterwards.
+The area is the `area_id` of the last `area_entered` event whose `area_name`
+is non-empty (support and event areas keep the previous one), mapped through
+the English table in `area_names.generated.h`: the place name before the
+first colon, so "Forte City: Inn" counts as Forte City; slug rule (shared by
+`tools/gen_pack.py` and the game):
+
+1. Take the text before the first `:`, trimmed.
+2. Lowercase it and drop apostrophes.
+3. Replace each run of other characters with one `_`; strip leading and
+   trailing `_`.
+
+"Andantino's Secret Passage: Cave - North" gives `andantinos_secret_passage`;
+"Mt. Rock" gives `mt_rock`. All slugs and their display labels are the pack's
+`labels.areas` table (48 places, generated from the header). An area id that
+is not in the table (PS3 data, mods) is mapped by slugifying its `area_name`
+and sent only if that slug is in the table; otherwise nothing is sent. The
+counts are persisted in the counters file (`area_time`) and replayed at start.
+
+### Tiers
+
+Stats with `tiers` show progress to the next medal: `play_time` (1, 5, 10, 25,
+50, 100 hours), `gamerscore`, `areas_visited`, `cutscenes_watched`,
+`saves_made`, `battles_won`, `enemies_defeated`, `party_knockouts`,
+`criticals`, `parries`, `harmony_chains`, `counterattacks`, `items_used`,
+`score_pieces_found`, `piano_unlocked`, `music_unlocked`, `photos_taken` and
+`photos_developed`. The thresholds are in `tools/gen_pack.py`. Gold is the
+current purse, not an earned total, so it has none. `play_time_stat` is
+`play_time`.
+
+### Home tiles
+
+The pack's home has a "Daily progress" tile (view `timeline`). Trophies and
+achievements use the game repo's own `src/images/icon_trophies.png`; the
+Party tile uses the in-game party icon (AppKeep.bmd #104).
 
 ### Battle outcome edge detector
 

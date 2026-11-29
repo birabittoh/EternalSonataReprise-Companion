@@ -3,6 +3,8 @@
   "id": "eternalsonata",
   "title": "Eternal Sonata",
   "short_title": "Sonata",
+  "authoritative": true,
+  "play_time_stat": "play_time",
   "screenshot_variants": [
     "full"
   ],
@@ -57,6 +59,58 @@
       "order": 7
     }
   ],
+  "labels": {
+    "areas": {
+      "adagio_swamp": "Adagio Swamp",
+      "agogo_forest": "Agogo Forest",
+      "agogo_village": "Agogo Village",
+      "andante": "Andante",
+      "andantinos_secret_passage": "Andantino's Secret Passage",
+      "aria_temple": "Aria Temple",
+      "baroque_castle": "Baroque Castle",
+      "baroque_city": "Baroque City",
+      "baroque_ship": "Baroque Ship",
+      "cabasa_bridge": "Cabasa Bridge",
+      "cantabile_inn": "Cantabile Inn",
+      "celesta_forest": "Celesta Forest",
+      "cello_tree": "Cello Tree",
+      "chorus_plains": "Chorus Plains",
+      "church_of_ezi": "Church of EZI",
+      "cowbell_heights": "Cowbell Heights",
+      "double_reed_tower": "Double Reed Tower",
+      "elegy_of_the_moon": "Elegy of the Moon",
+      "fort_fermata": "Fort Fermata",
+      "forte_castle": "Forte Castle",
+      "forte_city": "Forte City",
+      "game_clear_data": "Game Clear Data",
+      "glissando_cliffs": "Glissando Cliffs",
+      "go_where": "Go where?",
+      "hanon_hills": "Hanon Hills",
+      "heavens_mirror_field": "Heaven's Mirror Field",
+      "heavens_mirror_forest": "Heaven's Mirror Forest",
+      "hourglass_road": "Hourglass Road",
+      "lake_reverb": "Lake Reverb",
+      "lament": "Lament",
+      "lento_cemetery": "Lento Cemetery",
+      "mandolin_church_catacombs": "Mandolin Church Catacombs",
+      "mandolin_church_grotto": "Mandolin Church Grotto",
+      "mt_rock": "Mt. Rock",
+      "mysterious_unison": "Mysterious Unison",
+      "noise_dunes": "Noise Dunes",
+      "path_to_tenuto": "Path to Tenuto",
+      "pirate_ship": "Pirate Ship",
+      "pirate_ship_dolce": "Pirate Ship Dolce",
+      "ritardando": "Ritardando",
+      "ritardando_sewers": "Ritardando Sewers",
+      "sharp_mountains": "Sharp Mountains",
+      "tenuto_village": "Tenuto Village",
+      "to_coda_ruins": "To Coda Ruins",
+      "top_floor": "Top Floor",
+      "wah_lava_cave": "Wah Lava Cave",
+      "woodblock_groves": "Woodblock Groves",
+      "xylophone_tower": "Xylophone Tower"
+    }
+  },
   "milestones": [
     {
       "id": "chapter_1",
@@ -767,7 +821,15 @@
       "title": "Play time",
       "unit": "seconds",
       "category": "general",
-      "order": 0
+      "order": 0,
+      "tiers": [
+        3600,
+        18000,
+        36000,
+        90000,
+        180000,
+        360000
+      ]
     },
     {
       "id": "chapter",
@@ -784,256 +846,382 @@
       "order": 20
     },
     {
+      "id": "area_time",
+      "title": "Time in each area",
+      "unit": "seconds",
+      "category": "general",
+      "order": 30,
+      "breakdown": {
+        "labels": "areas",
+        "groups": {
+          "first": "First play",
+          "encore": "Encore"
+        }
+      }
+    },
+    {
       "id": "gold",
       "title": "Gold",
       "unit": "currency",
       "category": "general",
-      "order": 30
+      "order": 40
     },
     {
       "id": "gamerscore",
       "title": "Gamerscore",
       "unit": "count",
       "category": "general",
-      "order": 40
+      "order": 50,
+      "tiers": [
+        100,
+        250,
+        500,
+        750,
+        1000
+      ]
     },
     {
       "id": "areas_visited",
       "title": "Areas entered",
       "unit": "count",
       "category": "general",
-      "order": 50
+      "order": 60,
+      "tiers": [
+        10,
+        25,
+        50,
+        100,
+        200
+      ]
     },
     {
       "id": "cutscenes_watched",
       "title": "Cutscenes watched",
       "unit": "count",
       "category": "general",
-      "order": 60
+      "order": 70,
+      "tiers": [
+        10,
+        25,
+        50,
+        100,
+        250
+      ]
     },
     {
       "id": "saves_made",
       "title": "Saves made",
       "unit": "count",
       "category": "general",
-      "order": 70
+      "order": 80,
+      "tiers": [
+        5,
+        10,
+        25,
+        50,
+        100
+      ]
     },
     {
       "id": "party_level",
       "title": "Party Level",
       "unit": "raw",
       "category": "party",
-      "order": 80
+      "order": 90
     },
     {
       "id": "highest_level",
       "title": "Highest character level",
       "unit": "raw",
       "category": "party",
-      "order": 90
+      "order": 100
     },
     {
       "id": "level_allegretto",
       "title": "Allegretto level",
       "unit": "raw",
       "category": "party",
-      "order": 100
+      "order": 110
     },
     {
       "id": "level_polka",
       "title": "Polka level",
       "unit": "raw",
       "category": "party",
-      "order": 110
+      "order": 120
     },
     {
       "id": "level_beat",
       "title": "Beat level",
       "unit": "raw",
       "category": "party",
-      "order": 120
+      "order": 130
     },
     {
       "id": "level_frederic",
       "title": "Frederic level",
       "unit": "raw",
       "category": "party",
-      "order": 130
+      "order": 140
     },
     {
       "id": "level_viola",
       "title": "Viola level",
       "unit": "raw",
       "category": "party",
-      "order": 140
+      "order": 150
     },
     {
       "id": "level_salsa",
       "title": "Salsa level",
       "unit": "raw",
       "category": "party",
-      "order": 150
+      "order": 160
     },
     {
       "id": "level_jazz",
       "title": "Jazz level",
       "unit": "raw",
       "category": "party",
-      "order": 160
+      "order": 170
     },
     {
       "id": "level_falsetto",
       "title": "Falsetto level",
       "unit": "raw",
       "category": "party",
-      "order": 170
+      "order": 180
     },
     {
       "id": "level_claves",
       "title": "Claves level",
       "unit": "raw",
       "category": "party",
-      "order": 180
+      "order": 190
     },
     {
       "id": "level_march",
       "title": "March level",
       "unit": "raw",
       "category": "party",
-      "order": 190
+      "order": 200
     },
     {
       "id": "battles_started",
       "title": "Battles started",
       "unit": "count",
       "category": "battle",
-      "order": 200
+      "order": 210
     },
     {
       "id": "battles_won",
       "title": "Battles won",
       "unit": "count",
       "category": "battle",
-      "order": 210
+      "order": 220,
+      "tiers": [
+        10,
+        50,
+        100,
+        250,
+        500,
+        1000
+      ]
     },
     {
       "id": "battles_lost",
       "title": "Defeats",
       "unit": "count",
       "category": "battle",
-      "order": 220
+      "order": 230
     },
     {
       "id": "battles_fled",
       "title": "Battles escaped",
       "unit": "count",
       "category": "battle",
-      "order": 230
+      "order": 240
     },
     {
       "id": "enemies_defeated",
       "title": "Enemies defeated",
       "unit": "count",
       "category": "battle",
-      "order": 240
+      "order": 250,
+      "tiers": [
+        50,
+        250,
+        1000,
+        2500,
+        5000
+      ]
     },
     {
       "id": "party_knockouts",
       "title": "Party members knocked out",
       "unit": "count",
       "category": "battle",
-      "order": 250
+      "order": 260,
+      "tiers": [
+        10,
+        50,
+        100,
+        250
+      ]
     },
     {
       "id": "criticals",
       "title": "Critical hits",
       "unit": "count",
       "category": "battle",
-      "order": 260
+      "order": 270,
+      "tiers": [
+        10,
+        50,
+        100,
+        500,
+        1000
+      ]
     },
     {
       "id": "parries",
       "title": "Parries",
       "unit": "count",
       "category": "battle",
-      "order": 270
+      "order": 280,
+      "tiers": [
+        10,
+        50,
+        100,
+        250,
+        500
+      ]
     },
     {
       "id": "harmony_chains",
       "title": "Harmony Chains",
       "unit": "count",
       "category": "battle",
-      "order": 280
+      "order": 290,
+      "tiers": [
+        10,
+        50,
+        100,
+        250
+      ]
     },
     {
       "id": "counterattacks",
       "title": "Counterattacks",
       "unit": "count",
       "category": "battle",
-      "order": 290
+      "order": 300,
+      "tiers": [
+        10,
+        50,
+        100,
+        250
+      ]
     },
     {
       "id": "items_used",
       "title": "Items used in battle",
       "unit": "count",
       "category": "battle",
-      "order": 300
+      "order": 310,
+      "tiers": [
+        10,
+        25,
+        50,
+        100,
+        250
+      ]
     },
     {
       "id": "score_pieces_found",
       "title": "Score Pieces found",
       "unit": "count",
       "category": "scorepieces",
-      "order": 310
+      "order": 320,
+      "tiers": [
+        8,
+        16,
+        24,
+        32
+      ]
     },
     {
       "id": "piano_unlocked",
       "title": "Piano pieces unlocked",
       "unit": "count",
       "category": "music",
-      "order": 320
+      "order": 330,
+      "tiers": [
+        1,
+        3,
+        5,
+        7
+      ]
     },
     {
       "id": "music_unlocked",
       "title": "Music tracks unlocked",
       "unit": "count",
       "category": "music",
-      "order": 330
+      "order": 340,
+      "tiers": [
+        10,
+        25,
+        40,
+        62
+      ]
     },
     {
       "id": "photos_in_album",
       "title": "Photos in the album",
       "unit": "count",
       "category": "photos",
-      "order": 340
+      "order": 350
     },
     {
       "id": "photos_taken",
       "title": "Photos taken",
       "unit": "count",
       "category": "photos",
-      "order": 350
+      "order": 360,
+      "tiers": [
+        5,
+        10,
+        25,
+        50,
+        100
+      ]
     },
     {
       "id": "photos_developed",
       "title": "Photos developed",
       "unit": "count",
       "category": "photos",
-      "order": 360
+      "order": 370,
+      "tiers": [
+        5,
+        10,
+        25
+      ]
     },
     {
       "id": "items_distinct",
       "title": "Distinct items owned",
       "unit": "count",
       "category": "general",
-      "order": 370
+      "order": 380
     },
     {
       "id": "encore_count",
       "title": "Encore count",
       "unit": "count",
       "category": "encore",
-      "order": 380
+      "order": 390
     }
   ],
   "achievements": [
@@ -1042,154 +1230,176 @@
       "title": "Raindrops",
       "description": "Chapter 1 Raindrops has been completed.",
       "gamerscore": 10,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "2",
       "title": "Revolution",
       "description": "Chapter 2 Revolution has been completed.",
       "gamerscore": 10,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "3",
       "title": "Fantaisie-Impromptu",
       "description": "Chapter 3 Fantaisie-Impromptu has been completed.",
       "gamerscore": 10,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "4",
       "title": "Grande Valse Brilliante",
       "description": "Chapter 4 Grande Valse Brilliante has been completed.",
       "gamerscore": 10,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "5",
       "title": "Nocturne",
       "description": "Chapter 5 Nocturne has been completed.",
       "gamerscore": 10,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "6",
       "title": "Tristesse",
       "description": "Chapter 6 Tristesse has been completed.",
       "gamerscore": 10,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "7",
       "title": "Heroic",
       "description": "Chapter 7 Heroic has been completed.",
       "gamerscore": 10,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "8",
       "title": "Heaven's Mirror",
       "description": "Final Chapter Heaven's Mirror has been completed.",
       "gamerscore": 10,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "9",
       "title": "Grand Finale",
       "description": "Final Chapter Heaven's Mirror has been completed with all characters remaining.",
       "gamerscore": 70,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "10",
       "title": "Unlocked Party Level 2",
       "description": "Party Level 2 can now be selected.",
       "gamerscore": 10,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "11",
       "title": "Unlocked Party Level 3",
       "description": "Party Level 3 can now be selected.",
       "gamerscore": 10,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "12",
       "title": "Unlocked Party Level 4",
       "description": "Party Level 4 can now be selected.",
       "gamerscore": 10,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "13",
       "title": "Unlocked Party Level 5",
       "description": "Party Level 5 can now be selected.",
       "gamerscore": 10,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "14",
       "title": "Unlocked Party Level 6",
       "description": "Party Level 6 can now be selected.",
       "gamerscore": 20,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "15",
       "title": "Hero's Gate",
       "description": "The Hero's Gate has been opened.",
       "gamerscore": 30,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "16",
       "title": "Rondo's Return",
       "description": "Rondo has been defeated in Unison.",
       "gamerscore": 50,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "17",
       "title": "Claves's Resurrection",
       "description": "Unison has been completed and Claves has been resurrected.",
       "gamerscore": 50,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "18",
       "title": "Soul Released",
       "description": "The soul of Chord, the first mineral powder test subject, has been released.",
       "gamerscore": 79,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "19",
       "title": "Xylophone's Treasure",
       "description": "The hidden treasure in the secret room on the top floor of Xylophone Tower has been acquired.",
       "gamerscore": 80,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "20",
       "title": "Pirates' Treasure",
       "description": "The mystery behind the the pirates' treasure has been solved and the treasure has been acquired.",
       "gamerscore": 80,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "21",
       "title": "Score Piece Collector",
       "description": "All the score pieces scattered throughout the world have been collected.",
       "gamerscore": 100,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     },
     {
       "id": "22",
       "title": "EZI Worshipper",
       "description": "All the items related to EZI have been collected.",
       "gamerscore": 321,
-      "secret": true
+      "secret": true,
+      "icon": "assets/icons/trophies.png"
     }
   ],
   "maps": [],
@@ -1206,6 +1416,12 @@
         "title": "Overview",
         "icon": "assets/icons/overview.png",
         "style": "dark"
+      },
+      {
+        "view": "timeline",
+        "title": "Daily progress",
+        "icon": "assets/icons/daily.png",
+        "style": "light"
       },
       {
         "view": "goals",

@@ -5,10 +5,44 @@ in docs/mapping.md; keep the two in step.
 Native achievements come from tools/achievements.json, extracted from the
 game's xlast.generated.h (title, description, gamerscore, secret).
 """
+import argparse
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+AREA_HEADER = ROOT.parent / "EternalSonataReprise" / "src" / "area_names.generated.h"
+
+
+def area_slug(name):
+    """Area key: the place name before the first colon, lowercased, apostrophes
+    dropped, other runs of non-alphanumerics as one underscore. The game
+    implements the same rule (companion_system.cpp); keep them identical."""
+    place = name.split(":")[0].strip().lower().replace("'", "")
+    return re.sub(r"[^a-z0-9]+", "_", place).strip("_")
+
+
+def load_areas(header):
+    """slug -> display label from the game's English area table. Sub areas
+    ("Forte City: Inn") fold into their place; unnamed event areas are skipped."""
+    if not header.is_file():
+        raise SystemExit(f"gen_pack: {header} not found; pass --area-header")
+    text = header.read_text(encoding="utf-8")
+    labels = {}
+    for _, name in re.findall(r'\{"([^"]+)", "((?:[^"\\]|\\.)*)"\}', text):
+        if not name:
+            continue
+        slug = area_slug(name)
+        label = name.split(":")[0].strip()
+        if labels.setdefault(slug, label) != label:
+            raise SystemExit(f"gen_pack: area slug {slug!r} collides: {labels[slug]!r} vs {label!r}")
+    return dict(sorted(labels.items(), key=lambda kv: kv[1].lower()))
+
+
+_ap = argparse.ArgumentParser()
+_ap.add_argument("--area-header", type=Path, default=AREA_HEADER)
+ARGS = _ap.parse_args()
+AREAS = load_areas(ARGS.area_header)
 
 CHAPTERS = [
     ("Raindrops", False), ("Revolution", False), ("Fantaisie-Impromptu", False),
@@ -83,13 +117,43 @@ m("encore_3", "Encore, again", "Reach Encore 3.", "encore", 0, True)
 stats = []
 
 
-def s(id, title, unit, cat):
-    stats.append({"id": id, "title": title, "unit": unit, "category": cat, "order": len(stats) * 10})
+# Thresholds the app counts up to ("to the next medal").
+HOUR = 3600
+TIERS = {
+    "play_time": [HOUR, 5 * HOUR, 10 * HOUR, 25 * HOUR, 50 * HOUR, 100 * HOUR],
+    "gamerscore": [100, 250, 500, 750, 1000],
+    "areas_visited": [10, 25, 50, 100, 200],
+    "cutscenes_watched": [10, 25, 50, 100, 250],
+    "saves_made": [5, 10, 25, 50, 100],
+    "battles_won": [10, 50, 100, 250, 500, 1000],
+    "enemies_defeated": [50, 250, 1000, 2500, 5000],
+    "party_knockouts": [10, 50, 100, 250],
+    "criticals": [10, 50, 100, 500, 1000],
+    "parries": [10, 50, 100, 250, 500],
+    "harmony_chains": [10, 50, 100, 250],
+    "counterattacks": [10, 50, 100, 250],
+    "items_used": [10, 25, 50, 100, 250],
+    "score_pieces_found": [8, 16, 24, 32],
+    "piano_unlocked": [1, 3, 5, 7],
+    "music_unlocked": [10, 25, 40, 62],
+    "photos_taken": [5, 10, 25, 50, 100],
+    "photos_developed": [5, 10, 25],
+}
+
+
+def s(id, title, unit, cat, **extra):
+    stat = {"id": id, "title": title, "unit": unit, "category": cat, "order": len(stats) * 10}
+    if id in TIERS:
+        stat["tiers"] = TIERS.pop(id)
+    stat.update(extra)
+    stats.append(stat)
 
 
 s("play_time", "Play time", "seconds", "general")
 s("chapter", "Current chapter", "raw", "general")
 s("scenario", "Scenario counter", "raw", "general")
+s("area_time", "Time in each area", "seconds", "general",
+  breakdown={"labels": "areas", "groups": {"first": "First play", "encore": "Encore"}})
 s("gold", "Gold", "currency", "general")
 s("gamerscore", "Gamerscore", "count", "general")
 s("areas_visited", "Areas entered", "count", "general")
@@ -119,10 +183,13 @@ s("photos_developed", "Photos developed", "count", "photos")
 s("items_distinct", "Distinct items owned", "count", "general")
 s("encore_count", "Encore count", "count", "encore")
 
+assert not TIERS, f"tiers for unknown stats: {sorted(TIERS)}"
+
 ach = []
 for a in json.load(open(ROOT / "tools" / "achievements.json")):
     ach.append({"id": a["id"], "title": a["t"], "description": a["d"],
-                "gamerscore": int(a["c"]), "secret": a["sec"] == "false"})
+                "gamerscore": int(a["c"]), "secret": a["sec"] == "false",
+                "icon": "assets/icons/trophies.png"})
 ach.sort(key=lambda a: int(a["id"]))
 
 # Art comes from tools/extract_assets.py into pack/assets/ (gitignored).
@@ -139,6 +206,7 @@ home = {
     "tile_frame": {"light": "assets/frame_light.png", "dark": "assets/frame_dark.png"},
     "tiles": [
         tile("overview", "Overview", "overview", "dark"),
+        tile("timeline", "Daily progress", "daily", "light"),
         tile("goals", "Story", "goals", "light", "story"),
         tile("party", "Party", "party", "dark"),
         tile("goals", "Score Pieces", "scorepieces", "dark", "scorepieces"),
@@ -157,11 +225,14 @@ pack = {
     "id": "eternalsonata",
     "title": "Eternal Sonata",
     "short_title": "Sonata",
+    "authoritative": True,
+    "play_time_stat": "play_time",
     "screenshot_variants": ["full"],
     "icon": "icon-512.png",
     "theme": {"primary": "#4a5cc0", "accent": "#e9bc5c", "background": "#0b0e26",
               "surface": "#151a40", "text": "#f6f0e1", "font": "Cormorant Garamond"},
     "categories": [{"id": i, "title": t, "order": o} for i, t, o in categories],
+    "labels": {"areas": AREAS},
     "milestones": ms,
     "stats": stats,
     "achievements": ach,
@@ -169,4 +240,4 @@ pack = {
     "home": home,
 }
 (ROOT / "pack" / "pack.json").write_text(json.dumps(pack, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-print(len(ms), "milestones,", len(stats), "stats,", len(ach), "achievements")
+print(len(ms), "milestones,", len(stats), "stats,", len(ach), "achievements,", len(AREAS), "areas")

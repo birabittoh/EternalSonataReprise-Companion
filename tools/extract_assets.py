@@ -11,7 +11,10 @@ minute because the codec is pure Python.
 
 Sources (texture ordinals are positions of NTEX chunks in file order):
   title.bmd    #14 night sky (background), #20 logo
-  AppKeep.bmd  #63..66 frame and parchment art, menu icons (see ICONS)
+  AppKeep.bmd  #63..66 frame and parchment art, menu icons (see ICONS):
+               #104 three figures (party), #88 red book (daily progress)
+  src/images/icon_trophies.png  the game repo's trophy icon (trophies tile and
+               the default achievement icon)
 """
 import argparse
 import importlib.util
@@ -34,16 +37,18 @@ ICONS = {
     "goals": (8, (128, 128)),
     "scorepieces": (105, (64, 64)),
     "music": (107, (64, 64)),
-    "party": (128, (256, 256)),
+    "party": (104, (64, 64)),
+    "daily": (88, (48, 48)),
     "battle": (258, (64, 64)),
     "photos": (237, (64, 64)),
-    "trophies": (257, (128, 128)),
     "stats": (103, (64, 64)),
     "community": (240, (64, 64)),
     "settings": (109, (64, 64)),
 }
 FRAME_ART = {"frame": 65, "parchment": 66, "pattern": 64}
 TITLE_SKY, TITLE_LOGO = 14, 20
+# The project's own trophy art, read from the game repo (not in the game data).
+TROPHY_SRC = Path("src") / "images" / "icon_trophies.png"
 
 ICON_SIZE = 192
 ICON_FIT = 152          # content box inside the icon canvas
@@ -203,6 +208,11 @@ def main():
 
     for key, (idx, size) in ICONS.items():
         save_png(make_icon(tex(keep, "AppKeep.bmd", idx, size)), out / "icons" / f"{key}.png")
+
+    trophy = args.scripts_dir.resolve().parent / TROPHY_SRC
+    if not trophy.is_file():
+        fail(f"{trophy} not found; pass --scripts-dir (EternalSonataReprise/scripts)")
+    save_png(make_icon(Image.open(trophy).convert("RGBA")), out / "icons" / "trophies.png")
 
     print(f"wrote {out}")
 

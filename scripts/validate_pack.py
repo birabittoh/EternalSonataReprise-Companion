@@ -13,7 +13,7 @@ from pathlib import Path
 ID_RE = re.compile(r"^[a-z0-9_.:-]{1,64}$")
 UNITS = {"count", "seconds", "currency", "percent", "distance", "raw"}
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
-VIEWS = {"overview", "goals", "stats", "trophies", "photos", "map", "community", "party", "settings"}
+VIEWS = {"overview", "goals", "stats", "trophies", "photos", "map", "community", "party", "settings", "timeline"}
 STYLES = {"light", "dark"}
 errors = []
 warnings = []
@@ -126,7 +126,28 @@ def main():
         mk = m.get("marker")
         if mk and mk.get("map_id") not in maps:
             err(f"milestone {m['id']}: marker map {mk.get('map_id')!r} not defined")
+    tables = pack.get("labels", {})
+    for name, table in tables.items():
+        if not isinstance(table, dict) or not all(
+                ID_RE.match(k) and isinstance(v, str) and v for k, v in table.items()):
+            err(f"labels.{name}: must map ids to non-empty strings")
+    if pack.get("authoritative") is not True:
+        err("authoritative must be true: mods are not supported by the companion")
+    if pack.get("play_time_stat") not in st:
+        err(f"play_time_stat {pack.get('play_time_stat')!r} is not a stat")
     for s in pack.get("stats", []):
+        tiers = s.get("tiers")
+        if tiers is not None and (not tiers or any(
+                not isinstance(v, (int, float)) or v <= 0 for v in tiers)
+                or tiers != sorted(set(tiers))):
+            err(f"stat {s['id']}: tiers must be ascending positive numbers")
+        bd = s.get("breakdown")
+        if bd is not None:
+            if bd.get("labels") not in tables:
+                err(f"stat {s['id']}: breakdown labels table {bd.get('labels')!r} not found")
+            for g in bd.get("groups", {}):
+                if not ID_RE.match(g):
+                    err(f"stat {s['id']}: bad breakdown group {g!r}")
         if s.get("unit") not in UNITS:
             err(f"stat {s['id']}: bad unit {s.get('unit')!r}")
         if s.get("category") not in cats:
@@ -134,8 +155,8 @@ def main():
     for a in pack.get("achievements", []):
         if not isinstance(a.get("gamerscore", 0), int):
             err(f"achievement {a['id']}: gamerscore not an int")
-        if a.get("icon") and not (root / a["icon"]).is_file():
-            err(f"achievement {a['id']}: icon {a['icon']} missing")
+        if a.get("icon"):
+            check_asset(root, f"achievement {a['id']}", a["icon"])
     for mp in pack.get("maps", []):
         if not (root / mp.get("image", "")).is_file():
             err(f"map {mp['id']}: image missing")
