@@ -928,95 +928,109 @@
       "order": 230
     },
     {
+      "id": "enemies_defeated",
+      "title": "Enemies defeated",
+      "unit": "count",
+      "category": "battle",
+      "order": 240
+    },
+    {
+      "id": "party_knockouts",
+      "title": "Party members knocked out",
+      "unit": "count",
+      "category": "battle",
+      "order": 250
+    },
+    {
       "id": "criticals",
       "title": "Critical hits",
       "unit": "count",
       "category": "battle",
-      "order": 240
+      "order": 260
     },
     {
       "id": "parries",
       "title": "Parries",
       "unit": "count",
       "category": "battle",
-      "order": 250
+      "order": 270
     },
     {
       "id": "harmony_chains",
       "title": "Harmony Chains",
       "unit": "count",
       "category": "battle",
-      "order": 260
+      "order": 280
     },
     {
       "id": "counterattacks",
       "title": "Counterattacks",
       "unit": "count",
       "category": "battle",
-      "order": 270
+      "order": 290
     },
     {
       "id": "items_used",
       "title": "Items used in battle",
       "unit": "count",
       "category": "battle",
-      "order": 280
+      "order": 300
     },
     {
       "id": "score_pieces_found",
       "title": "Score Pieces found",
       "unit": "count",
       "category": "scorepieces",
-      "order": 290
+      "order": 310
     },
     {
       "id": "piano_unlocked",
       "title": "Piano pieces unlocked",
       "unit": "count",
       "category": "music",
-      "order": 300
+      "order": 320
     },
     {
       "id": "music_unlocked",
       "title": "Music tracks unlocked",
       "unit": "count",
       "category": "music",
-      "order": 310
+      "order": 330
     },
     {
       "id": "photos_in_album",
       "title": "Photos in the album",
       "unit": "count",
       "category": "photos",
-      "order": 320
+      "order": 340
     },
     {
       "id": "photos_taken",
       "title": "Photos taken",
       "unit": "count",
       "category": "photos",
-      "order": 330
+      "order": 350
     },
     {
       "id": "photos_developed",
       "title": "Photos developed",
       "unit": "count",
       "category": "photos",
-      "order": 340
+      "order": 360
     },
     {
       "id": "items_distinct",
       "title": "Distinct items owned",
       "unit": "count",
       "category": "general",
-      "order": 350
+      "order": 370
     },
     {
       "id": "encore_count",
       "title": "Encore count",
       "unit": "count",
       "category": "encore",
-      "order": 360
+      "order": 380
     }
   ],
   "achievements": [

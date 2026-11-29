@@ -1,0 +1,221 @@
+# Mapping: pack ids to game API
+
+Binding contract for the integration. Every id in `pack/pack.json` is listed
+here with the call or event that feeds it; the integration must send exactly
+these ids and no others for pack entries. Function names are the C exports of
+`EternalSonataReprise/src/api/*.h` (resolve with `GetProcAddress` /
+`dlsym` on the host executable, null-check each, check the ABI version of the
+flag API is at least 3, party at least 2). Events are names on the mod
+registry bus (`runtime->mod_registry()->Subscribe(name, ...)`), payload fields
+`u64`, `f64`, `bytes`.
+
+## 0. Ground rules
+
+* **Availability.** Before a save is loaded the readers return negative errors
+  (`ETERNALSONATA_*_ERR_UNAVAILABLE`, or the system's `Is...Available()` is 0).
+  Treat any negative return as "no value": send nothing for that id, and set
+  `session.playing = false` while the party, flag and item systems are all
+  unavailable.
+* **Polling.** One poll tick of 1 Hz for everything under "poll" below (all are
+  plain guest memory reads). Events are handled immediately. Achievements poll
+  at 2 Hz so the auto screenshot lands while the toast is still up. The
+  battle outcome edge detector needs every frame (see 4).
+* **Latching.** A milestone's `done` is sticky: once true the integration
+  never sends it false again, even if the player loads an older save, because
+  the companion tracks the player, not a save slot. Store the latch set and
+  all counted values in `<data_dir>/eternalsonata_counters.json`. `progress`
+  of counter milestones is the maximum value ever seen. Plain stats that read
+  the loaded save (play time, gold, levels, scenario) are NOT latched; they
+  track the current save.
+* **Counted** means "counted by the integration" from events since pairing:
+  it starts at 0 at first pairing and is persisted; history before pairing is
+  unrecoverable.
+* **Definitions.** Do not send `definitions`; the pack is the catalogue. Send
+  only `state`. Custom (mod) achievements (`is_custom == 1`) are ignored: their
+  ids are unstable between runs.
+* **Time.** Windows FILETIME to Unix seconds: `ft / 10_000_000 - 11644473600`.
+  For milestones without a native timestamp, `at` is the wall clock time the
+  integration first saw them done.
+
+## 1. Achievements
+
+| Pack ids | Source |
+|---|---|
+| `1` to `22` (all native) | `EternalSonataGetAchievements(buf, 32)` at 2 Hz, skipping `is_custom`. `unlocked` gives `{unlocked, at}`; `at` = `unlocked_at` converted from FILETIME. The id is `id` stringified. |
+
+There is no unlock event in the achievement API. Detect the AUTO screenshot
+trigger as a 0 to 1 edge of `unlocked` between two polls; the first snapshot
+after a save loads is a baseline and never triggers (profile unlocks are
+restored silently). Native ids: 1 to 7 chapter clears, 8 final chapter, 9 full
+party clear, 10 to 14 Party Level unlocks, 15 Hero's Gate, 16 and 17 and 18
+Unison and soul releases, 19 and 20 treasures, 21 Score Piece collector, 22
+EZI items. All native ones are `secret` in the pack because the game's XLAST
+has `showUnachieved="false"` for every one (and the API reports `secret = 1`).
+
+## 2. Milestones
+
+Let `S = EternalSonataGetScenarioCounter()` and `C = S / 1000` (integer
+division; the chapter the save slot shows, 0 is the prologue, 8 the final
+chapter, `docs/flags.md` 4).
+
+### Story
+
+| Id | API | Done when |
+|---|---|---|
+| `chapter_1` .. `chapter_8` | `EternalSonataGetScenarioCounter` (poll) and event `eternalsonata.flags.scenario.changed` (`f64` = new counter) | `C >= k` |
+| `game_clear` | `EternalSonataGetAchievement(8)`, `EternalSonataGetEncoreCount`, `EternalSonataGetSaveLocation`, `EternalSonataGetSaveSlotEncoreState(slot)` for slots 0..9 (poll once at start and after each `eternalsonata.save.completed`) | achievement 8 unlocked, OR encore count `>= 1`, OR save location `== ETERNALSONATA_SAVE_LOCATION_GAME_CLEAR (1)`, OR any slot reports a nonzero encore state |
+| `level_99` | `EternalSonataGetCharacterStats(c, &st)` for `c` 1..10 in party | any `st.level >= 99` (`ETERNALSONATA_LEVEL_MAX`) |
+
+### Party
+
+| Id | API | Done when / progress |
+|---|---|---|
+| `joined_allegretto` .. `joined_march` (ids by `ETERNALSONATA_CHAR_*` 1..10: allegretto, polka, beat, frederic, viola, salsa, jazz, falsetto, claves, march) | `EternalSonataIsCharacterInParty(c)` (poll) | returns 1 (latched; a member who later leaves stays done) |
+| `party_roster` (total 10) | same | `progress` = number of `joined_*` latched |
+
+### Score Pieces
+
+| Id | API | Done when |
+|---|---|---|
+| `score_pieces` (total 32) | `EternalSonataGetScorePieceCount()` (poll), event `eternalsonata.item.gained` for fast refresh | `progress = max(latched, count)`; done at 32 |
+| `score_piece_01` .. `score_piece_32` | `EternalSonataIsScorePieceUnlocked(n)` | returns 1 (latched) |
+
+### Music and Piano
+
+| Id | API | Done when |
+|---|---|---|
+| `piano_raindrops`, `piano_revolution`, `piano_fantaisie_impromptu`, `piano_grande_valse_brillante`, `piano_nocturne`, `piano_tristesse`, `piano_heroic` | `EternalSonataGetPianoMusicCount()` then `EternalSonataGetPianoMusic(i, &p)` for each `i`; key by `p.flag_id`, never by index: 80 raindrops, 81 revolution, 82 fantaisie_impromptu, 83 grande_valse_brillante, 84 nocturne, 85 tristesse, 86 heroic. Refresh on `eternalsonata.pianomusic.unlocked` | `p.unlocked_saved == 1` (the session-only bit is not a collected piece). Ignore flag 88 (Little Dog Waltz, PS3 data only) |
+| `piano_all` (total 7) | same | `progress` = latched `piano_*` count; done at 7 |
+| `music_event` (22), `music_field` (31), `music_battle` (9) | `EternalSonataGetMusicTracks(buf, 66, tab)` for tab 0 (Event), 1 (Field), 2 (Battle); refresh on `eternalsonata.music.unlocked` | `progress = max(latched, count of unlocked in that tab)`; done at total. Unlisted tracks (ids 2, 6, 51, 66) are in no tab and ignored |
+
+### Photography
+
+| Id | API | Done when |
+|---|---|---|
+| `photo_first` | event `eternalsonata.photo.added`, or `EternalSonataGetPhotoCount() >= 1` | first time seen |
+| `photo_developed` | event `eternalsonata.photo.developed`, or any photo from `EternalSonataGetPhotos` with `is_developed == 1` | first time seen |
+| `photo_best` | `EternalSonataGetPhotos(buf, 12)` (poll) | any `rank == ETERNALSONATA_PHOTO_RANK_BEST` (latched) |
+| `photo_album_full` (total 12) | `EternalSonataGetPhotoCount()` | `progress = max(latched, count)`; done at 12 (`ETERNALSONATA_PHOTO_CAPACITY`) |
+
+### Battle
+
+| Id | API | Done when |
+|---|---|---|
+| `first_battle` | `EternalSonataIsBattleActive()` rising edge (see "Battle outcome edge detector") | first edge |
+| `first_victory` | battle outcome edge (see "Battle outcome edge detector") | first win |
+| `battles_won_100` (total 100) | counted `battles_won` | `progress = min(100, battles_won)` |
+| `first_harmony_chain` | event `eternalsonata.battle.harmony_chain` (payload `EternalSonataBattleAction`, `actor_kind == ETERNALSONATA_BATTLE_ACTOR_PARTY`) | first event |
+| `first_parry` | event `eternalsonata.battle.parry` (payload `EternalSonataBattleEffect`) | `target_kind == PARTY` (the player parried) |
+| `first_critical` | event `eternalsonata.battle.critical` | `source_kind == PARTY` |
+| `first_counterattack` | event `eternalsonata.battle.counterattack` (payload `EternalSonataBattleAction`) | `actor_kind == PARTY` |
+
+### Encore
+
+| Id | API | Done when |
+|---|---|---|
+| `encore_1` | `EternalSonataGetEncoreCount()` (poll), event `eternalsonata.flags.encorecount.changed` | `>= 1` |
+| `encore_3` | same | `>= 3` |
+
+## 3. Stats
+
+| Id | Unit | API | Computation |
+|---|---|---|---|
+| `play_time` | seconds | `EternalSonataGetPlayTime()` | direct (whole seconds of the loaded save) |
+| `chapter` | raw | `EternalSonataGetScenarioCounter()` | `S / 1000` |
+| `scenario` | raw | same | `S` |
+| `gold` | currency | `EternalSonataGetGold()` | direct |
+| `gamerscore` | count | `EternalSonataGetAchievements` | sum of `gamerscore` over unlocked native entries (max 1000) |
+| `areas_visited` | count | event `eternalsonata.overworld.area_entered` (`bytes` = `EternalSonataOverworldEvent`) | counted: size of the persisted set of distinct `area_id` whose `area_name` is non-empty |
+| `cutscenes_watched` | count | event `eternalsonata.cutscene.ended` | counted: +1 per event |
+| `saves_made` | count | event `eternalsonata.save.completed` | counted: +1 per event |
+| `party_level` | raw | `EternalSonataGetPartyLevel()` | direct (the 1 to 6 Party Level) |
+| `highest_level` | raw | `EternalSonataGetCharacterStats` | max `level` over characters in party |
+| `level_allegretto` .. `level_march` | raw | `EternalSonataGetCharacterStats(c, &st)` | `st.level` while `IsCharacterInParty(c)` and the call returns `>= 0`; otherwise keep the last value (omit the key if never seen) |
+| `battles_started` | count | `EternalSonataIsBattleActive()` | counted: +1 per rising edge |
+| `battles_won` | count | `EternalSonataGetBattleState` | counted: +1 when a battle ends with `fsm_state == ETERNALSONATA_BATTLE_FSM_ENDING (18)` |
+| `battles_lost` | count | same | counted: `fsm_state == FSM_DEFEAT (15)` |
+| `battles_fled` | count | same | counted: `fsm_state == FSM_ESCAPED (16)` |
+| `enemies_defeated` | count | event `eternalsonata.battle.down` (`bytes` = `EternalSonataBattleDown`) | counted: `target_kind == ETERNALSONATA_BATTLE_ACTOR_ENEMY`; do not count `revived` back out |
+| `party_knockouts` | count | same event | counted: `target_kind == ETERNALSONATA_BATTLE_ACTOR_PARTY` |
+| `criticals` | count | event `eternalsonata.battle.critical` | counted: `source_kind == PARTY` |
+| `parries` | count | event `eternalsonata.battle.parry` | counted: `target_kind == PARTY` |
+| `harmony_chains` | count | event `eternalsonata.battle.harmony_chain` | counted: `actor_kind == PARTY` |
+| `counterattacks` | count | event `eternalsonata.battle.counterattack` | counted: `actor_kind == PARTY` |
+| `items_used` | count | event `eternalsonata.battle.item` | counted: `actor_kind == PARTY` |
+| `score_pieces_found` | count | `EternalSonataGetScorePieceCount()` | direct |
+| `piano_unlocked` | count | `EternalSonataGetPianoMusic` | number of pieces with `unlocked_saved` (max 7) |
+| `music_unlocked` | count | `EternalSonataGetMusicTracks` | sum over tabs 0, 1, 2 of unlocked tracks (max 62) |
+| `photos_in_album` | count | `EternalSonataGetPhotoCount()` | direct (current album; drops when photos are sold) |
+| `photos_taken` | count | event `eternalsonata.photo.added` | counted: +1 per event |
+| `photos_developed` | count | event `eternalsonata.photo.developed` | counted: +1 per event |
+| `items_distinct` | count | `EternalSonataGetOwnedItemCount()` | direct |
+| `encore_count` | count | `EternalSonataGetEncoreCount()` | direct |
+
+### Battle outcome edge detector
+
+Poll `EternalSonataGetBattleState` every frame (a cheap guest read). Keep
+`wasActive`, `outcomeSeen`. A rising edge of `active` counts one battle
+started and resets `outcomeSeen`. While active, the first time `fsm_state` is
+15, 16 or 18, increment lost, fled or won respectively and set `outcomeSeen`.
+The game passes through state 14 for a single frame and leaves for exactly one
+of those three, so no other state needs inspecting. A battle that ends with no
+outcome (forced quit) counts as started only.
+
+## 4. Session and location
+
+* `session.playing`: true while a save is loaded (the readers above succeed).
+* `session.label`: `"<area> (Chapter <C>: <title>)"` with the chapter titles
+  Raindrops, Revolution, Fantaisie-Impromptu, Grande Valse Brillante,
+  Nocturne, Tristesse, Heroic, Heaven's Mirror; `C == 0` is `"Prologue"`.
+  Append `", Encore <n>"` inside the parentheses when `encore_count > 0`. While
+  a battle is active, prefix `"Battle, "`. Example: `Forte Village (Chapter 1:
+  Raindrops)`. Recompute on `area_entered`, scenario change and battle edges.
+* `area`: the `area_name` of the last `eternalsonata.overworld.area_entered`
+  event with a non-empty name (support and event areas have an empty name; keep
+  the previous one).
+* `location`: the pack has no maps, so send `{ map_id: "", x: 0, y: 0, label:
+  <area> }` through `rcomp_set_location("", 0, 0, area)`. If the server rejects
+  an empty `map_id`, fall back to the session label only. The PWA reconciles
+  this once a map exists (see `pack/maps/README.md`).
+
+## 5. Auto screenshots
+
+Server budget: 12 auto shots per player per game (oldest evicted), at most 1
+per 30 s, 120 KiB each. Native achievements alone are 22, so the ring always
+holds the 12 most recent highlights; that is intended.
+
+| Trigger | `trigger` string | `caption` |
+|---|---|---|
+| Native achievement unlock (always) | `achievement:<id>` | `Unlocked: <title>` |
+| `game_clear` first done, unless an achievement shot was taken within 30 s | `milestone:game_clear` | `The Curtain Falls` |
+| `encore_1` first done | `milestone:encore_1` | `Encore begins` |
+| `piano_all` first done | `milestone:piano_all` | `All piano pieces unlocked` |
+
+No other milestone takes a shot: chapter clears already produce an achievement
+shot, and first-time battle or photo milestones would burn the ring early. Do
+not fire any auto shot for state restored by loading a save (compare against
+the baseline snapshot, section 1) or during a cutscene skip. Manual shots use the
+host's own bind, with trigger `manual`.
+
+## 6. API deliberately not used
+
+* **Individual flags** (`EternalSonataGetFlag`): the game ships no flag name
+  table (`docs/flags.md` 6), so no flag is documented as meaningful on its own.
+  Only the scenario counter and Encore count are used.
+* **Costumes**: Xbox 360 data ships none; they only exist from mods or PS3
+  data, so a pack catalogue would be empty.
+* **Enemy API** (`eternalsonata_enemy_api.h`): rebalance overrides only, no
+  observation. A per-enemy bestiary could be built at run time from
+  `EternalSonataGetBattleEnemyName` plus `battle.down`, but the total is not
+  known statically, so it is not in the pack. It can be added later as
+  runtime definitions (`defeated_<slug>`).
+* **Equipment and magic**: no meaningful "collection" total without a curated
+  item list; item names exist but a fixed catalogue would be guesswork.
+* **Photos sold**: no sell event exists; `photos_in_album` is the current
+  count and `photos_taken` is the counted total.
+* **Settings, options, cutscene camera, field position setters**: not
+  progression. `EternalSonataGetFieldPosition` is reserved for future map
+  support.
+* **Custom (mod) achievements and items**: unstable ids.
+* **Little Dog Waltz** (piano flag 88) and Crescendo/Serenade (characters 11
+  and 12): PS3 data only; the integration ignores them.
