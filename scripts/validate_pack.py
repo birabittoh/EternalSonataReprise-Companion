@@ -58,6 +58,10 @@ def main():
         if k != "font" and not HEX.match(v):
             err(f"theme.{k} is not #rrggbb")
 
+    variants = pack.get("screenshot_variants", ["full"])
+    if not isinstance(variants, list) or "full" not in variants or not all(v in ("full", "no_ui") for v in variants):
+        err("screenshot_variants must be a list containing full, plus optionally no_ui")
+
     cats = check_ids("category", pack.get("categories", []))
     ms = check_ids("milestone", pack.get("milestones", []))
     st = check_ids("stat", pack.get("stats", []))

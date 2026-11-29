@@ -3,6 +3,7 @@
   "id": "eternalsonata",
   "title": "Eternal Sonata",
   "short_title": "Sonata",
+  "screenshot_variants": ["full"],
   "icon": "icon-512.png",
   "theme": {
     "primary": "#4a5cc0",
