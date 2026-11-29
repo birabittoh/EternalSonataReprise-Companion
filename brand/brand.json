@@ -1,0 +1,17 @@
+{
+  "name": "Eternal Sonata Companion",
+  "short_name": "Sonata",
+  "description": "An unofficial fan companion for the Eternal Sonata recompilation: track your chapters, Score Pieces, music, photos and achievements from your phone.",
+  "theme_color": "#0b0e26",
+  "background_color": "#0b0e26",
+  "accent_color": "#e9bc5c",
+  "default_game_id": "eternalsonata",
+  "landing": {
+    "title": "A sonata in your pocket",
+    "tagline": "See what you have played, and what is still waiting.",
+    "body": "An unofficial fan project for the Eternal Sonata recompilation. Pair your game with a QR code to follow your story progress, Score Pieces, piano music, photographs and achievements, and keep a few screenshots of the highlights. Not affiliated with or endorsed by the game's creators or publisher.",
+    "login_label": "Log in with Discord"
+  },
+  "font_family": "Cormorant Garamond",
+  "font_css_url": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap"
+}

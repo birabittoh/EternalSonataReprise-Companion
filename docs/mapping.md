@@ -19,7 +19,7 @@ registry bus (`runtime->mod_registry()->Subscribe(name, ...)`), payload fields
 * **Polling.** One poll tick of 1 Hz for everything under "poll" below (all are
   plain guest memory reads). Events are handled immediately. Achievements poll
   at 2 Hz so the auto screenshot lands while the toast is still up. The
-  battle outcome edge detector needs every frame (see 4).
+  battle outcome edge detector needs every frame (see section 3).
 * **Latching.** A milestone's `done` is sticky: once true the integration
   never sends it false again, even if the player loads an older save, because
   the companion tracks the player, not a save slot. Store the latch set and
