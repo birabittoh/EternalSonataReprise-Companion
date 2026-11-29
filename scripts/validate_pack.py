@@ -13,7 +13,10 @@ from pathlib import Path
 ID_RE = re.compile(r"^[a-z0-9_.:-]{1,64}$")
 UNITS = {"count", "seconds", "currency", "percent", "distance", "raw"}
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+VIEWS = {"overview", "goals", "stats", "trophies", "photos", "map", "community", "party", "settings"}
+STYLES = {"light", "dark"}
 errors = []
+warnings = []
 
 
 def err(msg):
@@ -34,6 +37,52 @@ def check_ids(kind, items, id_re=ID_RE):
         if len(it.get("description", "")) > 512:
             err(f"{kind} {i}: description over 512 chars")
     return seen
+
+
+def warn(msg):
+    warnings.append(msg)
+
+
+def check_asset(root, kind, rel):
+    """Art is extracted from the game and gitignored, so a missing file only warns."""
+    if not isinstance(rel, str) or not rel or rel.startswith("/") or ".." in Path(rel).parts:
+        err(f"{kind}: bad asset path {rel!r}")
+    elif not (root / rel).is_file():
+        warn(f"{kind}: {rel} missing (run tools/extract_assets.py)")
+
+
+def check_home(root, home, cats):
+    if not isinstance(home, dict):
+        err("home must be an object")
+        return
+    for key in ("background", "logo"):
+        if key in home:
+            check_asset(root, f"home.{key}", home[key])
+    frame = home.get("tile_frame", {})
+    if not isinstance(frame, dict):
+        err("home.tile_frame must be an object")
+        frame = {}
+    for style, rel in frame.items():
+        if style not in STYLES:
+            err(f"home.tile_frame: unknown style {style!r}")
+        check_asset(root, f"home.tile_frame.{style}", rel)
+    tiles = home.get("tiles", [])
+    if not isinstance(tiles, list) or len(tiles) > 24:
+        err("home.tiles must be a list of at most 24")
+        return
+    for n, t in enumerate(tiles):
+        name = f"home.tiles[{n}]"
+        if t.get("view") not in VIEWS:
+            err(f"{name}: unknown view {t.get('view')!r}")
+        if not t.get("title") or len(t["title"]) > 40:
+            err(f"{name}: title missing or over 40 chars")
+        if t.get("style", "light") not in STYLES:
+            err(f"{name}: unknown style {t.get('style')!r}")
+        if "icon" in t:
+            check_asset(root, f"{name}.icon", t["icon"])
+        cat = t.get("params", {}).get("category")
+        if cat is not None and cat not in cats:
+            err(f"{name}: unknown category {cat!r}")
 
 
 def png_size(path):
@@ -91,6 +140,9 @@ def main():
         if not (root / mp.get("image", "")).is_file():
             err(f"map {mp['id']}: image missing")
 
+    if "home" in pack:
+        check_home(root, pack["home"], cats)
+
     icon = pack.get("icon")
     if icon:
         p = root / icon
@@ -105,6 +157,8 @@ def main():
     if len(ms) > 2000 or len(st) > 500 or len(ac) > 500:
         err("catalogue over server limits")
 
+    for w in warnings:
+        print("warning:", w)
     if errors:
         print("INVALID")
         for e in errors:

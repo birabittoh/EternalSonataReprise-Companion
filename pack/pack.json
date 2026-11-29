@@ -3,7 +3,9 @@
   "id": "eternalsonata",
   "title": "Eternal Sonata",
   "short_title": "Sonata",
-  "screenshot_variants": ["full"],
+  "screenshot_variants": [
+    "full"
+  ],
   "icon": "icon-512.png",
   "theme": {
     "primary": "#4a5cc0",
@@ -1190,5 +1192,93 @@
       "secret": true
     }
   ],
-  "maps": []
+  "maps": [],
+  "home": {
+    "background": "assets/home_bg.webp",
+    "logo": "assets/logo.png",
+    "tile_frame": {
+      "light": "assets/frame_light.png",
+      "dark": "assets/frame_dark.png"
+    },
+    "tiles": [
+      {
+        "view": "overview",
+        "title": "Overview",
+        "icon": "assets/icons/overview.png",
+        "style": "dark"
+      },
+      {
+        "view": "goals",
+        "title": "Story",
+        "icon": "assets/icons/goals.png",
+        "style": "light",
+        "params": {
+          "category": "story"
+        }
+      },
+      {
+        "view": "party",
+        "title": "Party",
+        "icon": "assets/icons/party.png",
+        "style": "dark"
+      },
+      {
+        "view": "goals",
+        "title": "Score Pieces",
+        "icon": "assets/icons/scorepieces.png",
+        "style": "dark",
+        "params": {
+          "category": "scorepieces"
+        }
+      },
+      {
+        "view": "goals",
+        "title": "Music",
+        "icon": "assets/icons/music.png",
+        "style": "light",
+        "params": {
+          "category": "music"
+        }
+      },
+      {
+        "view": "goals",
+        "title": "Battle",
+        "icon": "assets/icons/battle.png",
+        "style": "light",
+        "params": {
+          "category": "battle"
+        }
+      },
+      {
+        "view": "photos",
+        "title": "Photos",
+        "icon": "assets/icons/photos.png",
+        "style": "light"
+      },
+      {
+        "view": "trophies",
+        "title": "Trophies",
+        "icon": "assets/icons/trophies.png",
+        "style": "dark"
+      },
+      {
+        "view": "stats",
+        "title": "Stats",
+        "icon": "assets/icons/stats.png",
+        "style": "light"
+      },
+      {
+        "view": "community",
+        "title": "Community",
+        "icon": "assets/icons/community.png",
+        "style": "dark"
+      },
+      {
+        "view": "settings",
+        "title": "Settings",
+        "icon": "assets/icons/settings.png",
+        "style": "light"
+      }
+    ]
+  }
 }

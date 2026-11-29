@@ -125,11 +125,39 @@ for a in json.load(open(ROOT / "tools" / "achievements.json")):
                 "gamerscore": int(a["c"]), "secret": a["sec"] == "false"})
 ach.sort(key=lambda a: int(a["id"]))
 
+# Art comes from tools/extract_assets.py into pack/assets/ (gitignored).
+def tile(view, title, icon, style, category=None):
+    t = {"view": view, "title": title, "icon": f"assets/icons/{icon}.png", "style": style}
+    if category:
+        t["params"] = {"category": category}
+    return t
+
+
+home = {
+    "background": "assets/home_bg.webp",
+    "logo": "assets/logo.png",
+    "tile_frame": {"light": "assets/frame_light.png", "dark": "assets/frame_dark.png"},
+    "tiles": [
+        tile("overview", "Overview", "overview", "dark"),
+        tile("goals", "Story", "goals", "light", "story"),
+        tile("party", "Party", "party", "dark"),
+        tile("goals", "Score Pieces", "scorepieces", "dark", "scorepieces"),
+        tile("goals", "Music", "music", "light", "music"),
+        tile("goals", "Battle", "battle", "light", "battle"),
+        tile("photos", "Photos", "photos", "light"),
+        tile("trophies", "Trophies", "trophies", "dark"),
+        tile("stats", "Stats", "stats", "light"),
+        tile("community", "Community", "community", "dark"),
+        tile("settings", "Settings", "settings", "light"),
+    ],
+}
+
 pack = {
     "schema": 1,
     "id": "eternalsonata",
     "title": "Eternal Sonata",
     "short_title": "Sonata",
+    "screenshot_variants": ["full"],
     "icon": "icon-512.png",
     "theme": {"primary": "#4a5cc0", "accent": "#e9bc5c", "background": "#0b0e26",
               "surface": "#151a40", "text": "#f6f0e1", "font": "Cormorant Garamond"},
@@ -138,6 +166,7 @@ pack = {
     "stats": stats,
     "achievements": ach,
     "maps": [],
+    "home": home,
 }
 (ROOT / "pack" / "pack.json").write_text(json.dumps(pack, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 print(len(ms), "milestones,", len(stats), "stats,", len(ach), "achievements")
