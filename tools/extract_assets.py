@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""Extracts the companion app's artwork from your own Eternal Sonata copy.
+
+    python3 tools/extract_assets.py [--game-dir DIR] [--scripts-dir DIR] [--out DIR]
+
+Reads the Xbox 360 data (decoded with EternalSonataReprise's unpack_e.py) and
+writes web-ready files to pack/assets/. That folder is gitignored: game art is
+copyrighted and must never be committed. Output is deterministic and the run
+is idempotent. Requires Pillow (pip install pillow); decoding takes about a
+minute because the codec is pure Python.
+
+Sources (texture ordinals are positions of NTEX chunks in file order):
+  title.bmd    #14 night sky (background), #20 logo
+  AppKeep.bmd  #63..66 frame and parchment art, menu icons (see ICONS)
+"""
+import argparse
+import importlib.util
+import io
+import re
+import struct
+import sys
+from pathlib import Path
+
+try:
+    from PIL import Image, ImageChops, ImageDraw
+except ImportError:
+    sys.exit("Pillow is required: pip install pillow")
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# Icon key -> (AppKeep.bmd NTEX ordinal, expected size).
+ICONS = {
+    "overview": (274, (128, 64)),
+    "goals": (8, (128, 128)),
+    "scorepieces": (105, (64, 64)),
+    "music": (107, (64, 64)),
+    "party": (128, (256, 256)),
+    "battle": (258, (64, 64)),
+    "photos": (237, (64, 64)),
+    "trophies": (257, (128, 128)),
+    "stats": (103, (64, 64)),
+    "community": (240, (64, 64)),
+    "settings": (109, (64, 64)),
+}
+FRAME_ART = {"frame": 65, "parchment": 66, "pattern": 64}
+TITLE_SKY, TITLE_LOGO = 14, 20
+
+ICON_SIZE = 192
+ICON_FIT = 152          # content box inside the icon canvas
+FRAME_SIZE = 256        # 2x the game's 128 art; corners stay under 64 px
+BG_SIZE = (1080, 1920)
+BG_CROP_X = 560         # left edge of the 405 px wide slice of the 1280x720 sky
+BG_BUDGET = 250_000
+
+
+def fail(msg):
+    sys.exit(f"extract_assets: {msg}")
+
+
+def load_unpacker(scripts_dir):
+    path = scripts_dir / "unpack_e.py"
+    if not path.is_file():
+        fail(f"{path} not found; pass --scripts-dir (EternalSonataReprise/scripts)")
+    spec = importlib.util.spec_from_file_location("unpack_e", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def find_data_root(game_dir):
+    for cand in (game_dir, game_dir / "360-pal"):
+        if (cand / "index.vmtoc").is_file():
+            return cand
+    fail(f"no index.vmtoc in {game_dir} or {game_dir / '360-pal'}; "
+         "pass --game-dir pointing at the Xbox 360 data (EternalSonataReprise/assets)")
+
+
+def decode_textures(unpack_e, data_root, name):
+    src = data_root / name
+    if not src.is_file():
+        fail(f"{src} missing")
+    toc = unpack_e.load_toc(str(data_root))
+    key = name.lower().replace("\\", "/")
+    if key not in toc:
+        fail(f"{name} is not in index.vmtoc")
+    data, _, _ = unpack_e.unpack_file(name, str(data_root), toc)
+    out = []
+    for m in re.finditer(b"NTEX", data):
+        o = m.start()
+        (size,) = struct.unpack(">I", data[o + 4:o + 8])
+        dds = data[o + 8:o + size]
+        if dds[:4] == b"DDS ":
+            out.append(dds)
+    if not out:
+        fail(f"no textures found in {name}")
+    return out
+
+
+def tex(textures, name, idx, size=None):
+    try:
+        im = Image.open(io.BytesIO(textures[idx]))
+        im.load()
+    except (IndexError, OSError) as e:
+        fail(f"{name} texture {idx} unreadable: {e}")
+    im = im.convert("RGBA")
+    if size and im.size != size:
+        fail(f"{name} texture {idx} is {im.size}, expected {size}; wrong game version?")
+    return im
+
+
+def save_png(im, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    im.save(path, format="PNG", optimize=True)
+
+
+def make_background(sky):
+    w, h = sky.size
+    crop_w = round(h * BG_SIZE[0] / BG_SIZE[1])
+    im = sky.crop((BG_CROP_X, 0, BG_CROP_X + crop_w, h)).convert("RGB")
+    im = im.resize(BG_SIZE, Image.LANCZOS)
+    for q in (82, 74, 66, 58, 50):
+        buf = io.BytesIO()
+        im.save(buf, format="WEBP", quality=q, method=6)
+        if buf.tell() <= BG_BUDGET:
+            return buf.getvalue()
+    fail("background does not fit the size budget")
+
+
+def make_logo(im):
+    bbox = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
+    return im.crop(bbox)
+
+
+def interior_mask(frame):
+    """Filled silhouette of the frame: everything the outside cannot reach."""
+    solid = frame.getchannel("A").point(lambda v: 255 if v > 8 else 0)
+    outside = solid.copy()
+    for corner in ((0, 0), (outside.width - 1, 0), (0, outside.height - 1),
+                   (outside.width - 1, outside.height - 1)):
+        if outside.getpixel(corner) == 0:
+            ImageDraw.floodfill(outside, corner, 128)
+    return outside.point(lambda v: 0 if v == 128 else 255)
+
+
+def make_frames(frame, parchment, pattern):
+    size = (FRAME_SIZE, FRAME_SIZE)
+    mask = interior_mask(frame).resize(size, Image.LANCZOS)
+    frame_big = frame.resize(size, Image.LANCZOS)
+
+    light = Image.new("RGBA", size, (0, 0, 0, 0))
+    light.paste(parchment.resize(size, Image.LANCZOS), (0, 0), mask)
+    light.alpha_composite(frame_big)
+
+    tint = Image.new("RGBA", size, (30, 34, 72, 255))
+    dark_bg = ImageChops.multiply(pattern.resize(size, Image.LANCZOS), tint)
+    dark_bg = ImageChops.add(dark_bg, Image.new("RGBA", size, (8, 8, 16, 0)))
+    dark = Image.new("RGBA", size, (0, 0, 0, 0))
+    dark.paste(dark_bg, (0, 0), mask)
+    dark.alpha_composite(frame_big)
+    return light, dark
+
+
+def make_icon(im):
+    bbox = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
+    if bbox:
+        im = im.crop(bbox)
+    scale = ICON_FIT / max(im.size)
+    im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))),
+                   Image.LANCZOS)
+    canvas = Image.new("RGBA", (ICON_SIZE, ICON_SIZE), (0, 0, 0, 0))
+    canvas.alpha_composite(im, ((ICON_SIZE - im.width) // 2, (ICON_SIZE - im.height) // 2))
+    return canvas
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--game-dir", type=Path, default=ROOT.parent / "EternalSonataReprise" / "assets")
+    ap.add_argument("--scripts-dir", type=Path, default=ROOT.parent / "EternalSonataReprise" / "scripts")
+    ap.add_argument("--out", type=Path, default=ROOT / "pack" / "assets")
+    args = ap.parse_args()
+
+    unpack_e = load_unpacker(args.scripts_dir.resolve())
+    data_root = find_data_root(args.game_dir.resolve())
+    out = args.out
+
+    print("decoding title.bmd ...")
+    title = decode_textures(unpack_e, data_root, "title.bmd")
+    sky = tex(title, "title.bmd", TITLE_SKY, (1280, 720))
+    logo = tex(title, "title.bmd", TITLE_LOGO, (768, 512))
+    del title
+
+    print("decoding AppKeep.bmd ...")
+    keep = decode_textures(unpack_e, data_root, "AppKeep.bmd")
+
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "home_bg.webp").write_bytes(make_background(sky))
+    save_png(make_logo(logo), out / "logo.png")
+
+    light, dark = make_frames(*(tex(keep, "AppKeep.bmd", FRAME_ART[k], (128, 128))
+                                for k in ("frame", "parchment", "pattern")))
+    save_png(light, out / "frame_light.png")
+    save_png(dark, out / "frame_dark.png")
+
+    for key, (idx, size) in ICONS.items():
+        save_png(make_icon(tex(keep, "AppKeep.bmd", idx, size)), out / "icons" / f"{key}.png")
+
+    print(f"wrote {out}")
+
+
+if __name__ == "__main__":
+    main()
