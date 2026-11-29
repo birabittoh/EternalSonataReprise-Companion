@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Generates pack/pack.json. Every id here is backed by a call or event listed
+in docs/mapping.md; keep the two in step.
+
+Native achievements come from tools/achievements.json, extracted from the
+game's xlast.generated.h (title, description, gamerscore, secret).
+"""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+CHAPTERS = [
+    ("Raindrops", False), ("Revolution", False), ("Fantaisie-Impromptu", False),
+    ("Grande Valse Brillante", True), ("Nocturne", True), ("Tristesse", True),
+    ("Heroic", True), ("Heaven's Mirror", True),
+]
+
+CHARACTERS = [  # (id, name, secret)
+    ("allegretto", "Allegretto", False), ("polka", "Polka", False), ("beat", "Beat", False),
+    ("frederic", "Frederic", False), ("viola", "Viola", False), ("salsa", "Salsa", False),
+    ("jazz", "Jazz", False), ("falsetto", "Falsetto", True), ("claves", "Claves", True),
+    ("march", "March", False),
+]
+
+PIANO = [  # by flag id 80..86
+    ("raindrops", "Raindrops"), ("revolution", "Revolution"),
+    ("fantaisie_impromptu", "Fantaisie-Impromptu"), ("grande_valse_brillante", "Grande Valse Brillante"),
+    ("nocturne", "Nocturne"), ("tristesse", "Tristesse"), ("heroic", "Heroic"),
+]
+
+categories = [
+    ("story", "Story", 0), ("party", "Party", 1), ("scorepieces", "Score Pieces", 2),
+    ("music", "Music and Piano", 3), ("photos", "Photography", 4), ("battle", "Battle", 5),
+    ("encore", "Encore", 6), ("general", "Journey", 7),
+]
+
+ms = []
+
+
+def m(id, title, desc, cat, total=0, secret=False):
+    ms.append({"id": id, "title": title, "description": desc, "category": cat,
+               "total": total, "secret": secret, "order": len(ms) * 10})
+
+
+for i, (name, sec) in enumerate(CHAPTERS, 1):
+    label = "Final Chapter" if i == 8 else f"Chapter {i}"
+    m(f"chapter_{i}", f"{label}: {name}", f"Reach {label} ({name}) in the story.", "story", 0, sec)
+m("game_clear", "The Curtain Falls", "See the story through to its ending.", "story", 0, True)
+m("level_99", "Virtuoso", "Raise a party member to level 99.", "story")
+
+for cid, name, sec in CHARACTERS:
+    m(f"joined_{cid}", f"{name} joins the party", f"Recruit {name} into the party.", "party", 0, sec)
+m("party_roster", "The full ensemble", "Recruit all ten playable characters.", "party", 10)
+
+m("score_pieces", "Score Piece collection", "Find every Score Piece hidden in the world.", "scorepieces", 32)
+for n in range(1, 33):
+    m(f"score_piece_{n:02d}", f"Score Piece {n}", f"Find Score Piece number {n} of 32.", "scorepieces")
+
+for pid, name in PIANO:
+    m(f"piano_{pid}", f"Piano: {name}", f"Unlock {name} in the Piano Music menu.", "music")
+m("piano_all", "Recital hall", "Unlock all seven Piano Music pieces.", "music", 7)
+m("music_event", "OST: Event themes", "Unlock every track on the Event tab of the Music menu.", "music", 22)
+m("music_field", "OST: Field themes", "Unlock every track on the Field tab of the Music menu.", "music", 31)
+m("music_battle", "OST: Battle themes", "Unlock every track on the Battle tab of the Music menu.", "music", 9)
+
+m("photo_first", "First exposure", "Take a photograph with the in-game camera.", "photos")
+m("photo_developed", "Out of the darkroom", "Wait for a photograph to finish developing.", "photos")
+m("photo_best", "Best in show", "Take a photograph that earns the top quality rank.", "photos")
+m("photo_album_full", "A full album", "Fill all twelve slots of the photo album.", "photos", 12)
+
+m("first_battle", "First encounter", "Start a battle.", "battle")
+m("first_victory", "First victory", "Win a battle.", "battle")
+m("battles_won_100", "Seasoned performer", "Win 100 battles.", "battle", 100)
+m("first_harmony_chain", "In harmony", "Land a Harmony Chain in battle.", "battle")
+m("first_parry", "Well timed", "Parry an enemy attack in battle.", "battle")
+m("first_critical", "Striking a chord", "Land a critical hit in battle.", "battle")
+m("first_counterattack", "Answering back", "Counterattack an enemy.", "battle")
+
+m("encore_1", "Encore", "Start a second playthrough with Encore.", "encore", 0, True)
+m("encore_3", "Encore, again", "Reach Encore 3.", "encore", 0, True)
+
+stats = []
+
+
+def s(id, title, unit, cat):
+    stats.append({"id": id, "title": title, "unit": unit, "category": cat, "order": len(stats) * 10})
+
+
+s("play_time", "Play time", "seconds", "general")
+s("chapter", "Current chapter", "raw", "general")
+s("scenario", "Scenario counter", "raw", "general")
+s("gold", "Gold", "currency", "general")
+s("gamerscore", "Gamerscore", "count", "general")
+s("areas_visited", "Areas entered", "count", "general")
+s("cutscenes_watched", "Cutscenes watched", "count", "general")
+s("saves_made", "Saves made", "count", "general")
+s("party_level", "Party Level", "raw", "party")
+s("highest_level", "Highest character level", "raw", "party")
+for cid, name, _ in CHARACTERS:
+    s(f"level_{cid}", f"{name} level", "raw", "party")
+s("battles_started", "Battles started", "count", "battle")
+s("battles_won", "Battles won", "count", "battle")
+s("battles_lost", "Defeats", "count", "battle")
+s("battles_fled", "Battles escaped", "count", "battle")
+s("criticals", "Critical hits", "count", "battle")
+s("parries", "Parries", "count", "battle")
+s("harmony_chains", "Harmony Chains", "count", "battle")
+s("counterattacks", "Counterattacks", "count", "battle")
+s("items_used", "Items used in battle", "count", "battle")
+s("score_pieces_found", "Score Pieces found", "count", "scorepieces")
+s("piano_unlocked", "Piano pieces unlocked", "count", "music")
+s("music_unlocked", "Music tracks unlocked", "count", "music")
+s("photos_in_album", "Photos in the album", "count", "photos")
+s("photos_taken", "Photos taken", "count", "photos")
+s("photos_developed", "Photos developed", "count", "photos")
+s("items_distinct", "Distinct items owned", "count", "general")
+s("encore_count", "Encore count", "count", "encore")
+
+ach = []
+for a in json.load(open(ROOT / "tools" / "achievements.json")):
+    ach.append({"id": a["id"], "title": a["t"], "description": a["d"],
+                "gamerscore": int(a["c"]), "secret": a["sec"] == "false"})
+ach.sort(key=lambda a: int(a["id"]))
+
+pack = {
+    "schema": 1,
+    "id": "eternalsonata",
+    "title": "Eternal Sonata",
+    "short_title": "Sonata",
+    "icon": "icon-512.png",
+    "theme": {"primary": "#4a5cc0", "accent": "#e9bc5c", "background": "#0b0e26",
+              "surface": "#151a40", "text": "#f6f0e1", "font": "Cormorant Garamond"},
+    "categories": [{"id": i, "title": t, "order": o} for i, t, o in categories],
+    "milestones": ms,
+    "stats": stats,
+    "achievements": ach,
+    "maps": [],
+}
+(ROOT / "pack" / "pack.json").write_text(json.dumps(pack, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+print(len(ms), "milestones,", len(stats), "stats,", len(ach), "achievements")

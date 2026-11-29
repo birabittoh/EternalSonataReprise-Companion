@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Validates pack/pack.json against recomp-companion docs/spec.md section 4.
+
+Usage: python scripts/validate_pack.py [pack_dir]
+Exits 1 on any error.
+"""
+import json
+import re
+import struct
+import sys
+from pathlib import Path
+
+ID_RE = re.compile(r"^[a-z0-9_.:-]{1,64}$")
+UNITS = {"count", "seconds", "currency", "percent", "distance", "raw"}
+HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+errors = []
+
+
+def err(msg):
+    errors.append(msg)
+
+
+def check_ids(kind, items, id_re=ID_RE):
+    seen = set()
+    for it in items:
+        i = it.get("id")
+        if not isinstance(i, str) or not id_re.match(i):
+            err(f"{kind}: bad id {i!r}")
+        elif i in seen:
+            err(f"{kind}: duplicate id {i!r}")
+        seen.add(i)
+        if len(it.get("title", "")) > 128 or not it.get("title"):
+            err(f"{kind} {i}: title missing or over 128 chars")
+        if len(it.get("description", "")) > 512:
+            err(f"{kind} {i}: description over 512 chars")
+    return seen
+
+
+def png_size(path):
+    with open(path, "rb") as f:
+        head = f.read(24)
+    if head[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    return struct.unpack(">II", head[16:24])
+
+
+def main():
+    root = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "pack")
+    pack = json.loads((root / "pack.json").read_text(encoding="utf-8"))
+
+    if pack.get("schema") != 1:
+        err("schema must be 1")
+    if not ID_RE.match(pack.get("id", "")):
+        err("pack id invalid")
+    if not pack.get("title"):
+        err("title missing")
+    for k, v in pack.get("theme", {}).items():
+        if k != "font" and not HEX.match(v):
+            err(f"theme.{k} is not #rrggbb")
+
+    cats = check_ids("category", pack.get("categories", []))
+    ms = check_ids("milestone", pack.get("milestones", []))
+    st = check_ids("stat", pack.get("stats", []))
+    # Achievement ids are stringified numbers; the same regex covers them.
+    ac = check_ids("achievement", pack.get("achievements", []))
+    maps = check_ids("map", pack.get("maps", []))
+
+    for m in pack.get("milestones", []):
+        if m.get("category") not in cats:
+            err(f"milestone {m['id']}: unknown category {m.get('category')!r}")
+        if not isinstance(m.get("total", 0), int) or m.get("total", 0) < 0:
+            err(f"milestone {m['id']}: bad total")
+        mk = m.get("marker")
+        if mk and mk.get("map_id") not in maps:
+            err(f"milestone {m['id']}: marker map {mk.get('map_id')!r} not defined")
+    for s in pack.get("stats", []):
+        if s.get("unit") not in UNITS:
+            err(f"stat {s['id']}: bad unit {s.get('unit')!r}")
+        if s.get("category") not in cats:
+            err(f"stat {s['id']}: unknown category {s.get('category')!r}")
+    for a in pack.get("achievements", []):
+        if not isinstance(a.get("gamerscore", 0), int):
+            err(f"achievement {a['id']}: gamerscore not an int")
+        if a.get("icon") and not (root / a["icon"]).is_file():
+            err(f"achievement {a['id']}: icon {a['icon']} missing")
+    for mp in pack.get("maps", []):
+        if not (root / mp.get("image", "")).is_file():
+            err(f"map {mp['id']}: image missing")
+
+    icon = pack.get("icon")
+    if icon:
+        p = root / icon
+        if not p.is_file():
+            err(f"icon {icon} missing")
+        elif png_size(p) is None:
+            err(f"icon {icon} is not a PNG")
+        elif png_size(p) != (512, 512):
+            err(f"icon {icon} is {png_size(p)}, expected 512x512")
+
+    # Mobile limits from spec 3.3.
+    if len(ms) > 2000 or len(st) > 500 or len(ac) > 500:
+        err("catalogue over server limits")
+
+    if errors:
+        print("INVALID")
+        for e in errors:
+            print(" -", e)
+        return 1
+    print(f"OK: {pack['id']}: {len(cats)} categories, {len(ms)} milestones, "
+          f"{len(st)} stats, {len(ac)} achievements, {len(maps)} maps")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,1179 @@
+{
+  "schema": 1,
+  "id": "eternalsonata",
+  "title": "Eternal Sonata",
+  "short_title": "Sonata",
+  "icon": "icon-512.png",
+  "theme": {
+    "primary": "#4a5cc0",
+    "accent": "#e9bc5c",
+    "background": "#0b0e26",
+    "surface": "#151a40",
+    "text": "#f6f0e1",
+    "font": "Cormorant Garamond"
+  },
+  "categories": [
+    {
+      "id": "story",
+      "title": "Story",
+      "order": 0
+    },
+    {
+      "id": "party",
+      "title": "Party",
+      "order": 1
+    },
+    {
+      "id": "scorepieces",
+      "title": "Score Pieces",
+      "order": 2
+    },
+    {
+      "id": "music",
+      "title": "Music and Piano",
+      "order": 3
+    },
+    {
+      "id": "photos",
+      "title": "Photography",
+      "order": 4
+    },
+    {
+      "id": "battle",
+      "title": "Battle",
+      "order": 5
+    },
+    {
+      "id": "encore",
+      "title": "Encore",
+      "order": 6
+    },
+    {
+      "id": "general",
+      "title": "Journey",
+      "order": 7
+    }
+  ],
+  "milestones": [
+    {
+      "id": "chapter_1",
+      "title": "Chapter 1: Raindrops",
+      "description": "Reach Chapter 1 (Raindrops) in the story.",
+      "category": "story",
+      "total": 0,
+      "secret": false,
+      "order": 0
+    },
+    {
+      "id": "chapter_2",
+      "title": "Chapter 2: Revolution",
+      "description": "Reach Chapter 2 (Revolution) in the story.",
+      "category": "story",
+      "total": 0,
+      "secret": false,
+      "order": 10
+    },
+    {
+      "id": "chapter_3",
+      "title": "Chapter 3: Fantaisie-Impromptu",
+      "description": "Reach Chapter 3 (Fantaisie-Impromptu) in the story.",
+      "category": "story",
+      "total": 0,
+      "secret": false,
+      "order": 20
+    },
+    {
+      "id": "chapter_4",
+      "title": "Chapter 4: Grande Valse Brillante",
+      "description": "Reach Chapter 4 (Grande Valse Brillante) in the story.",
+      "category": "story",
+      "total": 0,
+      "secret": true,
+      "order": 30
+    },
+    {
+      "id": "chapter_5",
+      "title": "Chapter 5: Nocturne",
+      "description": "Reach Chapter 5 (Nocturne) in the story.",
+      "category": "story",
+      "total": 0,
+      "secret": true,
+      "order": 40
+    },
+    {
+      "id": "chapter_6",
+      "title": "Chapter 6: Tristesse",
+      "description": "Reach Chapter 6 (Tristesse) in the story.",
+      "category": "story",
+      "total": 0,
+      "secret": true,
+      "order": 50
+    },
+    {
+      "id": "chapter_7",
+      "title": "Chapter 7: Heroic",
+      "description": "Reach Chapter 7 (Heroic) in the story.",
+      "category": "story",
+      "total": 0,
+      "secret": true,
+      "order": 60
+    },
+    {
+      "id": "chapter_8",
+      "title": "Final Chapter: Heaven's Mirror",
+      "description": "Reach Final Chapter (Heaven's Mirror) in the story.",
+      "category": "story",
+      "total": 0,
+      "secret": true,
+      "order": 70
+    },
+    {
+      "id": "game_clear",
+      "title": "The Curtain Falls",
+      "description": "See the story through to its ending.",
+      "category": "story",
+      "total": 0,
+      "secret": true,
+      "order": 80
+    },
+    {
+      "id": "level_99",
+      "title": "Virtuoso",
+      "description": "Raise a party member to level 99.",
+      "category": "story",
+      "total": 0,
+      "secret": false,
+      "order": 90
+    },
+    {
+      "id": "joined_allegretto",
+      "title": "Allegretto joins the party",
+      "description": "Recruit Allegretto into the party.",
+      "category": "party",
+      "total": 0,
+      "secret": false,
+      "order": 100
+    },
+    {
+      "id": "joined_polka",
+      "title": "Polka joins the party",
+      "description": "Recruit Polka into the party.",
+      "category": "party",
+      "total": 0,
+      "secret": false,
+      "order": 110
+    },
+    {
+      "id": "joined_beat",
+      "title": "Beat joins the party",
+      "description": "Recruit Beat into the party.",
+      "category": "party",
+      "total": 0,
+      "secret": false,
+      "order": 120
+    },
+    {
+      "id": "joined_frederic",
+      "title": "Frederic joins the party",
+      "description": "Recruit Frederic into the party.",
+      "category": "party",
+      "total": 0,
+      "secret": false,
+      "order": 130
+    },
+    {
+      "id": "joined_viola",
+      "title": "Viola joins the party",
+      "description": "Recruit Viola into the party.",
+      "category": "party",
+      "total": 0,
+      "secret": false,
+      "order": 140
+    },
+    {
+      "id": "joined_salsa",
+      "title": "Salsa joins the party",
+      "description": "Recruit Salsa into the party.",
+      "category": "party",
+      "total": 0,
+      "secret": false,
+      "order": 150
+    },
+    {
+      "id": "joined_jazz",
+      "title": "Jazz joins the party",
+      "description": "Recruit Jazz into the party.",
+      "category": "party",
+      "total": 0,
+      "secret": false,
+      "order": 160
+    },
+    {
+      "id": "joined_falsetto",
+      "title": "Falsetto joins the party",
+      "description": "Recruit Falsetto into the party.",
+      "category": "party",
+      "total": 0,
+      "secret": true,
+      "order": 170
+    },
+    {
+      "id": "joined_claves",
+      "title": "Claves joins the party",
+      "description": "Recruit Claves into the party.",
+      "category": "party",
+      "total": 0,
+      "secret": true,
+      "order": 180
+    },
+    {
+      "id": "joined_march",
+      "title": "March joins the party",
+      "description": "Recruit March into the party.",
+      "category": "party",
+      "total": 0,
+      "secret": false,
+      "order": 190
+    },
+    {
+      "id": "party_roster",
+      "title": "The full ensemble",
+      "description": "Recruit all ten playable characters.",
+      "category": "party",
+      "total": 10,
+      "secret": false,
+      "order": 200
+    },
+    {
+      "id": "score_pieces",
+      "title": "Score Piece collection",
+      "description": "Find every Score Piece hidden in the world.",
+      "category": "scorepieces",
+      "total": 32,
+      "secret": false,
+      "order": 210
+    },
+    {
+      "id": "score_piece_01",
+      "title": "Score Piece 1",
+      "description": "Find Score Piece number 1 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 220
+    },
+    {
+      "id": "score_piece_02",
+      "title": "Score Piece 2",
+      "description": "Find Score Piece number 2 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 230
+    },
+    {
+      "id": "score_piece_03",
+      "title": "Score Piece 3",
+      "description": "Find Score Piece number 3 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 240
+    },
+    {
+      "id": "score_piece_04",
+      "title": "Score Piece 4",
+      "description": "Find Score Piece number 4 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 250
+    },
+    {
+      "id": "score_piece_05",
+      "title": "Score Piece 5",
+      "description": "Find Score Piece number 5 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 260
+    },
+    {
+      "id": "score_piece_06",
+      "title": "Score Piece 6",
+      "description": "Find Score Piece number 6 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 270
+    },
+    {
+      "id": "score_piece_07",
+      "title": "Score Piece 7",
+      "description": "Find Score Piece number 7 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 280
+    },
+    {
+      "id": "score_piece_08",
+      "title": "Score Piece 8",
+      "description": "Find Score Piece number 8 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 290
+    },
+    {
+      "id": "score_piece_09",
+      "title": "Score Piece 9",
+      "description": "Find Score Piece number 9 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 300
+    },
+    {
+      "id": "score_piece_10",
+      "title": "Score Piece 10",
+      "description": "Find Score Piece number 10 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 310
+    },
+    {
+      "id": "score_piece_11",
+      "title": "Score Piece 11",
+      "description": "Find Score Piece number 11 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 320
+    },
+    {
+      "id": "score_piece_12",
+      "title": "Score Piece 12",
+      "description": "Find Score Piece number 12 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 330
+    },
+    {
+      "id": "score_piece_13",
+      "title": "Score Piece 13",
+      "description": "Find Score Piece number 13 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 340
+    },
+    {
+      "id": "score_piece_14",
+      "title": "Score Piece 14",
+      "description": "Find Score Piece number 14 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 350
+    },
+    {
+      "id": "score_piece_15",
+      "title": "Score Piece 15",
+      "description": "Find Score Piece number 15 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 360
+    },
+    {
+      "id": "score_piece_16",
+      "title": "Score Piece 16",
+      "description": "Find Score Piece number 16 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 370
+    },
+    {
+      "id": "score_piece_17",
+      "title": "Score Piece 17",
+      "description": "Find Score Piece number 17 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 380
+    },
+    {
+      "id": "score_piece_18",
+      "title": "Score Piece 18",
+      "description": "Find Score Piece number 18 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 390
+    },
+    {
+      "id": "score_piece_19",
+      "title": "Score Piece 19",
+      "description": "Find Score Piece number 19 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 400
+    },
+    {
+      "id": "score_piece_20",
+      "title": "Score Piece 20",
+      "description": "Find Score Piece number 20 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 410
+    },
+    {
+      "id": "score_piece_21",
+      "title": "Score Piece 21",
+      "description": "Find Score Piece number 21 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 420
+    },
+    {
+      "id": "score_piece_22",
+      "title": "Score Piece 22",
+      "description": "Find Score Piece number 22 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 430
+    },
+    {
+      "id": "score_piece_23",
+      "title": "Score Piece 23",
+      "description": "Find Score Piece number 23 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 440
+    },
+    {
+      "id": "score_piece_24",
+      "title": "Score Piece 24",
+      "description": "Find Score Piece number 24 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 450
+    },
+    {
+      "id": "score_piece_25",
+      "title": "Score Piece 25",
+      "description": "Find Score Piece number 25 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 460
+    },
+    {
+      "id": "score_piece_26",
+      "title": "Score Piece 26",
+      "description": "Find Score Piece number 26 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 470
+    },
+    {
+      "id": "score_piece_27",
+      "title": "Score Piece 27",
+      "description": "Find Score Piece number 27 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 480
+    },
+    {
+      "id": "score_piece_28",
+      "title": "Score Piece 28",
+      "description": "Find Score Piece number 28 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 490
+    },
+    {
+      "id": "score_piece_29",
+      "title": "Score Piece 29",
+      "description": "Find Score Piece number 29 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 500
+    },
+    {
+      "id": "score_piece_30",
+      "title": "Score Piece 30",
+      "description": "Find Score Piece number 30 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 510
+    },
+    {
+      "id": "score_piece_31",
+      "title": "Score Piece 31",
+      "description": "Find Score Piece number 31 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 520
+    },
+    {
+      "id": "score_piece_32",
+      "title": "Score Piece 32",
+      "description": "Find Score Piece number 32 of 32.",
+      "category": "scorepieces",
+      "total": 0,
+      "secret": false,
+      "order": 530
+    },
+    {
+      "id": "piano_raindrops",
+      "title": "Piano: Raindrops",
+      "description": "Unlock Raindrops in the Piano Music menu.",
+      "category": "music",
+      "total": 0,
+      "secret": false,
+      "order": 540
+    },
+    {
+      "id": "piano_revolution",
+      "title": "Piano: Revolution",
+      "description": "Unlock Revolution in the Piano Music menu.",
+      "category": "music",
+      "total": 0,
+      "secret": false,
+      "order": 550
+    },
+    {
+      "id": "piano_fantaisie_impromptu",
+      "title": "Piano: Fantaisie-Impromptu",
+      "description": "Unlock Fantaisie-Impromptu in the Piano Music menu.",
+      "category": "music",
+      "total": 0,
+      "secret": false,
+      "order": 560
+    },
+    {
+      "id": "piano_grande_valse_brillante",
+      "title": "Piano: Grande Valse Brillante",
+      "description": "Unlock Grande Valse Brillante in the Piano Music menu.",
+      "category": "music",
+      "total": 0,
+      "secret": false,
+      "order": 570
+    },
+    {
+      "id": "piano_nocturne",
+      "title": "Piano: Nocturne",
+      "description": "Unlock Nocturne in the Piano Music menu.",
+      "category": "music",
+      "total": 0,
+      "secret": false,
+      "order": 580
+    },
+    {
+      "id": "piano_tristesse",
+      "title": "Piano: Tristesse",
+      "description": "Unlock Tristesse in the Piano Music menu.",
+      "category": "music",
+      "total": 0,
+      "secret": false,
+      "order": 590
+    },
+    {
+      "id": "piano_heroic",
+      "title": "Piano: Heroic",
+      "description": "Unlock Heroic in the Piano Music menu.",
+      "category": "music",
+      "total": 0,
+      "secret": false,
+      "order": 600
+    },
+    {
+      "id": "piano_all",
+      "title": "Recital hall",
+      "description": "Unlock all seven Piano Music pieces.",
+      "category": "music",
+      "total": 7,
+      "secret": false,
+      "order": 610
+    },
+    {
+      "id": "music_event",
+      "title": "OST: Event themes",
+      "description": "Unlock every track on the Event tab of the Music menu.",
+      "category": "music",
+      "total": 22,
+      "secret": false,
+      "order": 620
+    },
+    {
+      "id": "music_field",
+      "title": "OST: Field themes",
+      "description": "Unlock every track on the Field tab of the Music menu.",
+      "category": "music",
+      "total": 31,
+      "secret": false,
+      "order": 630
+    },
+    {
+      "id": "music_battle",
+      "title": "OST: Battle themes",
+      "description": "Unlock every track on the Battle tab of the Music menu.",
+      "category": "music",
+      "total": 9,
+      "secret": false,
+      "order": 640
+    },
+    {
+      "id": "photo_first",
+      "title": "First exposure",
+      "description": "Take a photograph with the in-game camera.",
+      "category": "photos",
+      "total": 0,
+      "secret": false,
+      "order": 650
+    },
+    {
+      "id": "photo_developed",
+      "title": "Out of the darkroom",
+      "description": "Wait for a photograph to finish developing.",
+      "category": "photos",
+      "total": 0,
+      "secret": false,
+      "order": 660
+    },
+    {
+      "id": "photo_best",
+      "title": "Best in show",
+      "description": "Take a photograph that earns the top quality rank.",
+      "category": "photos",
+      "total": 0,
+      "secret": false,
+      "order": 670
+    },
+    {
+      "id": "photo_album_full",
+      "title": "A full album",
+      "description": "Fill all twelve slots of the photo album.",
+      "category": "photos",
+      "total": 12,
+      "secret": false,
+      "order": 680
+    },
+    {
+      "id": "first_battle",
+      "title": "First encounter",
+      "description": "Start a battle.",
+      "category": "battle",
+      "total": 0,
+      "secret": false,
+      "order": 690
+    },
+    {
+      "id": "first_victory",
+      "title": "First victory",
+      "description": "Win a battle.",
+      "category": "battle",
+      "total": 0,
+      "secret": false,
+      "order": 700
+    },
+    {
+      "id": "battles_won_100",
+      "title": "Seasoned performer",
+      "description": "Win 100 battles.",
+      "category": "battle",
+      "total": 100,
+      "secret": false,
+      "order": 710
+    },
+    {
+      "id": "first_harmony_chain",
+      "title": "In harmony",
+      "description": "Land a Harmony Chain in battle.",
+      "category": "battle",
+      "total": 0,
+      "secret": false,
+      "order": 720
+    },
+    {
+      "id": "first_parry",
+      "title": "Well timed",
+      "description": "Parry an enemy attack in battle.",
+      "category": "battle",
+      "total": 0,
+      "secret": false,
+      "order": 730
+    },
+    {
+      "id": "first_critical",
+      "title": "Striking a chord",
+      "description": "Land a critical hit in battle.",
+      "category": "battle",
+      "total": 0,
+      "secret": false,
+      "order": 740
+    },
+    {
+      "id": "first_counterattack",
+      "title": "Answering back",
+      "description": "Counterattack an enemy.",
+      "category": "battle",
+      "total": 0,
+      "secret": false,
+      "order": 750
+    },
+    {
+      "id": "encore_1",
+      "title": "Encore",
+      "description": "Start a second playthrough with Encore.",
+      "category": "encore",
+      "total": 0,
+      "secret": true,
+      "order": 760
+    },
+    {
+      "id": "encore_3",
+      "title": "Encore, again",
+      "description": "Reach Encore 3.",
+      "category": "encore",
+      "total": 0,
+      "secret": true,
+      "order": 770
+    }
+  ],
+  "stats": [
+    {
+      "id": "play_time",
+      "title": "Play time",
+      "unit": "seconds",
+      "category": "general",
+      "order": 0
+    },
+    {
+      "id": "chapter",
+      "title": "Current chapter",
+      "unit": "raw",
+      "category": "general",
+      "order": 10
+    },
+    {
+      "id": "scenario",
+      "title": "Scenario counter",
+      "unit": "raw",
+      "category": "general",
+      "order": 20
+    },
+    {
+      "id": "gold",
+      "title": "Gold",
+      "unit": "currency",
+      "category": "general",
+      "order": 30
+    },
+    {
+      "id": "gamerscore",
+      "title": "Gamerscore",
+      "unit": "count",
+      "category": "general",
+      "order": 40
+    },
+    {
+      "id": "areas_visited",
+      "title": "Areas entered",
+      "unit": "count",
+      "category": "general",
+      "order": 50
+    },
+    {
+      "id": "cutscenes_watched",
+      "title": "Cutscenes watched",
+      "unit": "count",
+      "category": "general",
+      "order": 60
+    },
+    {
+      "id": "saves_made",
+      "title": "Saves made",
+      "unit": "count",
+      "category": "general",
+      "order": 70
+    },
+    {
+      "id": "party_level",
+      "title": "Party Level",
+      "unit": "raw",
+      "category": "party",
+      "order": 80
+    },
+    {
+      "id": "highest_level",
+      "title": "Highest character level",
+      "unit": "raw",
+      "category": "party",
+      "order": 90
+    },
+    {
+      "id": "level_allegretto",
+      "title": "Allegretto level",
+      "unit": "raw",
+      "category": "party",
+      "order": 100
+    },
+    {
+      "id": "level_polka",
+      "title": "Polka level",
+      "unit": "raw",
+      "category": "party",
+      "order": 110
+    },
+    {
+      "id": "level_beat",
+      "title": "Beat level",
+      "unit": "raw",
+      "category": "party",
+      "order": 120
+    },
+    {
+      "id": "level_frederic",
+      "title": "Frederic level",
+      "unit": "raw",
+      "category": "party",
+      "order": 130
+    },
+    {
+      "id": "level_viola",
+      "title": "Viola level",
+      "unit": "raw",
+      "category": "party",
+      "order": 140
+    },
+    {
+      "id": "level_salsa",
+      "title": "Salsa level",
+      "unit": "raw",
+      "category": "party",
+      "order": 150
+    },
+    {
+      "id": "level_jazz",
+      "title": "Jazz level",
+      "unit": "raw",
+      "category": "party",
+      "order": 160
+    },
+    {
+      "id": "level_falsetto",
+      "title": "Falsetto level",
+      "unit": "raw",
+      "category": "party",
+      "order": 170
+    },
+    {
+      "id": "level_claves",
+      "title": "Claves level",
+      "unit": "raw",
+      "category": "party",
+      "order": 180
+    },
+    {
+      "id": "level_march",
+      "title": "March level",
+      "unit": "raw",
+      "category": "party",
+      "order": 190
+    },
+    {
+      "id": "battles_started",
+      "title": "Battles started",
+      "unit": "count",
+      "category": "battle",
+      "order": 200
+    },
+    {
+      "id": "battles_won",
+      "title": "Battles won",
+      "unit": "count",
+      "category": "battle",
+      "order": 210
+    },
+    {
+      "id": "battles_lost",
+      "title": "Defeats",
+      "unit": "count",
+      "category": "battle",
+      "order": 220
+    },
+    {
+      "id": "battles_fled",
+      "title": "Battles escaped",
+      "unit": "count",
+      "category": "battle",
+      "order": 230
+    },
+    {
+      "id": "criticals",
+      "title": "Critical hits",
+      "unit": "count",
+      "category": "battle",
+      "order": 240
+    },
+    {
+      "id": "parries",
+      "title": "Parries",
+      "unit": "count",
+      "category": "battle",
+      "order": 250
+    },
+    {
+      "id": "harmony_chains",
+      "title": "Harmony Chains",
+      "unit": "count",
+      "category": "battle",
+      "order": 260
+    },
+    {
+      "id": "counterattacks",
+      "title": "Counterattacks",
+      "unit": "count",
+      "category": "battle",
+      "order": 270
+    },
+    {
+      "id": "items_used",
+      "title": "Items used in battle",
+      "unit": "count",
+      "category": "battle",
+      "order": 280
+    },
+    {
+      "id": "score_pieces_found",
+      "title": "Score Pieces found",
+      "unit": "count",
+      "category": "scorepieces",
+      "order": 290
+    },
+    {
+      "id": "piano_unlocked",
+      "title": "Piano pieces unlocked",
+      "unit": "count",
+      "category": "music",
+      "order": 300
+    },
+    {
+      "id": "music_unlocked",
+      "title": "Music tracks unlocked",
+      "unit": "count",
+      "category": "music",
+      "order": 310
+    },
+    {
+      "id": "photos_in_album",
+      "title": "Photos in the album",
+      "unit": "count",
+      "category": "photos",
+      "order": 320
+    },
+    {
+      "id": "photos_taken",
+      "title": "Photos taken",
+      "unit": "count",
+      "category": "photos",
+      "order": 330
+    },
+    {
+      "id": "photos_developed",
+      "title": "Photos developed",
+      "unit": "count",
+      "category": "photos",
+      "order": 340
+    },
+    {
+      "id": "items_distinct",
+      "title": "Distinct items owned",
+      "unit": "count",
+      "category": "general",
+      "order": 350
+    },
+    {
+      "id": "encore_count",
+      "title": "Encore count",
+      "unit": "count",
+      "category": "encore",
+      "order": 360
+    }
+  ],
+  "achievements": [
+    {
+      "id": "1",
+      "title": "Raindrops",
+      "description": "Chapter 1 Raindrops has been completed.",
+      "gamerscore": 10,
+      "secret": true
+    },
+    {
+      "id": "2",
+      "title": "Revolution",
+      "description": "Chapter 2 Revolution has been completed.",
+      "gamerscore": 10,
+      "secret": true
+    },
+    {
+      "id": "3",
+      "title": "Fantaisie-Impromptu",
+      "description": "Chapter 3 Fantaisie-Impromptu has been completed.",
+      "gamerscore": 10,
+      "secret": true
+    },
+    {
+      "id": "4",
+      "title": "Grande Valse Brilliante",
+      "description": "Chapter 4 Grande Valse Brilliante has been completed.",
+      "gamerscore": 10,
+      "secret": true
+    },
+    {
+      "id": "5",
+      "title": "Nocturne",
+      "description": "Chapter 5 Nocturne has been completed.",
+      "gamerscore": 10,
+      "secret": true
+    },
+    {
+      "id": "6",
+      "title": "Tristesse",
+      "description": "Chapter 6 Tristesse has been completed.",
+      "gamerscore": 10,
+      "secret": true
+    },
+    {
+      "id": "7",
+      "title": "Heroic",
+      "description": "Chapter 7 Heroic has been completed.",
+      "gamerscore": 10,
+      "secret": true
+    },
+    {
+      "id": "8",
+      "title": "Heaven's Mirror",
+      "description": "Final Chapter Heaven's Mirror has been completed.",
+      "gamerscore": 10,
+      "secret": true
+    },
+    {
+      "id": "9",
+      "title": "Grand Finale",
+      "description": "Final Chapter Heaven's Mirror has been completed with all characters remaining.",
+      "gamerscore": 70,
+      "secret": true
+    },
+    {
+      "id": "10",
+      "title": "Unlocked Party Level 2",
+      "description": "Party Level 2 can now be selected.",
+      "gamerscore": 10,
+      "secret": true
+    },
+    {
+      "id": "11",
+      "title": "Unlocked Party Level 3",
+      "description": "Party Level 3 can now be selected.",
+      "gamerscore": 10,
+      "secret": true
+    },
+    {
+      "id": "12",
+      "title": "Unlocked Party Level 4",
+      "description": "Party Level 4 can now be selected.",
+      "gamerscore": 10,
+      "secret": true
+    },
+    {
+      "id": "13",
+      "title": "Unlocked Party Level 5",
+      "description": "Party Level 5 can now be selected.",
+      "gamerscore": 10,
+      "secret": true
+    },
+    {
+      "id": "14",
+      "title": "Unlocked Party Level 6",
+      "description": "Party Level 6 can now be selected.",
+      "gamerscore": 20,
+      "secret": true
+    },
+    {
+      "id": "15",
+      "title": "Hero's Gate",
+      "description": "The Hero's Gate has been opened.",
+      "gamerscore": 30,
+      "secret": true
+    },
+    {
+      "id": "16",
+      "title": "Rondo's Return",
+      "description": "Rondo has been defeated in Unison.",
+      "gamerscore": 50,
+      "secret": true
+    },
+    {
+      "id": "17",
+      "title": "Claves's Resurrection",
+      "description": "Unison has been completed and Claves has been resurrected.",
+      "gamerscore": 50,
+      "secret": true
+    },
+    {
+      "id": "18",
+      "title": "Soul Released",
+      "description": "The soul of Chord, the first mineral powder test subject, has been released.",
+      "gamerscore": 79,
+      "secret": true
+    },
+    {
+      "id": "19",
+      "title": "Xylophone's Treasure",
+      "description": "The hidden treasure in the secret room on the top floor of Xylophone Tower has been acquired.",
+      "gamerscore": 80,
+      "secret": true
+    },
+    {
+      "id": "20",
+      "title": "Pirates' Treasure",
+      "description": "The mystery behind the the pirates' treasure has been solved and the treasure has been acquired.",
+      "gamerscore": 80,
+      "secret": true
+    },
+    {
+      "id": "21",
+      "title": "Score Piece Collector",
+      "description": "All the score pieces scattered throughout the world have been collected.",
+      "gamerscore": 100,
+      "secret": true
+    },
+    {
+      "id": "22",
+      "title": "EZI Worshipper",
+      "description": "All the items related to EZI have been collected.",
+      "gamerscore": 321,
+      "secret": true
+    }
+  ],
+  "maps": []
+}
