@@ -1,0 +1,3 @@
+[submodule "ext/recomp-companion"]
+	path = ext/recomp-companion
+	url = https://github.com/birabittoh/recomp-companion.git
