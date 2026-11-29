@@ -1,7 +1,7 @@
 # Eternal Sonata Companion
 
 An unofficial, fan-made companion for the
-[Eternal Sonata recompilation](https://github.com/birabittoh/EternalSonataReprise).
+Eternal Sonata recompilation.
 It is the game pack, branding and deployment for the generic
 [recomp-companion](https://github.com/birabittoh/recomp-companion) system: the
 game reports your progress, a small server stores it per Discord user, and a
