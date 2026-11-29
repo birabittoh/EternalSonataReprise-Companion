@@ -15,7 +15,7 @@ endorsed by the game's creators or publisher; no game art is included.
 | `pack/` | Game pack (`pack.json`, icon, `maps/` notes), served as `/packs/eternalsonata` |
 | `brand/` | PWA build override (name, colours, fonts, icons) |
 | `docs/mapping.md` | Contract: every pack id and the game API call or event that feeds it |
-| `deploy/` | `docker-compose.yml`, `Dockerfile`, `.env.example` |
+| `deploy/` | `docker-compose.yml`, `.env.example` |
 | `scripts/validate_pack.py` | Checks `pack.json` against the pack spec |
 | `tools/` | Generators for `pack.json` and the icons |
 | `ext/recomp-companion` | Submodule: the server, PWA and client library |
@@ -71,7 +71,6 @@ in roughly 300 MiB. Tune with the `RCOMP_SHOT_*` variables in `.env`, or point
 
 ## Notes
 
-The submodule currently tracks the upstream default branch; the Dockerfile in
-`deploy/` assumes the upstream layout `server/` and `pwa/` and the `RCOMP_*`
-variables used there. If upstream ships its own Dockerfile, switch compose to
-it and keep the `brand` additional context.
+The image is built from the submodule's own Dockerfile, with `SRC` pointing at
+`ext/recomp-companion` and `BRAND_DIR` at `brand/`, so this repo carries no
+build logic of its own.

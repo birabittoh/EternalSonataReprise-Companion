@@ -3,23 +3,19 @@
 services:
   companion:
     build:
-      context: ../ext/recomp-companion
-      dockerfile: ../../deploy/Dockerfile
-      additional_contexts:
-        brand: ../brand
+      context: ..
+      dockerfile: ext/recomp-companion/Dockerfile
+      args:
+        SRC: ext/recomp-companion
+        BRAND_DIR: brand
     image: eternalsonata-companion:latest
     restart: unless-stopped
     env_file: .env
     ports:
       - "${RCOMP_BIND:-127.0.0.1}:${RCOMP_PORT:-8787}:8787"
     volumes:
-      - ../pack:/packs/eternalsonata:ro
+      - ../pack:/app/packs/eternalsonata:ro
       - companion-data:/data
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/v1/config').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
 
 volumes:
   companion-data:
