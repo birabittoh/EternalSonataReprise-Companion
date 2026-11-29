@@ -23,7 +23,7 @@ repository (see Assets).
 
 The catalogue has 22 native achievements, 78 milestones (story chapters,
 party, Score Pieces, piano music and OST, photography, battle firsts,
-Encore) and 39 stats. Everything is backed by the game's mod API; see
+Encore) and 40 stats. Everything is backed by the game's mod API; see
 `docs/mapping.md`.
 
 ## Self-hosting
