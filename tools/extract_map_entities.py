@@ -44,6 +44,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import l10n  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 AREA_RE = re.compile(r"^([a-z]{3}\d\d)\.e$")
 
@@ -380,8 +383,17 @@ class Area:
         for lang in (self.lang, 'USA ', 'GBR '):
             raw = langs.get(lang, {}).get(sid[1])
             if raw is not None:
-                return clean(self.btx_mod.decode(raw, lang))
-        return None
+                en = clean(l10n.decode(self.btx_mod, raw, lang).replace('\\n', ' '))
+                break
+        else:
+            return None
+        tr = {}
+        for code, lang in l10n.LANG.items():
+            raw = langs.get(lang, {}).get(sid[1])
+            if raw:
+                # line breaks are literal "\\n" in the text; Japanese has no word spaces
+                tr[code] = clean(l10n.decode(self.btx_mod, raw, lang).replace('\\n', '' if code == 'ja' else ' '))
+        return l10n.L(en, tr)
 
     def string(self, v):
         if not v or v[0] != 'b':
@@ -617,15 +629,20 @@ class Enemies:
         for _off, langs in btx_mod.find_btx(d):
             usa = langs.get('USA ', {})
             if all(i - 1 in usa and b'_UnitedStates' not in usa[i - 1] for i in used):
-                if best is None or len(usa) < len(best):
-                    best = usa
+                if best is None or len(usa) < len(best['USA ']):
+                    best = langs
         names = {}
+
+        def text(raw, lang):
+            return clean(re.sub(r'<#(\d+)>', lambda mm: chr(int(mm.group(1))),
+                                l10n.decode(btx_mod, raw, lang)))
+
         for i in used:
-            raw = (best or {}).get(i - 1)
+            raw = (best or {}).get('USA ', {}).get(i - 1)
             if raw is not None:
-                text = re.sub(r'<#(\d+)>', lambda mm: chr(int(mm.group(1))),
-                              btx_mod.decode(raw, 'USA '))
-                names[i] = clean(text)
+                tr = {c: text(best[lang][i - 1], lang) for c, lang in l10n.LANG.items()
+                      if best.get(lang, {}).get(i - 1)}
+                names[i] = l10n.L(text(raw, 'USA '), tr)
         return cls(records, names)
 
     def encounter_names(self, n):
@@ -639,9 +656,15 @@ def centre(points):
 
 
 def entity(kind, pos, label, origin=(0.0, 0.0, 0.0), **extra):
+    detail = extra.get('detail')
     e = {'kind': kind, 'x': round(pos[0] + origin[0], 3), 'y': round(pos[1] + origin[1], 3),
-         'z': round(pos[2] + origin[2], 3), 'label': label}
+         'z': round(pos[2] + origin[2], 3), 'label': str(label)}
     e.update({k: v for k, v in extra.items() if v is not None and v != ''})
+    if detail:
+        e['detail'] = str(detail)
+    tr = l10n.tr_of(label, detail)
+    if tr:
+        e['tr'] = tr
     return e
 
 
@@ -671,7 +694,7 @@ def analyse(area, names, enemies=None):
         if o['creator'] != CREATE_CHEST:
             continue
         item = next((v for (ob, fl), v in chest_items.items() if ob == oid or (fl and fl == o['flag'])), None)
-        label = 'Chest: %s' % item[1] if item and item[1] else 'Chest'
+        label = l10n.fmt('chest_named', item[1]) if item and item[1] else 'Chest'
         detail = 'item %d' % item[0] if item and item[0] else None
         for p in o['pos'] or []:
             out.append(entity('chest', p, label, detail=detail, flag=o['flag'],
@@ -701,7 +724,7 @@ def analyse(area, names, enemies=None):
             sparkle_hits.add(num)
             item = gives.get(flag)
             p = hit_pos(num)
-            label = 'Hidden item: %s' % item[1] if item and item[1] else 'Hidden item'
+            label = l10n.fmt('hidden_named', item[1]) if item and item[1] else 'Hidden item'
             if p:
                 out.append(entity('chest', p, label, origin, flag=flag,
                                   item=item[0] if item else None, detail='sparkle'))
@@ -762,22 +785,24 @@ def analyse(area, names, enemies=None):
             continue
         name = s['names'][0] if s['names'] else None
         if s['session']:
-            kind, label = 'npc', 'Score piece session' + (': %s' % name if name else '')
+            kind, label = 'npc', l10n.fmt('session_named', name) if name else 'Score piece session'
         elif s['shop']:
-            kind, label = 'shop', ('Shop and inn' if s['inn'] else 'Shop') + (' (%s)' % name if name else '')
+            kind = 'shop'
+            label = (l10n.fmt('shopinn_named' if s['inn'] else 'shop_named', name) if name
+                     else 'Shop and inn' if s['inn'] else 'Shop')
         elif s['inn']:
-            kind, label = 'shop', 'Inn' + (' (%s)' % name if name else '')
+            kind, label = 'shop', l10n.fmt('inn_named', name) if name else 'Inn'
         else:
             kind, label = 'npc', name or 'NPC'
         # Names only: dialogue is story text.
         detail = None
         shops = list(dict.fromkeys(x for x in s['shop'] if x is not None))
         if len(shops) > 1:
-            detail = 'Shop ids %s; the stock changes with the story.' % ', '.join(map(str, shops))
+            detail = l10n.fmt('shop_ids', ', '.join(map(str, shops)))
         gifts = [g[1] for g in s['give'] if g[1]]
         if gifts:
-            what = 'Session rewards' if s['session'] else 'Gives'
-            detail = ('%s: %s. ' % (what, ', '.join(dict.fromkeys(gifts))) + (detail or '')).strip()
+            gift = l10n.fmt('session_rewards' if s['session'] else 'gives', l10n.join(dict.fromkeys(gifts)))
+            detail = l10n.cat(gift, detail)
         if not o['pos']:
             unplaced.append('npc obj %d' % oid)
         for p in o['pos']:
@@ -792,7 +817,7 @@ def analyse(area, names, enemies=None):
                 dests.remove(None)
             for dest in dests:
                 entry = next((w[1] for w in info['warps'] if w[0] == dest), None)
-                label = 'To %s' % (names.get(dest) or dest) if dest else 'Exit'
+                label = l10n.fmt('to_area', names.get(dest) or dest) if dest else 'Exit'
                 extra = {'entry': entry & 0xff} if entry and entry & 0xf000 == 0xa000 else {}
                 if p:
                     out.append(entity('passage', p, label, origin, dest=dest, **extra))
@@ -801,7 +826,7 @@ def analyse(area, names, enemies=None):
         elif num not in sparkle_hits and (info['talk'] or info['give']) and not info['walk']:
             label = info['talk'][0] if info['talk'] else 'Examine'
             if p:
-                out.append(entity('interact', p, clean(label, 48), origin,
+                out.append(entity('interact', p, l10n.shorten(label, lambda t: clean(t, 48)), origin,
                                   detail=info['talk'][0] if info['talk'] else None))
             else:
                 unplaced.append('examine hit %d' % num)
@@ -824,10 +849,10 @@ def analyse(area, names, enemies=None):
         found = list(dict.fromkeys(found))
         if not found and model_type and enemies.names.get(model_type):
             found = [enemies.names[model_type]]
-        label = ', '.join(found) if found else 'Enemy'
+        label = l10n.join(found) if found else 'Enemy'
         detail = None
         if encs:
-            detail = ('Encounter %s' if len(encs) == 1 else 'Encounters %s') % ', '.join(map(str, encs))
+            detail = l10n.fmt('encounter' if len(encs) == 1 else 'encounters', ', '.join(map(str, encs)))
         if not o['pos']:
             unplaced.append('enemy obj %d' % oid)
         for p in o['pos']:
@@ -968,6 +993,8 @@ def main():
     if args.areas:
         areas = [a for a in areas if a in set(x.lower() for x in args.areas)]
 
+    titles = l10n.Titles(names, lambda f: read_area(tree, temporary, unpack_e, toc, f), btx)
+
     result, report = {}, {}
     try:
         for area_id in areas:
@@ -976,7 +1003,7 @@ def main():
                 continue
             try:
                 area = Area(area_id, data, btx, lang, release == 'ps3')
-                ents, unplaced, _locs = analyse(area, names, enemies)
+                ents, unplaced, _locs = analyse(area, titles, enemies)
             except Exception as exc:  # one bad area must not stop the rest
                 print(f"{area_id}: {exc!r}", file=sys.stderr)
                 continue

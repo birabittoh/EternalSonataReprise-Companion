@@ -141,6 +141,75 @@ def check_map(root, mp, map_ids):
             err(f"{name} marker {n}: dest {mk['dest']!r} is not a map")
 
 
+STRING_LANGS = ("en", "it", "fr", "de", "es", "ja")
+FIELD_SECTIONS = ("milestones", "stats", "achievements")
+MAP_SECTIONS = ("categories", "tiles", "maps", "groups")
+
+
+def is_text(v):
+    return isinstance(v, str) and 0 < len(v) <= 2000
+
+
+def check_strings(root, pack, cats, ms, st, ac, maps):
+    """pack/strings/<lang>.json and <lang>.game.json: the shape of the server's
+    PackStrings, and every id they translate must be in pack.json."""
+    folder = root / "strings"
+    if not folder.is_dir():
+        warn("strings/ missing (run tools/gen_pack.py); the app stays in English")
+        return
+    tile_keys = {f"goals:{t['params']['category']}" if t.get("params", {}).get("category") else t.get("view")
+                 for t in pack.get("home", {}).get("tiles", [])}
+    known = {"milestones": ms, "stats": st, "achievements": ac, "categories": cats, "tiles": tile_keys}
+    for f in sorted(folder.iterdir()):
+        name = f"strings/{f.name}"
+        m = re.fullmatch(r"([a-z]{2})(\.game)?\.json", f.name)
+        if not m or m.group(1) not in STRING_LANGS or m.group(1) == "en":
+            err(f"{name}: unexpected file (expected <lang>.json or <lang>.game.json, lang in {STRING_LANGS[1:]})")
+            continue
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError as e:
+            err(f"{name}: not valid JSON ({e})")
+            continue
+        if not isinstance(data, dict) or set(data) - {"catalogue", "text"}:
+            err(f"{name}: top level must be an object with only catalogue and text")
+            continue
+        cat = data.get("catalogue", {})
+        if not isinstance(cat, dict) or set(cat) - set(FIELD_SECTIONS + MAP_SECTIONS):
+            err(f"{name}: catalogue has unknown sections")
+            continue
+        for sec in FIELD_SECTIONS:
+            for i, fields in cat.get(sec, {}).items():
+                if sec in known and i not in known[sec]:
+                    err(f"{name}: catalogue.{sec}.{i} is not in pack.json")
+                if not isinstance(fields, dict) or set(fields) - {"title", "description", "unit"}                         or not all(is_text(v) for v in fields.values()):
+                    err(f"{name}: catalogue.{sec}.{i} must hold title, description or unit strings")
+                    continue
+                if len(fields.get("title", "")) > 128 or len(fields.get("description", "")) > 512:
+                    err(f"{name}: catalogue.{sec}.{i} over the title (128) or description (512) limit")
+        for sec in MAP_SECTIONS:
+            table = cat.get(sec, {})
+            if not isinstance(table, dict) or not all(isinstance(k, str) and is_text(v) for k, v in table.items()):
+                err(f"{name}: catalogue.{sec} must map strings to non-empty strings")
+                continue
+            if sec in known:
+                for i in table:
+                    if i not in known[sec]:
+                        err(f"{name}: catalogue.{sec}.{i} is not in pack.json")
+            elif sec == "maps":
+                if maps:
+                    for i in table:
+                        if i not in maps:
+                            err(f"{name}: catalogue.maps.{i} is not a map of pack.json")
+                elif table:
+                    warn(f"{name}: maps not checked, pack.json has no maps (deploy form: gen_pack.py --with-maps)")
+            if sec == "tiles" and any(len(v) > 40 for v in table.values()):
+                err(f"{name}: a tile title is over 40 chars")
+        text = data.get("text", {})
+        if not isinstance(text, dict) or not all(isinstance(k, str) and k and is_text(v) for k, v in text.items()):
+            err(f"{name}: text must map English strings to non-empty strings")
+
+
 def png_size(path):
     with open(path, "rb") as f:
         head = f.read(24)
@@ -227,6 +296,7 @@ def main():
             check_asset(root, f"achievement {a['id']}", a["icon"])
     for mp in pack.get("maps", []):
         check_map(root, mp, maps)
+    check_strings(root, pack, cats, ms, st, ac, maps)
 
     if "home" in pack:
         check_home(root, pack["home"], cats)

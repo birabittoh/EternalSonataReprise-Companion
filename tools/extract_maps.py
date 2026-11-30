@@ -53,6 +53,9 @@ try:
 except ImportError:
     sys.exit("numpy and Pillow are required: pip install numpy pillow")
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import l10n  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 
 FIXED = 64.0            # NATR, NLC2 and bounding spheres are i16 in 1/64 units
@@ -608,10 +611,11 @@ def render(walk, shapes):
 # ---------------------------------------------------------------------------
 
 def work(job):
-    area, data_root, scripts_dir, decoded, out = job
+    area, data_root, scripts_dir, decoded, out, title = job
     t0 = time.time()
     try:
         d = Decoder(data_root, scripts_dir, decoded).read(area)
+        title_tr = l10n.area_title_tr(d, title, l10n.load_btx(scripts_dir))
         loaded = load_area(d, area)
         if not loaded:
             return area, None, "no map model named after the area"
@@ -624,8 +628,8 @@ def work(job):
             return area, None, "no walk mesh"
         img, transform, indoor = render(walk, shapes)
         img.save(out / f"{area}.webp", format="WEBP", quality=WEBP_QUALITY, method=4)
-        return area, {"width": img.width, "height": img.height,
-                      "transform": transform}, f"{time.time() - t0:.1f}s{' indoor' if indoor else ''}"
+        return area, {"width": img.width, "height": img.height, "transform": transform,
+                      **({"title_tr": title_tr} if title_tr else {})}, f"{time.time() - t0:.1f}s{' indoor' if indoor else ''}"
     except Exception as e:  # noqa: BLE001  report and keep going
         return area, None, f"failed: {e!r}"
 
@@ -683,7 +687,7 @@ def main():
         index = json.loads(index_path.read_text(encoding="utf-8"))
 
     t0 = time.time()
-    jobs = [(a, data_root, scripts_dir, decoded, out) for a in areas]
+    jobs = [(a, data_root, scripts_dir, decoded, out, names.get(a, "")) for a in areas]
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
         for area, meta, note in pool.map(work, jobs):
             if meta is None:
@@ -694,7 +698,7 @@ def main():
             print(f"{area}: {meta['width']}x{meta['height']} {note}")
 
     index = dict(sorted(index.items()))
-    index_path.write_text(json.dumps(index, indent=1) + "\n", encoding="utf-8")
+    index_path.write_text(json.dumps(index, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {len(index)} {release} maps to {out} in {time.time() - t0:.0f}s")
     if release == "360" and args.out is None:
         write_tile_icon(out, ROOT / "pack" / "assets" / "icons" / "map.png")

@@ -45,7 +45,8 @@ into `deploy/.env`. Data (SQLite and, by default, screenshots) lives in the
 `companion-data` volume; back that up. Edit the catalogue by changing
 `tools/gen_pack.py` and running it, then `scripts/validate_pack.py`; the pack
 folder is mounted read-only, so a restart is enough to pick up changes. Copy
-the whole `pack/` folder to the server, including the extracted `assets/`.
+the whole `pack/` folder to the server, including the extracted `assets/` and
+`strings/` (see Translations).
 
 To regenerate the icons: `pip install pillow && python3 tools/gen_icons.py`.
 
@@ -109,6 +110,31 @@ no `areas.json` the flag prints a warning and emits no maps.
 
 The game's XDBF resource keeps no per-achievement icons, so achievements have
 none.
+
+## Translations
+
+The app is in English, Italian, French, German, Spanish and Japanese. The server
+reads `pack/strings/<lang>.json` and `<lang>.game.json` (merged, the first
+under the second) for `it`, `fr`, `de`, `es` and `ja`; anything missing falls
+back to English. The shape is `{ "catalogue": { milestones, stats,
+achievements, categories, tiles, maps, groups }, "text": { "<English string>":
+"<translation>" } }`; a tile is keyed by its view, or `goals:<category>` for the
+tiles that share the goals view.
+
+| File | Content | In git |
+|---|---|---|
+| `<lang>.json` | milestone, stat and category titles, home tiles, fixed marker labels (`tools/i18n_ui.py`, `tools/l10n.py`) | yes |
+| `<lang>.game.json` | achievements (the game's XLast and Japanese text), map and group titles, marker names and details, composed labels such as "To <area>" | no, game derived |
+
+Both come from `tools/gen_pack.py`; the game text is read by the same string id
+as the English one (`tools/l10n.py`), so run the extractors first (see Maps).
+`gen_pack.py --with-maps` writes the `.game.json` files; without the flag it
+only rewrites the committed ones. Character, chapter and piece names, "Score
+Piece" and the other terms are the game's own wording per language. Where the
+game has no text in a language (PS3 only content) the entry is left out. Copy
+`pack/strings/*.json` to the server together with the rest of `pack/`;
+`scripts/validate_pack.py` checks their shape and that every id exists in
+`pack.json`.
 
 ## How players pair
 

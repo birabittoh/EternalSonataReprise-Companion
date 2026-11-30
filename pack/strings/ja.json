@@ -1,0 +1,490 @@
+{
+ "catalogue": {
+  "milestones": {
+   "chapter_1": {
+    "title": "第1章：雨だれ",
+    "description": "ストーリーで第1章「雨だれ」に到達する。"
+   },
+   "chapter_2": {
+    "title": "第2章：革命",
+    "description": "ストーリーで第2章「革命」に到達する。"
+   },
+   "chapter_3": {
+    "title": "第3章：幻想即興曲",
+    "description": "ストーリーで第3章「幻想即興曲」に到達する。"
+   },
+   "chapter_4": {
+    "title": "第4章：華麗なる大円舞曲",
+    "description": "ストーリーで第4章「華麗なる大円舞曲」に到達する。"
+   },
+   "chapter_5": {
+    "title": "第5章：夜想曲",
+    "description": "ストーリーで第5章「夜想曲」に到達する。"
+   },
+   "chapter_6": {
+    "title": "第6章：別れの曲",
+    "description": "ストーリーで第6章「別れの曲」に到達する。"
+   },
+   "chapter_7": {
+    "title": "第7章：英雄",
+    "description": "ストーリーで第7章「英雄」に到達する。"
+   },
+   "chapter_8": {
+    "title": "最終章：鏡天花",
+    "description": "ストーリーで最終章「鏡天花」に到達する。"
+   },
+   "game_clear": {
+    "title": "幕が下りる",
+    "description": "ストーリーを最後まで見届ける。"
+   },
+   "level_99": {
+    "title": "ヴィルトゥオーソ",
+    "description": "パーティメンバーをレベル99にする。"
+   },
+   "joined_allegretto": {
+    "title": "アレグレットが仲間になる",
+    "description": "アレグレットをパーティに加える。"
+   },
+   "joined_polka": {
+    "title": "ポルカが仲間になる",
+    "description": "ポルカをパーティに加える。"
+   },
+   "joined_beat": {
+    "title": "ビートが仲間になる",
+    "description": "ビートをパーティに加える。"
+   },
+   "joined_frederic": {
+    "title": "ショパンが仲間になる",
+    "description": "ショパンをパーティに加える。"
+   },
+   "joined_viola": {
+    "title": "ビオラが仲間になる",
+    "description": "ビオラをパーティに加える。"
+   },
+   "joined_salsa": {
+    "title": "サルサが仲間になる",
+    "description": "サルサをパーティに加える。"
+   },
+   "joined_jazz": {
+    "title": "ジルバが仲間になる",
+    "description": "ジルバをパーティに加える。"
+   },
+   "joined_falsetto": {
+    "title": "ファルセットが仲間になる",
+    "description": "ファルセットをパーティに加える。"
+   },
+   "joined_claves": {
+    "title": "クラベスが仲間になる",
+    "description": "クラベスをパーティに加える。"
+   },
+   "joined_march": {
+    "title": "マーチが仲間になる",
+    "description": "マーチをパーティに加える。"
+   },
+   "joined_crescendo": {
+    "title": "クレッシェンドが仲間になる",
+    "description": "クレッシェンドをパーティに加える。"
+   },
+   "joined_serenade": {
+    "title": "セレナーデが仲間になる",
+    "description": "セレナーデをパーティに加える。"
+   },
+   "party_roster": {
+    "title": "全員集合",
+    "description": "プレイアブルキャラクター10人全員を仲間にする。"
+   },
+   "party_roster_ps3": {
+    "title": "全員集合",
+    "description": "プレイアブルキャラクター12人全員を仲間にする。"
+   },
+   "score_pieces": {
+    "title": "スコアピースコレクション",
+    "description": "世界に隠されたスコアピースをすべて見つける。"
+   },
+   "score_piece_01": {
+    "title": "スコアピース1",
+    "description": "全32個のうち1番のスコアピースを見つける。"
+   },
+   "score_piece_02": {
+    "title": "スコアピース2",
+    "description": "全32個のうち2番のスコアピースを見つける。"
+   },
+   "score_piece_03": {
+    "title": "スコアピース3",
+    "description": "全32個のうち3番のスコアピースを見つける。"
+   },
+   "score_piece_04": {
+    "title": "スコアピース4",
+    "description": "全32個のうち4番のスコアピースを見つける。"
+   },
+   "score_piece_05": {
+    "title": "スコアピース5",
+    "description": "全32個のうち5番のスコアピースを見つける。"
+   },
+   "score_piece_06": {
+    "title": "スコアピース6",
+    "description": "全32個のうち6番のスコアピースを見つける。"
+   },
+   "score_piece_07": {
+    "title": "スコアピース7",
+    "description": "全32個のうち7番のスコアピースを見つける。"
+   },
+   "score_piece_08": {
+    "title": "スコアピース8",
+    "description": "全32個のうち8番のスコアピースを見つける。"
+   },
+   "score_piece_09": {
+    "title": "スコアピース9",
+    "description": "全32個のうち9番のスコアピースを見つける。"
+   },
+   "score_piece_10": {
+    "title": "スコアピース10",
+    "description": "全32個のうち10番のスコアピースを見つける。"
+   },
+   "score_piece_11": {
+    "title": "スコアピース11",
+    "description": "全32個のうち11番のスコアピースを見つける。"
+   },
+   "score_piece_12": {
+    "title": "スコアピース12",
+    "description": "全32個のうち12番のスコアピースを見つける。"
+   },
+   "score_piece_13": {
+    "title": "スコアピース13",
+    "description": "全32個のうち13番のスコアピースを見つける。"
+   },
+   "score_piece_14": {
+    "title": "スコアピース14",
+    "description": "全32個のうち14番のスコアピースを見つける。"
+   },
+   "score_piece_15": {
+    "title": "スコアピース15",
+    "description": "全32個のうち15番のスコアピースを見つける。"
+   },
+   "score_piece_16": {
+    "title": "スコアピース16",
+    "description": "全32個のうち16番のスコアピースを見つける。"
+   },
+   "score_piece_17": {
+    "title": "スコアピース17",
+    "description": "全32個のうち17番のスコアピースを見つける。"
+   },
+   "score_piece_18": {
+    "title": "スコアピース18",
+    "description": "全32個のうち18番のスコアピースを見つける。"
+   },
+   "score_piece_19": {
+    "title": "スコアピース19",
+    "description": "全32個のうち19番のスコアピースを見つける。"
+   },
+   "score_piece_20": {
+    "title": "スコアピース20",
+    "description": "全32個のうち20番のスコアピースを見つける。"
+   },
+   "score_piece_21": {
+    "title": "スコアピース21",
+    "description": "全32個のうち21番のスコアピースを見つける。"
+   },
+   "score_piece_22": {
+    "title": "スコアピース22",
+    "description": "全32個のうち22番のスコアピースを見つける。"
+   },
+   "score_piece_23": {
+    "title": "スコアピース23",
+    "description": "全32個のうち23番のスコアピースを見つける。"
+   },
+   "score_piece_24": {
+    "title": "スコアピース24",
+    "description": "全32個のうち24番のスコアピースを見つける。"
+   },
+   "score_piece_25": {
+    "title": "スコアピース25",
+    "description": "全32個のうち25番のスコアピースを見つける。"
+   },
+   "score_piece_26": {
+    "title": "スコアピース26",
+    "description": "全32個のうち26番のスコアピースを見つける。"
+   },
+   "score_piece_27": {
+    "title": "スコアピース27",
+    "description": "全32個のうち27番のスコアピースを見つける。"
+   },
+   "score_piece_28": {
+    "title": "スコアピース28",
+    "description": "全32個のうち28番のスコアピースを見つける。"
+   },
+   "score_piece_29": {
+    "title": "スコアピース29",
+    "description": "全32個のうち29番のスコアピースを見つける。"
+   },
+   "score_piece_30": {
+    "title": "スコアピース30",
+    "description": "全32個のうち30番のスコアピースを見つける。"
+   },
+   "score_piece_31": {
+    "title": "スコアピース31",
+    "description": "全32個のうち31番のスコアピースを見つける。"
+   },
+   "score_piece_32": {
+    "title": "スコアピース32",
+    "description": "全32個のうち32番のスコアピースを見つける。"
+   },
+   "piano_raindrops": {
+    "title": "ピアノ曲：雨だれ",
+    "description": "ピアノ曲メニューで「雨だれ」を解放する。"
+   },
+   "piano_revolution": {
+    "title": "ピアノ曲：革命",
+    "description": "ピアノ曲メニューで「革命」を解放する。"
+   },
+   "piano_fantaisie_impromptu": {
+    "title": "ピアノ曲：幻想即興曲",
+    "description": "ピアノ曲メニューで「幻想即興曲」を解放する。"
+   },
+   "piano_grande_valse_brillante": {
+    "title": "ピアノ曲：華麗なる大円舞曲",
+    "description": "ピアノ曲メニューで「華麗なる大円舞曲」を解放する。"
+   },
+   "piano_nocturne": {
+    "title": "ピアノ曲：夜想曲",
+    "description": "ピアノ曲メニューで「夜想曲」を解放する。"
+   },
+   "piano_tristesse": {
+    "title": "ピアノ曲：別れの曲",
+    "description": "ピアノ曲メニューで「別れの曲」を解放する。"
+   },
+   "piano_heroic": {
+    "title": "ピアノ曲：英雄ポロネーズ",
+    "description": "ピアノ曲メニューで「英雄ポロネーズ」を解放する。"
+   },
+   "piano_all": {
+    "title": "リサイタルホール",
+    "description": "ピアノ曲7曲をすべて解放する。"
+   },
+   "music_event": {
+    "title": "OST：イベントテーマ",
+    "description": "ミュージックメニューのイベントタブの全曲を解放する。"
+   },
+   "music_field": {
+    "title": "OST：フィールドテーマ",
+    "description": "ミュージックメニューのフィールドタブの全曲を解放する。"
+   },
+   "music_battle": {
+    "title": "OST：バトルテーマ",
+    "description": "ミュージックメニューのバトルタブの全曲を解放する。"
+   },
+   "first_battle": {
+    "title": "初めての遭遇",
+    "description": "バトルを開始する。"
+   },
+   "first_victory": {
+    "title": "初勝利",
+    "description": "バトルに勝利する。"
+   },
+   "battles_won_100": {
+    "title": "歴戦の演奏家",
+    "description": "バトルに100回勝利する。"
+   },
+   "first_harmony_chain": {
+    "title": "ハーモニー",
+    "description": "バトルでハーモニーチェインを決める。"
+   },
+   "first_parry": {
+    "title": "絶妙なタイミング",
+    "description": "バトルで敵の攻撃をパリィする。"
+   },
+   "first_critical": {
+    "title": "会心の一撃",
+    "description": "バトルでクリティカルヒットを出す。"
+   },
+   "first_counterattack": {
+    "title": "反撃開始",
+    "description": "敵に反撃する。"
+   },
+   "photo_best": {
+    "title": "ベストショット",
+    "description": "最高ランクの品質の写真を撮影する。"
+   },
+   "encore_1": {
+    "title": "アンコール",
+    "description": "アンコールで2周目を開始する。"
+   },
+   "encore_3": {
+    "title": "もう一度アンコール",
+    "description": "アンコール3に到達する。"
+   }
+  },
+  "stats": {
+   "play_time": {
+    "title": "プレイ時間"
+   },
+   "chapter": {
+    "title": "現在の章"
+   },
+   "scenario": {
+    "title": "シナリオカウンター"
+   },
+   "area_time": {
+    "title": "エリアごとの滞在時間"
+   },
+   "gold": {
+    "title": "所持金"
+   },
+   "gamerscore": {
+    "title": "ゲーマースコア"
+   },
+   "areas_visited": {
+    "title": "訪れたエリア"
+   },
+   "cutscenes_watched": {
+    "title": "見たイベントシーン"
+   },
+   "saves_made": {
+    "title": "セーブ回数"
+   },
+   "party_level": {
+    "title": "パーティクラス"
+   },
+   "highest_level": {
+    "title": "最高キャラクターレベル"
+   },
+   "level_allegretto": {
+    "title": "アレグレットのレベル"
+   },
+   "level_polka": {
+    "title": "ポルカのレベル"
+   },
+   "level_beat": {
+    "title": "ビートのレベル"
+   },
+   "level_frederic": {
+    "title": "ショパンのレベル"
+   },
+   "level_viola": {
+    "title": "ビオラのレベル"
+   },
+   "level_salsa": {
+    "title": "サルサのレベル"
+   },
+   "level_jazz": {
+    "title": "ジルバのレベル"
+   },
+   "level_falsetto": {
+    "title": "ファルセットのレベル"
+   },
+   "level_claves": {
+    "title": "クラベスのレベル"
+   },
+   "level_march": {
+    "title": "マーチのレベル"
+   },
+   "level_crescendo": {
+    "title": "クレッシェンドのレベル"
+   },
+   "level_serenade": {
+    "title": "セレナーデのレベル"
+   },
+   "battles_started": {
+    "title": "開始したバトル"
+   },
+   "battles_won": {
+    "title": "勝利したバトル"
+   },
+   "battles_lost": {
+    "title": "敗北"
+   },
+   "battles_fled": {
+    "title": "逃走したバトル"
+   },
+   "enemies_defeated": {
+    "title": "倒した敵"
+   },
+   "party_knockouts": {
+    "title": "戦闘不能になった仲間"
+   },
+   "criticals": {
+    "title": "クリティカルヒット"
+   },
+   "parries": {
+    "title": "パリィ"
+   },
+   "harmony_chains": {
+    "title": "ハーモニーチェイン"
+   },
+   "counterattacks": {
+    "title": "反撃"
+   },
+   "items_used": {
+    "title": "バトルで使ったアイテム"
+   },
+   "score_pieces_found": {
+    "title": "見つけたスコアピース"
+   },
+   "piano_unlocked": {
+    "title": "解放したピアノ曲"
+   },
+   "music_unlocked": {
+    "title": "解放したミュージック"
+   },
+   "photos_in_album": {
+    "title": "アルバム内の写真"
+   },
+   "photos_taken": {
+    "title": "撮影した写真"
+   },
+   "photos_developed": {
+    "title": "現像した写真"
+   },
+   "items_distinct": {
+    "title": "所持しているアイテムの種類"
+   },
+   "encore_count": {
+    "title": "アンコール回数"
+   }
+  },
+  "categories": {
+   "story": "ストーリー",
+   "party": "パーティ",
+   "scorepieces": "スコアピース",
+   "music": "ミュージックとピアノ",
+   "photos": "写真撮影",
+   "battle": "バトル",
+   "encore": "アンコール",
+   "general": "冒険"
+  },
+  "tiles": {
+   "overview": "概要",
+   "timeline": "日ごとの進捗",
+   "goals:story": "ストーリー",
+   "party": "パーティ",
+   "map": "マップ",
+   "goals:scorepieces": "スコアピース",
+   "goals:music": "ミュージック",
+   "goals:battle": "バトル",
+   "photos": "写真",
+   "trophies": "トロフィー",
+   "stats": "統計",
+   "community": "コミュニティ",
+   "settings": "設定"
+  },
+  "groups": {
+   "Other": "その他"
+  }
+ },
+ "text": {
+  "First play": "1周目",
+  "Encore": "アンコール",
+  "Chest": "宝箱",
+  "Hidden item": "隠しアイテム",
+  "Save point": "セーブポイント",
+  "Shop": "ショップ",
+  "Shop and inn": "ショップと宿屋",
+  "Inn": "宿屋",
+  "NPC": "NPC",
+  "Score piece session": "スコアピースセッション",
+  "Exit": "出口",
+  "Examine": "調べる",
+  "Enemy": "敵",
+  "sparkle": "きらめき"
+ }
+}

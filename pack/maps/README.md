@@ -95,6 +95,17 @@ one. The extractor maps them back (`ps3_symbol`) before classifying handlers.
 `npc` and `shop` entries carry `object_id` too: the script object id
 `EternalSonataGetFieldNpcs` reports for the live character.
 
+## Translations
+
+Every name the extractors resolve from game text is also resolved in the other
+six languages by the same BTX string id: `areas.json` carries `title_tr`,
+`entities.json` and `score_pieces.json` carry a `tr` object per marker
+(`{"it": {"label": ..., "detail": ...}}`). Composed labels ("To <area>", "Chest:
+<item>", "Gives: ...") are built from the per language templates in
+`tools/l10n.py`. Japanese is decoded as cp932. `gen_pack.py --with-maps`
+collects them into `pack/strings/<lang>.game.json`, keyed by the exact English
+marker string; see the README, Translations.
+
 ## Using a map in the pack
 
 `python3 tools/gen_pack.py --with-maps` registers every map with an image in

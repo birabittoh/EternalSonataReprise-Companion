@@ -1,0 +1,490 @@
+{
+ "catalogue": {
+  "milestones": {
+   "chapter_1": {
+    "title": "Capitolo 1: La Goccia d'acqua",
+    "description": "Raggiungi il capitolo 1 (La Goccia d'acqua) nella storia."
+   },
+   "chapter_2": {
+    "title": "Capitolo 2: Rivoluzione",
+    "description": "Raggiungi il capitolo 2 (Rivoluzione) nella storia."
+   },
+   "chapter_3": {
+    "title": "Capitolo 3: Fantaisie-Impromptu",
+    "description": "Raggiungi il capitolo 3 (Fantaisie-Impromptu) nella storia."
+   },
+   "chapter_4": {
+    "title": "Capitolo 4: Grande Valse Brillante",
+    "description": "Raggiungi il capitolo 4 (Grande Valse Brillante) nella storia."
+   },
+   "chapter_5": {
+    "title": "Capitolo 5: Notturno",
+    "description": "Raggiungi il capitolo 5 (Notturno) nella storia."
+   },
+   "chapter_6": {
+    "title": "Capitolo 6: Tristesse",
+    "description": "Raggiungi il capitolo 6 (Tristesse) nella storia."
+   },
+   "chapter_7": {
+    "title": "Capitolo 7: Eroica",
+    "description": "Raggiungi il capitolo 7 (Eroica) nella storia."
+   },
+   "chapter_8": {
+    "title": "Capitolo finale: Specchio del paradiso",
+    "description": "Raggiungi il capitolo finale (Specchio del paradiso) nella storia."
+   },
+   "game_clear": {
+    "title": "Il sipario cala",
+    "description": "Porta la storia fino al suo finale."
+   },
+   "level_99": {
+    "title": "Virtuoso",
+    "description": "Porta un membro del gruppo al livello 99."
+   },
+   "joined_allegretto": {
+    "title": "Allegretto si unisce al gruppo",
+    "description": "Recluta Allegretto nel gruppo."
+   },
+   "joined_polka": {
+    "title": "Polka si unisce al gruppo",
+    "description": "Recluta Polka nel gruppo."
+   },
+   "joined_beat": {
+    "title": "Beat si unisce al gruppo",
+    "description": "Recluta Beat nel gruppo."
+   },
+   "joined_frederic": {
+    "title": "Frederic si unisce al gruppo",
+    "description": "Recluta Frederic nel gruppo."
+   },
+   "joined_viola": {
+    "title": "Viola si unisce al gruppo",
+    "description": "Recluta Viola nel gruppo."
+   },
+   "joined_salsa": {
+    "title": "Salsa si unisce al gruppo",
+    "description": "Recluta Salsa nel gruppo."
+   },
+   "joined_jazz": {
+    "title": "Jazz si unisce al gruppo",
+    "description": "Recluta Jazz nel gruppo."
+   },
+   "joined_falsetto": {
+    "title": "Mazurka si unisce al gruppo",
+    "description": "Recluta Mazurka nel gruppo."
+   },
+   "joined_claves": {
+    "title": "Claves si unisce al gruppo",
+    "description": "Recluta Claves nel gruppo."
+   },
+   "joined_march": {
+    "title": "Marcia si unisce al gruppo",
+    "description": "Recluta Marcia nel gruppo."
+   },
+   "joined_crescendo": {
+    "title": "Crescendo si unisce al gruppo",
+    "description": "Recluta Crescendo nel gruppo."
+   },
+   "joined_serenade": {
+    "title": "Serenata si unisce al gruppo",
+    "description": "Recluta Serenata nel gruppo."
+   },
+   "party_roster": {
+    "title": "L'ensemble al completo",
+    "description": "Recluta tutti i dieci personaggi giocabili."
+   },
+   "party_roster_ps3": {
+    "title": "L'ensemble al completo",
+    "description": "Recluta tutti i dodici personaggi giocabili."
+   },
+   "score_pieces": {
+    "title": "Collezione di brani musicali",
+    "description": "Trova ogni brano musicale nascosto nel mondo."
+   },
+   "score_piece_01": {
+    "title": "Brano musicale 1",
+    "description": "Trova il brano musicale numero 1 su 32."
+   },
+   "score_piece_02": {
+    "title": "Brano musicale 2",
+    "description": "Trova il brano musicale numero 2 su 32."
+   },
+   "score_piece_03": {
+    "title": "Brano musicale 3",
+    "description": "Trova il brano musicale numero 3 su 32."
+   },
+   "score_piece_04": {
+    "title": "Brano musicale 4",
+    "description": "Trova il brano musicale numero 4 su 32."
+   },
+   "score_piece_05": {
+    "title": "Brano musicale 5",
+    "description": "Trova il brano musicale numero 5 su 32."
+   },
+   "score_piece_06": {
+    "title": "Brano musicale 6",
+    "description": "Trova il brano musicale numero 6 su 32."
+   },
+   "score_piece_07": {
+    "title": "Brano musicale 7",
+    "description": "Trova il brano musicale numero 7 su 32."
+   },
+   "score_piece_08": {
+    "title": "Brano musicale 8",
+    "description": "Trova il brano musicale numero 8 su 32."
+   },
+   "score_piece_09": {
+    "title": "Brano musicale 9",
+    "description": "Trova il brano musicale numero 9 su 32."
+   },
+   "score_piece_10": {
+    "title": "Brano musicale 10",
+    "description": "Trova il brano musicale numero 10 su 32."
+   },
+   "score_piece_11": {
+    "title": "Brano musicale 11",
+    "description": "Trova il brano musicale numero 11 su 32."
+   },
+   "score_piece_12": {
+    "title": "Brano musicale 12",
+    "description": "Trova il brano musicale numero 12 su 32."
+   },
+   "score_piece_13": {
+    "title": "Brano musicale 13",
+    "description": "Trova il brano musicale numero 13 su 32."
+   },
+   "score_piece_14": {
+    "title": "Brano musicale 14",
+    "description": "Trova il brano musicale numero 14 su 32."
+   },
+   "score_piece_15": {
+    "title": "Brano musicale 15",
+    "description": "Trova il brano musicale numero 15 su 32."
+   },
+   "score_piece_16": {
+    "title": "Brano musicale 16",
+    "description": "Trova il brano musicale numero 16 su 32."
+   },
+   "score_piece_17": {
+    "title": "Brano musicale 17",
+    "description": "Trova il brano musicale numero 17 su 32."
+   },
+   "score_piece_18": {
+    "title": "Brano musicale 18",
+    "description": "Trova il brano musicale numero 18 su 32."
+   },
+   "score_piece_19": {
+    "title": "Brano musicale 19",
+    "description": "Trova il brano musicale numero 19 su 32."
+   },
+   "score_piece_20": {
+    "title": "Brano musicale 20",
+    "description": "Trova il brano musicale numero 20 su 32."
+   },
+   "score_piece_21": {
+    "title": "Brano musicale 21",
+    "description": "Trova il brano musicale numero 21 su 32."
+   },
+   "score_piece_22": {
+    "title": "Brano musicale 22",
+    "description": "Trova il brano musicale numero 22 su 32."
+   },
+   "score_piece_23": {
+    "title": "Brano musicale 23",
+    "description": "Trova il brano musicale numero 23 su 32."
+   },
+   "score_piece_24": {
+    "title": "Brano musicale 24",
+    "description": "Trova il brano musicale numero 24 su 32."
+   },
+   "score_piece_25": {
+    "title": "Brano musicale 25",
+    "description": "Trova il brano musicale numero 25 su 32."
+   },
+   "score_piece_26": {
+    "title": "Brano musicale 26",
+    "description": "Trova il brano musicale numero 26 su 32."
+   },
+   "score_piece_27": {
+    "title": "Brano musicale 27",
+    "description": "Trova il brano musicale numero 27 su 32."
+   },
+   "score_piece_28": {
+    "title": "Brano musicale 28",
+    "description": "Trova il brano musicale numero 28 su 32."
+   },
+   "score_piece_29": {
+    "title": "Brano musicale 29",
+    "description": "Trova il brano musicale numero 29 su 32."
+   },
+   "score_piece_30": {
+    "title": "Brano musicale 30",
+    "description": "Trova il brano musicale numero 30 su 32."
+   },
+   "score_piece_31": {
+    "title": "Brano musicale 31",
+    "description": "Trova il brano musicale numero 31 su 32."
+   },
+   "score_piece_32": {
+    "title": "Brano musicale 32",
+    "description": "Trova il brano musicale numero 32 su 32."
+   },
+   "piano_raindrops": {
+    "title": "Piano: La Goccia d'acqua",
+    "description": "Sblocca La Goccia d'acqua nel menu Musica per piano."
+   },
+   "piano_revolution": {
+    "title": "Piano: Rivoluzione",
+    "description": "Sblocca Rivoluzione nel menu Musica per piano."
+   },
+   "piano_fantaisie_impromptu": {
+    "title": "Piano: Fantaisie-Impromptu",
+    "description": "Sblocca Fantaisie-Impromptu nel menu Musica per piano."
+   },
+   "piano_grande_valse_brillante": {
+    "title": "Piano: Grande Valse Brillante",
+    "description": "Sblocca Grande Valse Brillante nel menu Musica per piano."
+   },
+   "piano_nocturne": {
+    "title": "Piano: Notturno",
+    "description": "Sblocca Notturno nel menu Musica per piano."
+   },
+   "piano_tristesse": {
+    "title": "Piano: Tristesse",
+    "description": "Sblocca Tristesse nel menu Musica per piano."
+   },
+   "piano_heroic": {
+    "title": "Piano: Eroica",
+    "description": "Sblocca Eroica nel menu Musica per piano."
+   },
+   "piano_all": {
+    "title": "Sala da concerto",
+    "description": "Sblocca tutti e sette i brani per piano."
+   },
+   "music_event": {
+    "title": "OST: temi degli eventi",
+    "description": "Sblocca ogni brano della scheda Eventi del menu Musica."
+   },
+   "music_field": {
+    "title": "OST: temi del campo",
+    "description": "Sblocca ogni brano della scheda Campo del menu Musica."
+   },
+   "music_battle": {
+    "title": "OST: temi di battaglia",
+    "description": "Sblocca ogni brano della scheda Battaglia del menu Musica."
+   },
+   "first_battle": {
+    "title": "Primo scontro",
+    "description": "Inizia una battaglia."
+   },
+   "first_victory": {
+    "title": "Prima vittoria",
+    "description": "Vinci una battaglia."
+   },
+   "battles_won_100": {
+    "title": "Esecutore esperto",
+    "description": "Vinci 100 battaglie."
+   },
+   "first_harmony_chain": {
+    "title": "In armonia",
+    "description": "Realizza una Catena d'armonia in battaglia."
+   },
+   "first_parry": {
+    "title": "Tempismo perfetto",
+    "description": "Para un attacco nemico in battaglia."
+   },
+   "first_critical": {
+    "title": "Colpo da maestro",
+    "description": "Metti a segno un colpo critico in battaglia."
+   },
+   "first_counterattack": {
+    "title": "Risposta a tono",
+    "description": "Contrattacca un nemico."
+   },
+   "photo_best": {
+    "title": "Il migliore in mostra",
+    "description": "Scatta una foto che ottenga il massimo grado di qualità."
+   },
+   "encore_1": {
+    "title": "Encore",
+    "description": "Inizia una seconda partita con Encore."
+   },
+   "encore_3": {
+    "title": "Ancora Encore",
+    "description": "Raggiungi Encore 3."
+   }
+  },
+  "stats": {
+   "play_time": {
+    "title": "Tempo di gioco"
+   },
+   "chapter": {
+    "title": "Capitolo attuale"
+   },
+   "scenario": {
+    "title": "Contatore scenario"
+   },
+   "area_time": {
+    "title": "Tempo in ogni area"
+   },
+   "gold": {
+    "title": "Oro"
+   },
+   "gamerscore": {
+    "title": "Gamerscore"
+   },
+   "areas_visited": {
+    "title": "Aree visitate"
+   },
+   "cutscenes_watched": {
+    "title": "Scene d'intermezzo viste"
+   },
+   "saves_made": {
+    "title": "Salvataggi effettuati"
+   },
+   "party_level": {
+    "title": "Livello gruppo"
+   },
+   "highest_level": {
+    "title": "Livello massimo di un personaggio"
+   },
+   "level_allegretto": {
+    "title": "Livello di Allegretto"
+   },
+   "level_polka": {
+    "title": "Livello di Polka"
+   },
+   "level_beat": {
+    "title": "Livello di Beat"
+   },
+   "level_frederic": {
+    "title": "Livello di Frederic"
+   },
+   "level_viola": {
+    "title": "Livello di Viola"
+   },
+   "level_salsa": {
+    "title": "Livello di Salsa"
+   },
+   "level_jazz": {
+    "title": "Livello di Jazz"
+   },
+   "level_falsetto": {
+    "title": "Livello di Mazurka"
+   },
+   "level_claves": {
+    "title": "Livello di Claves"
+   },
+   "level_march": {
+    "title": "Livello di Marcia"
+   },
+   "level_crescendo": {
+    "title": "Livello di Crescendo"
+   },
+   "level_serenade": {
+    "title": "Livello di Serenata"
+   },
+   "battles_started": {
+    "title": "Battaglie iniziate"
+   },
+   "battles_won": {
+    "title": "Battaglie vinte"
+   },
+   "battles_lost": {
+    "title": "Sconfitte"
+   },
+   "battles_fled": {
+    "title": "Fughe dalla battaglia"
+   },
+   "enemies_defeated": {
+    "title": "Nemici sconfitti"
+   },
+   "party_knockouts": {
+    "title": "Membri del gruppo KO"
+   },
+   "criticals": {
+    "title": "Colpi critici"
+   },
+   "parries": {
+    "title": "Parate"
+   },
+   "harmony_chains": {
+    "title": "Catene d'armonia"
+   },
+   "counterattacks": {
+    "title": "Contrattacchi"
+   },
+   "items_used": {
+    "title": "Oggetti usati in battaglia"
+   },
+   "score_pieces_found": {
+    "title": "Brani musicali trovati"
+   },
+   "piano_unlocked": {
+    "title": "Brani per piano sbloccati"
+   },
+   "music_unlocked": {
+    "title": "Tracce musicali sbloccate"
+   },
+   "photos_in_album": {
+    "title": "Foto nell'album"
+   },
+   "photos_taken": {
+    "title": "Foto scattate"
+   },
+   "photos_developed": {
+    "title": "Foto sviluppate"
+   },
+   "items_distinct": {
+    "title": "Oggetti diversi posseduti"
+   },
+   "encore_count": {
+    "title": "Numero di Encore"
+   }
+  },
+  "categories": {
+   "story": "Storia",
+   "party": "Gruppo",
+   "scorepieces": "Brani musicali",
+   "music": "Musica e piano",
+   "photos": "Fotografia",
+   "battle": "Battaglia",
+   "encore": "Encore",
+   "general": "Viaggio"
+  },
+  "tiles": {
+   "overview": "Panoramica",
+   "timeline": "Progressi giornalieri",
+   "goals:story": "Storia",
+   "party": "Gruppo",
+   "map": "Mappe",
+   "goals:scorepieces": "Brani musicali",
+   "goals:music": "Musica",
+   "goals:battle": "Battaglia",
+   "photos": "Foto",
+   "trophies": "Trofei",
+   "stats": "Statistiche",
+   "community": "Comunità",
+   "settings": "Impostazioni"
+  },
+  "groups": {
+   "Other": "Altro"
+  }
+ },
+ "text": {
+  "First play": "Prima partita",
+  "Encore": "Encore",
+  "Chest": "Forziere",
+  "Hidden item": "Oggetto nascosto",
+  "Save point": "Punto di salvataggio",
+  "Shop": "Negozio",
+  "Shop and inn": "Negozio e locanda",
+  "Inn": "Locanda",
+  "NPC": "PNG",
+  "Score piece session": "Sessione di brani musicali",
+  "Exit": "Uscita",
+  "Examine": "Esamina",
+  "Enemy": "Nemico",
+  "sparkle": "luccichio"
+ }
+}

@@ -4,6 +4,10 @@ in docs/mapping.md; keep the two in step.
 
 Native achievements come from tools/achievements.json, extracted from the
 game's xlast.generated.h (title, description, gamerscore, secret).
+
+It also writes pack/strings/<lang>.json (committed translations of the
+catalogue, tools/i18n_ui.py) and, with --with-maps, <lang>.game.json (game
+derived: achievements, map and marker text). Copy pack/strings to the server.
 """
 import argparse
 import json
@@ -13,9 +17,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_maps_pack
+import i18n_ui
+import l10n
 
 ROOT = Path(__file__).resolve().parent.parent
-AREA_HEADER = ROOT.parent / "EternalSonataReprise" / "src" / "area_names.generated.h"
+GAME = ROOT.parent / "EternalSonataReprise"
+AREA_HEADER = GAME / "src" / "area_names.generated.h"
+XLAST = GAME / "src" / "xlast.generated.h"
+XLAST_JA = GAME / "src" / "engine" / "achievement_text_jp.toml"
+STRINGS = ROOT / "pack" / "strings"
+LOCALES = {"it": "it-IT", "fr": "fr-FR", "de": "de-DE", "es": "es-ES"}  # PAL locales of the XLast
 
 
 def area_slug(name):
@@ -268,3 +279,99 @@ elif any((ROOT / "pack" / "maps" / r / "areas.json").is_file() for r in gen_maps
     print("note: maps left out of the committed form of pack.json; pass --with-maps to deploy them")
 (ROOT / "pack" / "pack.json").write_text(json.dumps(pack, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 print(len(pack["maps"]), "maps,", len(ms), "milestones,", len(stats), "stats,", len(ach), "achievements,", len(AREAS), "areas")
+
+
+def authored_strings(code):
+    """The committed translation of the catalogue, from tools/i18n_ui.py."""
+    cats = {i: i18n_ui.pick(i18n_ui.CATEGORIES[i], code) for i, _t, _o in categories}
+    known_pieces = {pid for pid, _n in PIANO}
+    known_chars = {cid for cid, _n, _s in CHARACTERS + PS3_CHARACTERS}
+    mil = {}
+    for mile in ms:
+        t = i18n_ui.milestone_text(code, mile["id"], known_pieces, known_chars)
+        if t is None:
+            raise SystemExit(f"gen_pack: no {code} text for milestone {mile['id']} (tools/i18n_ui.py)")
+        mil[mile["id"]] = {"title": t[0], "description": t[1]}
+    st = {}
+    for stat in stats:
+        sid = stat["id"]
+        if sid.startswith("level_") and sid[6:] in known_chars:
+            title = i18n_ui.W[code]["level"].format(name=i18n_ui.pick(i18n_ui.CHARACTERS[sid[6:]], code))
+        elif sid in i18n_ui.STATS:
+            title = i18n_ui.pick(i18n_ui.STATS[sid], code)
+        else:
+            raise SystemExit(f"gen_pack: no {code} title for stat {sid} (tools/i18n_ui.py)")
+        st[sid] = {"title": title}
+    tiles = {}
+    for t in home["tiles"]:
+        key = f"goals:{t['params']['category']}" if t.get("params") else t["view"]
+        if key not in i18n_ui.TILES:
+            raise SystemExit(f"gen_pack: no {code} title for tile {key} (tools/i18n_ui.py)")
+        tiles[key] = i18n_ui.pick(i18n_ui.TILES[key], code)
+    text = {en: row[l10n.CODES.index(code)] for en, row in i18n_ui.TEXT.items()}
+    text.update({en: tr[code] for en, tr in l10n.FIXED.items()})
+    return {"catalogue": {"milestones": mil, "stats": st, "categories": cats, "tiles": tiles,
+                          "groups": {en: tr[code] for en, tr in l10n.GROUPS.items()}},
+            "text": text}
+
+
+def xlast_achievements():
+    """{id: {code: {"title", "description"}}} in the game's own words: the PAL
+    locales from the XLast metadata, Japanese from the project's toml."""
+    if not XLAST.is_file():
+        return {}
+    text = XLAST.read_text(encoding="utf-8")
+    unesc = lambda t: (t.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"')
+                       .replace("&apos;", "'").replace("&amp;", "&"))
+    loc = {}
+    for m in re.finditer(r'<LocalizedString\b[^>]*\bid="(\d+)"[^>]*>(.*?)</LocalizedString>', text, re.S):
+        loc[int(m.group(1))] = {t.group(1): unesc(t.group(2)) for t in
+                                re.finditer(r'<Translation\s+locale="([^"]+)">(.*?)</Translation>', m.group(2), re.S)}
+    ja = {}
+    if XLAST_JA.is_file():
+        import tomllib
+        ja = {r["id"]: r for r in tomllib.loads(XLAST_JA.read_text(encoding="utf-8"))["achievements"]}
+    out = {}
+    for m in re.finditer(r"<Achievement\b([^>]*)/>", text):
+        a = dict(re.findall(r'(\w+)="([^"]*)"', m.group(1)))
+        e = {}
+        for code, locale in LOCALES.items():
+            t, d = loc[int(a["titleStringId"])].get(locale), loc[int(a["descriptionStringId"])].get(locale)
+            if t and d:
+                e[code] = {"title": t, "description": d}
+        if int(a["id"]) in ja:
+            e["ja"] = {"title": ja[int(a["id"])]["label"], "description": ja[int(a["id"])]["description"]}
+        out[a["id"]] = e
+    return out
+
+
+def dump(path, data, **kw):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=1, ensure_ascii=False, **kw) + "\n", encoding="utf-8")
+
+
+counts = {}
+for code in l10n.CODES:
+    own = authored_strings(code)
+    dump(STRINGS / f"{code}.json", own)
+    counts[code] = [len(own["catalogue"]["milestones"]), len(own["catalogue"]["stats"]), 0, 0, 0, len(own["text"])]
+if ARGS.with_maps:
+    game_maps, conflicts = gen_maps_pack.strings(ROOT / "pack" / "maps")
+    achievements = xlast_achievements()
+    have_ids = {a["id"] for a in ach}
+    place = {label for label in AREAS.values()}
+    for code in l10n.CODES:
+        g = game_maps[code]
+        # Place names are map groups and the labels of the area time stat.
+        g["text"].update({p: g["groups"][p] for p in place if p in g["groups"] and g["groups"][p] != p})
+        catalogue = {"achievements": {i: e[code] for i, e in sorted(achievements.items(), key=lambda kv: int(kv[0]))
+                                      if code in e and i in have_ids},
+                     "maps": g["maps"], "groups": g["groups"]}
+        dump(STRINGS / f"{code}.game.json", {"catalogue": catalogue, "text": g["text"]}, sort_keys=True)
+        counts[code][2:5] = [len(catalogue["achievements"]), len(g["maps"]), len(g["text"])]
+    for c, en, old, new in conflicts[:5]:
+        print(f"note: {c} has two translations of {en!r}: {old!r} kept, {new!r} dropped")
+    if conflicts:
+        print(f"note: {len(conflicts)} conflicting translations (the first release wins)")
+    for code, (m, st, a, mp, tx, _fx) in counts.items():
+        print(f"strings {code}: {m} milestones, {st} stats, {a} achievements, {mp} maps, {tx} game texts")

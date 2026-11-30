@@ -1,0 +1,490 @@
+{
+ "catalogue": {
+  "milestones": {
+   "chapter_1": {
+    "title": "Kapitel 1: Regentropfen",
+    "description": "Erreiche Kapitel 1 (Regentropfen) in der Handlung."
+   },
+   "chapter_2": {
+    "title": "Kapitel 2: Revolution",
+    "description": "Erreiche Kapitel 2 (Revolution) in der Handlung."
+   },
+   "chapter_3": {
+    "title": "Kapitel 3: Fantaisie-Impromptu",
+    "description": "Erreiche Kapitel 3 (Fantaisie-Impromptu) in der Handlung."
+   },
+   "chapter_4": {
+    "title": "Kapitel 4: Grande Valse Brillante",
+    "description": "Erreiche Kapitel 4 (Grande Valse Brillante) in der Handlung."
+   },
+   "chapter_5": {
+    "title": "Kapitel 5: Nocturne",
+    "description": "Erreiche Kapitel 5 (Nocturne) in der Handlung."
+   },
+   "chapter_6": {
+    "title": "Kapitel 6: Tristesse",
+    "description": "Erreiche Kapitel 6 (Tristesse) in der Handlung."
+   },
+   "chapter_7": {
+    "title": "Kapitel 7: Héroïque",
+    "description": "Erreiche Kapitel 7 (Héroïque) in der Handlung."
+   },
+   "chapter_8": {
+    "title": "Letztes Kapitel: Himmelsspiegel",
+    "description": "Erreiche das letzte Kapitel (Himmelsspiegel) in der Handlung."
+   },
+   "game_clear": {
+    "title": "Der Vorhang fällt",
+    "description": "Bring die Geschichte bis zu ihrem Ende."
+   },
+   "level_99": {
+    "title": "Virtuose",
+    "description": "Bringe ein Gruppenmitglied auf Level 99."
+   },
+   "joined_allegretto": {
+    "title": "Allegretto schließt sich der Gruppe an",
+    "description": "Rekrutiere Allegretto für die Gruppe."
+   },
+   "joined_polka": {
+    "title": "Polka schließt sich der Gruppe an",
+    "description": "Rekrutiere Polka für die Gruppe."
+   },
+   "joined_beat": {
+    "title": "Beat schließt sich der Gruppe an",
+    "description": "Rekrutiere Beat für die Gruppe."
+   },
+   "joined_frederic": {
+    "title": "Frédéric schließt sich der Gruppe an",
+    "description": "Rekrutiere Frédéric für die Gruppe."
+   },
+   "joined_viola": {
+    "title": "Viola schließt sich der Gruppe an",
+    "description": "Rekrutiere Viola für die Gruppe."
+   },
+   "joined_salsa": {
+    "title": "Salsa schließt sich der Gruppe an",
+    "description": "Rekrutiere Salsa für die Gruppe."
+   },
+   "joined_jazz": {
+    "title": "Jazz schließt sich der Gruppe an",
+    "description": "Rekrutiere Jazz für die Gruppe."
+   },
+   "joined_falsetto": {
+    "title": "Mazurka schließt sich der Gruppe an",
+    "description": "Rekrutiere Mazurka für die Gruppe."
+   },
+   "joined_claves": {
+    "title": "Claves schließt sich der Gruppe an",
+    "description": "Rekrutiere Claves für die Gruppe."
+   },
+   "joined_march": {
+    "title": "Gavotte schließt sich der Gruppe an",
+    "description": "Rekrutiere Gavotte für die Gruppe."
+   },
+   "joined_crescendo": {
+    "title": "Crescendo schließt sich der Gruppe an",
+    "description": "Rekrutiere Crescendo für die Gruppe."
+   },
+   "joined_serenade": {
+    "title": "Serenade schließt sich der Gruppe an",
+    "description": "Rekrutiere Serenade für die Gruppe."
+   },
+   "party_roster": {
+    "title": "Das ganze Ensemble",
+    "description": "Rekrutiere alle zehn spielbaren Charaktere."
+   },
+   "party_roster_ps3": {
+    "title": "Das ganze Ensemble",
+    "description": "Rekrutiere alle zwölf spielbaren Charaktere."
+   },
+   "score_pieces": {
+    "title": "Partitursammlung",
+    "description": "Finde alle in der Welt versteckten Partiturteile."
+   },
+   "score_piece_01": {
+    "title": "Partitur 1",
+    "description": "Finde Partitur Nummer 1 von 32."
+   },
+   "score_piece_02": {
+    "title": "Partitur 2",
+    "description": "Finde Partitur Nummer 2 von 32."
+   },
+   "score_piece_03": {
+    "title": "Partitur 3",
+    "description": "Finde Partitur Nummer 3 von 32."
+   },
+   "score_piece_04": {
+    "title": "Partitur 4",
+    "description": "Finde Partitur Nummer 4 von 32."
+   },
+   "score_piece_05": {
+    "title": "Partitur 5",
+    "description": "Finde Partitur Nummer 5 von 32."
+   },
+   "score_piece_06": {
+    "title": "Partitur 6",
+    "description": "Finde Partitur Nummer 6 von 32."
+   },
+   "score_piece_07": {
+    "title": "Partitur 7",
+    "description": "Finde Partitur Nummer 7 von 32."
+   },
+   "score_piece_08": {
+    "title": "Partitur 8",
+    "description": "Finde Partitur Nummer 8 von 32."
+   },
+   "score_piece_09": {
+    "title": "Partitur 9",
+    "description": "Finde Partitur Nummer 9 von 32."
+   },
+   "score_piece_10": {
+    "title": "Partitur 10",
+    "description": "Finde Partitur Nummer 10 von 32."
+   },
+   "score_piece_11": {
+    "title": "Partitur 11",
+    "description": "Finde Partitur Nummer 11 von 32."
+   },
+   "score_piece_12": {
+    "title": "Partitur 12",
+    "description": "Finde Partitur Nummer 12 von 32."
+   },
+   "score_piece_13": {
+    "title": "Partitur 13",
+    "description": "Finde Partitur Nummer 13 von 32."
+   },
+   "score_piece_14": {
+    "title": "Partitur 14",
+    "description": "Finde Partitur Nummer 14 von 32."
+   },
+   "score_piece_15": {
+    "title": "Partitur 15",
+    "description": "Finde Partitur Nummer 15 von 32."
+   },
+   "score_piece_16": {
+    "title": "Partitur 16",
+    "description": "Finde Partitur Nummer 16 von 32."
+   },
+   "score_piece_17": {
+    "title": "Partitur 17",
+    "description": "Finde Partitur Nummer 17 von 32."
+   },
+   "score_piece_18": {
+    "title": "Partitur 18",
+    "description": "Finde Partitur Nummer 18 von 32."
+   },
+   "score_piece_19": {
+    "title": "Partitur 19",
+    "description": "Finde Partitur Nummer 19 von 32."
+   },
+   "score_piece_20": {
+    "title": "Partitur 20",
+    "description": "Finde Partitur Nummer 20 von 32."
+   },
+   "score_piece_21": {
+    "title": "Partitur 21",
+    "description": "Finde Partitur Nummer 21 von 32."
+   },
+   "score_piece_22": {
+    "title": "Partitur 22",
+    "description": "Finde Partitur Nummer 22 von 32."
+   },
+   "score_piece_23": {
+    "title": "Partitur 23",
+    "description": "Finde Partitur Nummer 23 von 32."
+   },
+   "score_piece_24": {
+    "title": "Partitur 24",
+    "description": "Finde Partitur Nummer 24 von 32."
+   },
+   "score_piece_25": {
+    "title": "Partitur 25",
+    "description": "Finde Partitur Nummer 25 von 32."
+   },
+   "score_piece_26": {
+    "title": "Partitur 26",
+    "description": "Finde Partitur Nummer 26 von 32."
+   },
+   "score_piece_27": {
+    "title": "Partitur 27",
+    "description": "Finde Partitur Nummer 27 von 32."
+   },
+   "score_piece_28": {
+    "title": "Partitur 28",
+    "description": "Finde Partitur Nummer 28 von 32."
+   },
+   "score_piece_29": {
+    "title": "Partitur 29",
+    "description": "Finde Partitur Nummer 29 von 32."
+   },
+   "score_piece_30": {
+    "title": "Partitur 30",
+    "description": "Finde Partitur Nummer 30 von 32."
+   },
+   "score_piece_31": {
+    "title": "Partitur 31",
+    "description": "Finde Partitur Nummer 31 von 32."
+   },
+   "score_piece_32": {
+    "title": "Partitur 32",
+    "description": "Finde Partitur Nummer 32 von 32."
+   },
+   "piano_raindrops": {
+    "title": "Klavier: Regentropfen",
+    "description": "Schalte Regentropfen im Menü Klaviermusik frei."
+   },
+   "piano_revolution": {
+    "title": "Klavier: Revolution",
+    "description": "Schalte Revolution im Menü Klaviermusik frei."
+   },
+   "piano_fantaisie_impromptu": {
+    "title": "Klavier: Fantaisie-Impromptu",
+    "description": "Schalte Fantaisie-Impromptu im Menü Klaviermusik frei."
+   },
+   "piano_grande_valse_brillante": {
+    "title": "Klavier: Grande Valse Brillante",
+    "description": "Schalte Grande Valse Brillante im Menü Klaviermusik frei."
+   },
+   "piano_nocturne": {
+    "title": "Klavier: Nocturne",
+    "description": "Schalte Nocturne im Menü Klaviermusik frei."
+   },
+   "piano_tristesse": {
+    "title": "Klavier: Tristesse",
+    "description": "Schalte Tristesse im Menü Klaviermusik frei."
+   },
+   "piano_heroic": {
+    "title": "Klavier: Héroïque",
+    "description": "Schalte Héroïque im Menü Klaviermusik frei."
+   },
+   "piano_all": {
+    "title": "Konzertsaal",
+    "description": "Schalte alle sieben Klavierstücke frei."
+   },
+   "music_event": {
+    "title": "OST: Event-Themen",
+    "description": "Schalte jedes Stück auf dem Reiter Event im Musikmenü frei."
+   },
+   "music_field": {
+    "title": "OST: Themen unterwegs",
+    "description": "Schalte jedes Stück auf dem Reiter Unterwegs im Musikmenü frei."
+   },
+   "music_battle": {
+    "title": "OST: Kampfthemen",
+    "description": "Schalte jedes Stück auf dem Reiter Kampf im Musikmenü frei."
+   },
+   "first_battle": {
+    "title": "Erste Begegnung",
+    "description": "Beginne einen Kampf."
+   },
+   "first_victory": {
+    "title": "Erster Sieg",
+    "description": "Gewinne einen Kampf."
+   },
+   "battles_won_100": {
+    "title": "Erfahrener Künstler",
+    "description": "Gewinne 100 Kämpfe."
+   },
+   "first_harmony_chain": {
+    "title": "Im Einklang",
+    "description": "Lande eine Harmoniekette im Kampf."
+   },
+   "first_parry": {
+    "title": "Gut getimt",
+    "description": "Pariere einen gegnerischen Angriff im Kampf."
+   },
+   "first_critical": {
+    "title": "Treffer ins Schwarze",
+    "description": "Lande einen kritischen Treffer im Kampf."
+   },
+   "first_counterattack": {
+    "title": "Gegenschlag",
+    "description": "Kontere einen Gegner mit einem Gegenangriff."
+   },
+   "photo_best": {
+    "title": "Bestes Foto",
+    "description": "Mache ein Foto, das den höchsten Qualitätsrang erhält."
+   },
+   "encore_1": {
+    "title": "Encore",
+    "description": "Beginne einen zweiten Durchgang mit Encore."
+   },
+   "encore_3": {
+    "title": "Noch einmal Encore",
+    "description": "Erreiche Encore 3."
+   }
+  },
+  "stats": {
+   "play_time": {
+    "title": "Spielzeit"
+   },
+   "chapter": {
+    "title": "Aktuelles Kapitel"
+   },
+   "scenario": {
+    "title": "Szenario-Zähler"
+   },
+   "area_time": {
+    "title": "Zeit in jedem Gebiet"
+   },
+   "gold": {
+    "title": "Gold"
+   },
+   "gamerscore": {
+    "title": "Gamerscore"
+   },
+   "areas_visited": {
+    "title": "Betretene Gebiete"
+   },
+   "cutscenes_watched": {
+    "title": "Gesehene Zwischensequenzen"
+   },
+   "saves_made": {
+    "title": "Spielstände gespeichert"
+   },
+   "party_level": {
+    "title": "Gruppenlevel"
+   },
+   "highest_level": {
+    "title": "Höchstes Charakterlevel"
+   },
+   "level_allegretto": {
+    "title": "Level von Allegretto"
+   },
+   "level_polka": {
+    "title": "Level von Polka"
+   },
+   "level_beat": {
+    "title": "Level von Beat"
+   },
+   "level_frederic": {
+    "title": "Level von Frédéric"
+   },
+   "level_viola": {
+    "title": "Level von Viola"
+   },
+   "level_salsa": {
+    "title": "Level von Salsa"
+   },
+   "level_jazz": {
+    "title": "Level von Jazz"
+   },
+   "level_falsetto": {
+    "title": "Level von Mazurka"
+   },
+   "level_claves": {
+    "title": "Level von Claves"
+   },
+   "level_march": {
+    "title": "Level von Gavotte"
+   },
+   "level_crescendo": {
+    "title": "Level von Crescendo"
+   },
+   "level_serenade": {
+    "title": "Level von Serenade"
+   },
+   "battles_started": {
+    "title": "Begonnene Kämpfe"
+   },
+   "battles_won": {
+    "title": "Gewonnene Kämpfe"
+   },
+   "battles_lost": {
+    "title": "Niederlagen"
+   },
+   "battles_fled": {
+    "title": "Geflohene Kämpfe"
+   },
+   "enemies_defeated": {
+    "title": "Besiegte Gegner"
+   },
+   "party_knockouts": {
+    "title": "K.o. gegangene Gruppenmitglieder"
+   },
+   "criticals": {
+    "title": "Kritische Treffer"
+   },
+   "parries": {
+    "title": "Paraden"
+   },
+   "harmony_chains": {
+    "title": "Harmonieketten"
+   },
+   "counterattacks": {
+    "title": "Gegenangriffe"
+   },
+   "items_used": {
+    "title": "Im Kampf benutzte Items"
+   },
+   "score_pieces_found": {
+    "title": "Gefundene Partituren"
+   },
+   "piano_unlocked": {
+    "title": "Freigeschaltete Klavierstücke"
+   },
+   "music_unlocked": {
+    "title": "Freigeschaltete Musikstücke"
+   },
+   "photos_in_album": {
+    "title": "Fotos im Album"
+   },
+   "photos_taken": {
+    "title": "Aufgenommene Fotos"
+   },
+   "photos_developed": {
+    "title": "Entwickelte Fotos"
+   },
+   "items_distinct": {
+    "title": "Verschiedene Items im Besitz"
+   },
+   "encore_count": {
+    "title": "Encore-Zähler"
+   }
+  },
+  "categories": {
+   "story": "Handlung",
+   "party": "Gruppe",
+   "scorepieces": "Partituren",
+   "music": "Musik und Klavier",
+   "photos": "Fotografie",
+   "battle": "Kampf",
+   "encore": "Encore",
+   "general": "Reise"
+  },
+  "tiles": {
+   "overview": "Übersicht",
+   "timeline": "Tagesfortschritt",
+   "goals:story": "Handlung",
+   "party": "Gruppe",
+   "map": "Karten",
+   "goals:scorepieces": "Partituren",
+   "goals:music": "Musik",
+   "goals:battle": "Kampf",
+   "photos": "Fotos",
+   "trophies": "Trophäen",
+   "stats": "Statistiken",
+   "community": "Community",
+   "settings": "Einstellungen"
+  },
+  "groups": {
+   "Other": "Sonstige"
+  }
+ },
+ "text": {
+  "First play": "Erster Durchgang",
+  "Encore": "Encore",
+  "Chest": "Truhe",
+  "Hidden item": "Verstecktes Item",
+  "Save point": "Speicherpunkt",
+  "Shop": "Laden",
+  "Shop and inn": "Laden und Gasthaus",
+  "Inn": "Gasthaus",
+  "NPC": "NPC",
+  "Score piece session": "Partitur-Session",
+  "Exit": "Ausgang",
+  "Examine": "Untersuchen",
+  "Enemy": "Gegner",
+  "sparkle": "Glitzern"
+ }
+}

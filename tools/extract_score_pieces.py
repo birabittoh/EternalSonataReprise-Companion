@@ -28,6 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import extract_map_entities as X  # noqa: E402
+import l10n  # noqa: E402
 
 ROOT = X.ROOT
 FIRST_ITEM, COUNT = 350, 32
@@ -223,8 +224,7 @@ def unison(read, names, ps3=False):
         floor, room = divmod(key, 1000)
         out.append({'item': item, 'flag': flag, 'area': lid, 'source': 'chest',
                     'pos': [pos] if pos else [], 'origin': (0, 0, 0),
-                    'detail': 'Mysterious Unison basement level %d, room %d (layout %s, shared '
-                              'by several floors)' % (floor, room, lid)})
+                    'detail': l10n.fmt('unison_chest', floor, room, lid)})
     return out
 
 
@@ -273,6 +273,7 @@ def main():
     def read(name):
         return X.read_area(tree, temporary, unpack_e, toc, name)
 
+    titles = l10n.Titles(names, lambda f: read(f), btx)
     found = []
     try:
         for f in files:
@@ -302,7 +303,7 @@ def main():
                                   'source': 'event', 'pos': [], 'origin': (0, 0, 0)})
                 for a in anc:
                     found.append(dict(a, item=item, flag=flag, area=area.id))
-        found += unison(read, names, release == 'ps3')
+        found += unison(read, titles, release == 'ps3')
     finally:
         if temporary:
             shutil.rmtree(tree, ignore_errors=True)
@@ -317,8 +318,8 @@ def main():
             entry['flag'] = entry['flag'] or h['flag']
             ox, oy, oz = h['origin']
             for p in h['pos'] or [None]:
-                m = {'map': h['area'], 'title': names.get(h['area'], h['area'].upper()),
-                     'source': h['source']}
+                title = titles.get(h['area']) or h['area'].upper()
+                m = {'map': h['area'], 'title': str(title), 'source': h['source']}
                 if p:
                     m.update(x=round(p[0] + ox, 3), y=round(p[1] + oy, 3), z=round(p[2] + oz, 3))
                     t = maps.get(h['area'], {}).get('transform')
@@ -329,7 +330,15 @@ def main():
                     m['detail'] = NOTES[item]
                 for k in ('name', 'trigger', 'detail', 'obj'):
                     if h.get(k) is not None:
-                        m[k] = h[k]
+                        m[k] = str(h[k]) if isinstance(h[k], str) else h[k]
+                detail = h.get('detail') if h.get('detail') else m.get('detail')
+                if not isinstance(detail, l10n.L) and detail:
+                    detail = l10n.L(detail, l10n.note_tr(detail, titles))
+                tr = l10n.tr_of(title, detail)
+                for c, e in l10n.tr_of(h.get('name')).items():
+                    tr.setdefault(c, {})['name'] = e['label']
+                if tr:
+                    m['tr'] = tr
                 # one marker per spot: an NPC placed by several chapter setups
                 # lands within a step of itself
                 if not any(o['map'] == m['map'] and o['source'] == m['source'] and

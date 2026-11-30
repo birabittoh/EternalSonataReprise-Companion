@@ -11,7 +11,10 @@ otherwise shared map carry their own `variants`."""
 import hashlib
 import json
 import re
+from collections import Counter
 from pathlib import Path
+
+import l10n
 
 try:
     import numpy as np
@@ -186,3 +189,62 @@ def piece_markers(maps_dir):
             merged = [{**m, "variants": [r for r in rels if r in by_rel]} for m in merged]
         out[mid] = merged
     return out
+
+
+def strings(maps_dir):
+    """({code: {"maps", "groups", "text"}}, conflicts) from the translations the
+    extractors left in pack/maps/<release>/. maps: title by map id; groups: place
+    name by the English group; text: translation by exact English marker string.
+    The first release (360) wins when two give different text for one string."""
+    out = {c: {"maps": {}, "groups": {}, "text": {}} for c in l10n.CODES}
+    votes = {c: {} for c in l10n.CODES}   # group -> {"main": Counter, "prefix": Counter}
+    conflicts = []
+
+    def put(c, en, text):
+        if not text or text == en:
+            return
+        old = out[c]["text"].setdefault(en, text)
+        if old != text:
+            conflicts.append((c, en, old, text))
+
+    for rel in RELEASES:
+        d = maps_dir / rel
+        if not (d / "areas.json").is_file():
+            continue
+        areas = json.loads((d / "areas.json").read_text(encoding="utf-8"))
+        have = {i for i in areas if (d / f"{i}.webp").is_file()}
+        for i in sorted(have):
+            a = areas[i]
+            group = group_of(i, a["title"])
+            for c, t in a.get("title_tr", {}).items():
+                out[c]["maps"].setdefault(i, t)
+                if group == OTHER:
+                    continue
+                v = votes[c].setdefault(group, {"main": Counter(), "prefix": Counter()})
+                if ":" not in a["title"]:
+                    v["main"][t] += 1
+                else:
+                    head = re.split(r"\s*[:：・]\s*" if c == "ja" else r"\s*[:：]\s*", t, maxsplit=1)
+                    if len(head) == 2 and head[0]:
+                        v["prefix"][head[0]] += 1
+        ents = d / "entities.json"
+        for area_id, items in (json.loads(ents.read_text(encoding="utf-8")) if ents.is_file() else {}).items():
+            if area_id not in have:
+                continue
+            for e in items:
+                for c, t in e.get("tr", {}).items():
+                    put(c, e["label"], t.get("label"))
+                    if e.get("detail") and not RAW_ITEM.match(e["detail"]):
+                        put(c, e["detail"], t.get("detail"))
+        pieces = d / "score_pieces.json"
+        for p in (json.loads(pieces.read_text(encoding="utf-8")) if pieces.is_file() else {}).values():
+            for mk in p.get("markers", []):
+                for c, t in mk.get("tr", {}).items():
+                    if mk.get("detail"):
+                        put(c, mk["detail"], t.get("detail"))
+    for c in l10n.CODES:
+        for group, v in votes[c].items():
+            pick = v["main"] or v["prefix"]
+            if pick:
+                out[c]["groups"][group] = pick.most_common(1)[0][0]
+    return out, conflicts
