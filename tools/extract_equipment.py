@@ -36,9 +36,10 @@ import extract_sessions as S  # noqa: E402
 ROOT = X.ROOT
 XEX_BASE = 0x82000000
 CATEGORIES = {1: "weapon", 2: "armor", 3: "accessory"}
-# Character number (the bit in the item flags) to the name the game shows.
-CHARACTERS = {1: "Allegretto", 2: "Polka", 3: "Beat", 4: "Viola", 5: "Salsa", 6: "March",
-              7: "Frederic", 8: "Jazz", 9: "Claves", 10: "Falsetto", 11: "Crescendo", 12: "Serenade"}
+# Character number (the bit in the item flags, game docs/party-system.md) to
+# the name the game shows.
+CHARACTERS = {1: "Allegretto", 2: "Polka", 3: "Beat", 4: "Frederic", 5: "Viola", 6: "Salsa",
+              7: "Jazz", 8: "Falsetto", 9: "Claves", 10: "March", 11: "Crescendo", 12: "Serenade"}
 SHOPS = 16
 TEMPLATE_ROW = 136
 

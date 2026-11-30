@@ -322,10 +322,11 @@ table at 360 `0x17630` / PS3 `0x45D2E8`, the shop stock at 360 `0x15CE0` (68
 byte records) / PS3 `0x47A0F8` (74 byte records), and the party template at 360
 `0x16150` / PS3 `0x479A98` (136 byte rows, starting gear is `u16[4]` at +0x10).
 
-Planned, not built yet: `state.inventory`, sent by the game from
-`EternalSonataGetOwnedItems` (loose items with counts) and
-`EternalSonataGetEquippedItem(c, slot)` (worn gear per character). An entry is
-done when its id is in either; the server would also keep an "ever held" set.
+`state.inventory` comes from `EternalSonataGetOwnedItems` (loose items with
+counts, score pieces left out) and `EternalSonataGetEquippedItem(c, slot)` (four
+slots per character, keyed by the party id such as `allegretto`). An entry is
+held when its id is in either, and done once the server's sticky
+`inventory_seen` set has it.
 
 ## 5. Auto screenshots
 
