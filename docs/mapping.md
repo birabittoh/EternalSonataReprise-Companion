@@ -81,7 +81,6 @@ chapter, `docs/flags.md` 4).
 |---|---|---|
 | `chapter_1` .. `chapter_8` | `EternalSonataGetScenarioCounter` (poll) and event `eternalsonata.flags.scenario.changed` (`f64` = new counter) | `C >= k` |
 | `game_clear` | `EternalSonataGetAchievement(8)`, `EternalSonataGetEncoreCount`, `EternalSonataGetSaveLocation`, `EternalSonataGetSaveSlotEncoreState(slot)` for slots 0..9 (poll once at start and after each `eternalsonata.save.completed`) | achievement 8 unlocked, OR encore count `>= 1`, OR save location `== ETERNALSONATA_SAVE_LOCATION_GAME_CLEAR (1)`, OR any slot reports a nonzero encore state |
-| `level_99` | `EternalSonataGetCharacterStats(c, &st)` for `c` 1..10 in party | any `st.level >= 99` (`ETERNALSONATA_LEVEL_MAX`) |
 
 ### Party
 

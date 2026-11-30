@@ -105,7 +105,6 @@ for i, (name, sec) in enumerate(CHAPTERS, 1):
     label = "Final Chapter" if i == 8 else f"Chapter {i}"
     m(f"chapter_{i}", f"{label}: {name}", f"Reach {label} ({name}) in the story.", "story", 0, sec)
 m("game_clear", "The Curtain Falls", "See the story through to its ending.", "story", 0, True)
-m("level_99", "Virtuoso", "Raise a party member to level 99.", "story")
 
 for cid, name, sec in CHARACTERS:
     m(f"joined_{cid}", f"{name} joins the party", f"Recruit {name} into the party.", "party", 0, sec)

@@ -111,7 +111,6 @@ W = {
         "chapter": ("Capitolo {n}", "capitolo {n}"), "final": ("Capitolo finale", "capitolo finale"),
         "chapter_title": "{label}: {name}", "chapter_desc": "Raggiungi il {label} ({name}) nella storia.",
         "game_clear": ("Il sipario cala", "Porta la storia fino al suo finale."),
-        "level_99": ("Virtuoso", "Porta un membro del gruppo al livello 99."),
         "joined": ("{name} si unisce al gruppo", "Recluta {name} nel gruppo."),
         "roster": ("L'ensemble al completo", "Recluta tutti i {count} personaggi giocabili."),
         "counts": {10: "dieci", 12: "dodici", 7: "sette"},
@@ -138,7 +137,6 @@ W = {
         "chapter": ("Chapitre {n}", "chapitre {n}"), "final": ("Dernier chapitre", "dernier chapitre"),
         "chapter_title": "{label} : {name}", "chapter_desc": "Atteindre le {label} ({name}) dans l'histoire.",
         "game_clear": ("Le rideau tombe", "Mener l'histoire jusqu'à sa conclusion."),
-        "level_99": ("Virtuose", "Amener un membre du groupe au niveau 99."),
         "joined": ("{name} rejoint le groupe", "Recruter {name} dans le groupe."),
         "roster": ("L'ensemble au complet", "Recruter les {count} personnages jouables."),
         "counts": {10: "dix", 12: "douze", 7: "sept"},
@@ -165,7 +163,6 @@ W = {
         "chapter": ("Kapitel {n}", "Kapitel {n}"), "final": ("Letztes Kapitel", "das letzte Kapitel"),
         "chapter_title": "{label}: {name}", "chapter_desc": "Erreiche {label} ({name}) in der Handlung.",
         "game_clear": ("Der Vorhang fällt", "Bring die Geschichte bis zu ihrem Ende."),
-        "level_99": ("Virtuose", "Bringe ein Gruppenmitglied auf Level 99."),
         "joined": ("{name} schließt sich der Gruppe an", "Rekrutiere {name} für die Gruppe."),
         "roster": ("Das ganze Ensemble", "Rekrutiere alle {count} spielbaren Charaktere."),
         "counts": {10: "zehn", 12: "zwölf", 7: "sieben"},
@@ -192,7 +189,6 @@ W = {
         "chapter": ("Capítulo {n}", "capítulo {n}"), "final": ("Capítulo final", "capítulo final"),
         "chapter_title": "{label}: {name}", "chapter_desc": "Llega al {label} ({name}) de la historia.",
         "game_clear": ("Cae el telón", "Lleva la historia hasta su final."),
-        "level_99": ("Virtuoso", "Sube a un miembro del grupo al nivel 99."),
         "joined": ("{name} se une al grupo", "Recluta a {name} para el grupo."),
         "roster": ("El conjunto completo", "Recluta a los {count} personajes jugables."),
         "counts": {10: "diez", 12: "doce", 7: "siete"},
@@ -219,7 +215,6 @@ W = {
         "chapter": ("第{n}章", "第{n}章"), "final": ("最終章", "最終章"),
         "chapter_title": "{label}：{name}", "chapter_desc": "ストーリーで{label}「{name}」に到達する。",
         "game_clear": ("幕が下りる", "ストーリーを最後まで見届ける。"),
-        "level_99": ("ヴィルトゥオーソ", "パーティメンバーをレベル99にする。"),
         "joined": ("{name}が仲間になる", "{name}をパーティに加える。"),
         "roster": ("全員集合", "プレイアブルキャラクター{count}人全員を仲間にする。"),
         "counts": {10: "10", 12: "12", 7: "7"},
@@ -319,7 +314,7 @@ COSTUME_W = {  # (title, second title, found in a chest, found in Polka's house)
     "ja": ("{name}の新衣装", "{name}の新衣装2", "宝箱にある。場所: {place}", "ポルカの家にある。場所: {place}"),
 }
 
-SIMPLE = ("game_clear", "level_99", "score_pieces", "piano_all", "music_event", "music_field", "music_battle",
+SIMPLE = ("game_clear", "score_pieces", "piano_all", "music_event", "music_field", "music_battle",
           "first_battle", "first_victory", "battles_won_100", "first_harmony_chain", "first_parry",
           "first_critical", "first_counterattack", "photo_best", "encore_1", "encore_3")
 
