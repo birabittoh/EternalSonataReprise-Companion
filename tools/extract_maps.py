@@ -44,6 +44,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -138,6 +139,38 @@ def load_names(scripts_dir, release="360"):
                 if parts[0] and (parts[0] not in names or len(parts) > 1 and parts[1].strip()):
                     names[parts[0]] = parts[1].strip() if len(parts) > 1 else ""
     return names
+
+
+_SEP = re.compile(r"\s*[:：・]\s*")
+
+
+def family_titles(index):
+    """Areas the game never names (event stages entered from cutscenes, which
+    keep the previous area's title on screen) take the place name their
+    siblings share: same three letter prefix, text before the separator."""
+    for area, meta in index.items():
+        if meta["title"] != area.upper():
+            continue
+        sibs = [m for a, m in index.items() if a[:3] == area[:3] and m["title"] != a.upper()]
+        fams = Counter(m["title"].split(":")[0] for m in sibs)
+        if not fams:
+            continue
+        fam = fams.most_common(1)[0][0]
+        sibs = sorted((m for m in sibs if m["title"].split(":")[0] == fam),
+                      key=lambda m: (m["title"] != fam, len(m["title"])))
+        tr = {}
+        for m in sibs:
+            for code, t in m.get("title_tr", {}).items():
+                if code in tr:
+                    continue
+                if m["title"] == fam:
+                    tr[code] = t
+                elif _SEP.search(t):
+                    tr[code] = _SEP.split(t, 1)[0]
+        meta["title"] = fam
+        meta.pop("title_tr", None)
+        if tr:
+            meta["title_tr"] = tr
 
 
 class Decoder:
@@ -698,6 +731,7 @@ def main():
             print(f"{area}: {meta['width']}x{meta['height']} {note}")
 
     index = dict(sorted(index.items()))
+    family_titles(index)
     index_path.write_text(json.dumps(index, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {len(index)} {release} maps to {out} in {time.time() - t0:.0f}s")
     if release == "360" and args.out is None:

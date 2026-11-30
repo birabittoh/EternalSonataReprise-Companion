@@ -45,8 +45,11 @@ world unit where that fits).
                             "sz": 16.0015, "oz": 1075.541 } } }
 ```
 
-`title` comes from `docs/cfdata_names.txt`; areas without a name there use
-the id in capitals.
+`title` comes from `docs/cfdata_names.txt`. Areas the game never names (event
+stages such as `kzf71` or `tnt60`, which keep the previous title on screen) take
+the place name their siblings share: same three letter prefix, the part before
+the colon, in every language where a sibling's title has a separator. `eve01`
+and `prs01` have no siblings and keep the id in capitals.
 
 ## Coordinates
 
