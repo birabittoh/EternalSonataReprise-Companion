@@ -104,11 +104,6 @@ m("music_event", "OST: Event themes", "Unlock every track on the Event tab of th
 m("music_field", "OST: Field themes", "Unlock every track on the Field tab of the Music menu.", "music", 31)
 m("music_battle", "OST: Battle themes", "Unlock every track on the Battle tab of the Music menu.", "music", 9)
 
-m("photo_first", "First exposure", "Take a photograph with the in-game camera.", "photos")
-m("photo_developed", "Out of the darkroom", "Wait for a photograph to finish developing.", "photos")
-m("photo_best", "Best in show", "Take a photograph that earns the top quality rank.", "photos")
-m("photo_album_full", "A full album", "Fill all twelve slots of the photo album.", "photos", 12)
-
 m("first_battle", "First encounter", "Start a battle.", "battle")
 m("first_victory", "First victory", "Win a battle.", "battle")
 m("battles_won_100", "Seasoned performer", "Win 100 battles.", "battle", 100)
@@ -116,6 +111,7 @@ m("first_harmony_chain", "In harmony", "Land a Harmony Chain in battle.", "battl
 m("first_parry", "Well timed", "Parry an enemy attack in battle.", "battle")
 m("first_critical", "Striking a chord", "Land a critical hit in battle.", "battle")
 m("first_counterattack", "Answering back", "Counterattack an enemy.", "battle")
+m("photo_best", "Best in show", "Take a photograph that earns the top quality rank.", "battle")
 
 m("encore_1", "Encore", "Start a second playthrough with Encore.", "encore", 0, True)
 m("encore_3", "Encore, again", "Reach Encore 3.", "encore", 0, True)

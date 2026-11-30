@@ -105,15 +105,6 @@ chapter, `docs/flags.md` 4).
 | `piano_all` (total 7) | same | `progress` = latched `piano_*` count; done at 7 |
 | `music_event` (22), `music_field` (31), `music_battle` (9) | `EternalSonataGetMusicTracks(buf, 66, tab)` for tab 0 (Event), 1 (Field), 2 (Battle); refresh on `eternalsonata.music.unlocked` | `progress = max(latched, count of unlocked in that tab)`; done at total. Unlisted tracks (ids 2, 6, 51, 66) are in no tab and ignored |
 
-### Photography
-
-| Id | API | Done when |
-|---|---|---|
-| `photo_first` | event `eternalsonata.photo.added`, or `EternalSonataGetPhotoCount() >= 1` | first time seen |
-| `photo_developed` | event `eternalsonata.photo.developed`, or any photo from `EternalSonataGetPhotos` with `is_developed == 1` | first time seen |
-| `photo_best` | `EternalSonataGetPhotos(buf, 12)` (poll) | any `rank == ETERNALSONATA_PHOTO_RANK_BEST` (latched) |
-| `photo_album_full` (total 12) | `EternalSonataGetPhotoCount()` | `progress = max(latched, count)`; done at 12 (`ETERNALSONATA_PHOTO_CAPACITY`) |
-
 ### Battle
 
 | Id | API | Done when |
@@ -125,6 +116,7 @@ chapter, `docs/flags.md` 4).
 | `first_parry` | event `eternalsonata.battle.parry` (payload `EternalSonataBattleEffect`) | `target_kind == PARTY` (the player parried) |
 | `first_critical` | event `eternalsonata.battle.critical` | `source_kind == PARTY` |
 | `first_counterattack` | event `eternalsonata.battle.counterattack` (payload `EternalSonataBattleAction`) | `actor_kind == PARTY` |
+| `photo_best` | `EternalSonataGetPhotos(buf, 12)` (poll) | any `rank == ETERNALSONATA_PHOTO_RANK_BEST` (latched) |
 
 ### Encore
 
