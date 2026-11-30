@@ -13,6 +13,8 @@ Sources (texture ordinals are positions of NTEX chunks in file order):
   title.bmd    #14 night sky (background), #20 logo
   AppKeep.bmd  #63..66 frame and parchment art, menu icons (see ICONS):
                #104 three figures (party), #88 red book (daily progress)
+  AppKeep.bmd  #190..199 party face portraits, in game character order (PORTRAITS)
+  PS3 appkeep.bmd  #175 Crescendo, #176 Serenade faces (PS3_PORTRAITS, optional)
   src/images/icon_trophies.png  the game repo's trophy icon (trophies tile and
                the default achievement icon)
 """
@@ -45,6 +47,13 @@ ICONS = {
     "community": (240, (64, 64)),
     "settings": (109, (64, 64)),
 }
+# Face textures (96x96, framed) in the game's character order; ids match the
+# companion's party answer. Written to assets/portraits/<id>.webp.
+PORTRAITS = ["allegretto", "polka", "beat", "frederic", "viola",
+             "salsa", "jazz", "falsetto", "claves", "march"]
+PORTRAIT_FIRST = 190
+# The PS3 release adds two characters; their faces are in its own AppKeep.
+PS3_PORTRAITS = {"crescendo": 175, "serenade": 176}
 FRAME_ART = {"frame": 65, "parchment": 66, "pattern": 64}
 TITLE_SKY, TITLE_LOGO = 14, 20
 # The project's own trophy art, read from the game repo (not in the game data).
@@ -181,6 +190,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--game-dir", type=Path, default=ROOT.parent / "EternalSonataReprise" / "assets")
     ap.add_argument("--scripts-dir", type=Path, default=ROOT.parent / "EternalSonataReprise" / "scripts")
+    ap.add_argument("--ps3-dir", type=Path, default=ROOT.parent / "EternalSonataReprise" / "assets" / "ps3-usa",
+                    help="PS3 data folder (optional) for the Crescendo and Serenade portraits")
     ap.add_argument("--out", type=Path, default=ROOT / "pack" / "assets")
     args = ap.parse_args()
 
@@ -208,6 +219,21 @@ def main():
 
     for key, (idx, size) in ICONS.items():
         save_png(make_icon(tex(keep, "AppKeep.bmd", idx, size)), out / "icons" / f"{key}.png")
+
+    for n, cid in enumerate(PORTRAITS):
+        p = out / "portraits" / f"{cid}.webp"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tex(keep, "AppKeep.bmd", PORTRAIT_FIRST + n, (96, 96)).save(p, format="WEBP", quality=92, method=6)
+
+    ps3 = args.ps3_dir.resolve()
+    if (ps3 / "index.vmtoc").is_file():
+        print("decoding PS3 appkeep.bmd ...")
+        keep3 = decode_textures(unpack_e, ps3, "appkeep.bmd")
+        for cid, idx in PS3_PORTRAITS.items():
+            tex(keep3, "PS3 appkeep.bmd", idx, (96, 96)).save(
+                out / "portraits" / f"{cid}.webp", format="WEBP", quality=92, method=6)
+    else:
+        print(f"no PS3 data at {ps3}; skipping Crescendo and Serenade portraits")
 
     trophy = args.scripts_dir.resolve().parent / TROPHY_SRC
     if not trophy.is_file():
