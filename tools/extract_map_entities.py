@@ -122,10 +122,18 @@ for _op in list(range(0x4d, 0x54)) + list(range(0x55, 0x5c)):
     WIDTH[_op] = (1, 'u' if _op in (0x4d, 0x52, 0x55, 0x5a) else 's')
 
 
+PS3_ONLY_EXPORTS = {111, 173}     # natives 1108 and 1136; no 360 counterpart
+
+
 def ps3_symbol(sym):
-    """The PS3 lib.e exports one more symbol below 117 than the 360's, so every
-    id from 117 up to the 20000 block is one higher; the rest match."""
-    return sym - 1 if 117 <= sym < 20000 else sym
+    """The 360 export id of a PS3 lib.e export, matched by body: the PS3
+    inserts 111 and 173, so 112..172 are one higher and 174 two higher. PS3
+    only exports get an id no 360 export has."""
+    if sym in PS3_ONLY_EXPORTS:
+        return 0x10000 + sym
+    if 112 <= sym <= 172:
+        return sym - 1
+    return sym - 2 if sym == 174 else sym
 
 
 def fail(msg):
