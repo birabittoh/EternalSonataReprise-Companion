@@ -1501,7 +1501,7 @@
         "view": "overview",
         "title": "Overview",
         "icon": "assets/icons/overview.png",
-        "style": "dark"
+        "style": "light"
       },
       {
         "view": "timeline",
@@ -1522,19 +1522,19 @@
         "view": "party",
         "title": "Party",
         "icon": "assets/icons/party.png",
-        "style": "dark"
+        "style": "light"
       },
       {
         "view": "map",
         "title": "Maps",
         "icon": "assets/icons/map.png",
-        "style": "dark"
+        "style": "light"
       },
       {
         "view": "goals",
         "title": "Score Pieces",
         "icon": "assets/icons/scorepieces.png",
-        "style": "dark",
+        "style": "light",
         "params": {
           "category": "scorepieces"
         }
@@ -1561,7 +1561,7 @@
         "view": "goals",
         "title": "Costumes",
         "icon": "assets/icons/costumes.png",
-        "style": "dark",
+        "style": "light",
         "variants": [
           "ps3"
         ],
@@ -1579,7 +1579,7 @@
         "view": "trophies",
         "title": "Trophies",
         "icon": "assets/icons/trophies.png",
-        "style": "dark"
+        "style": "light"
       },
       {
         "view": "stats",
@@ -1591,7 +1591,7 @@
         "view": "community",
         "title": "Community",
         "icon": "assets/icons/community.png",
-        "style": "dark"
+        "style": "light"
       },
       {
         "view": "settings",
