@@ -479,10 +479,13 @@ def equipment(maps_dir, texts=None):
         e["sources"] = sources
         if len(have_rels) < len(rels):
             e["variants"] = have_rels
+        diff = {r: by_rel[r].get("owners", []) for r in have_rels if by_rel[r].get("owners", []) != e.get("owners", [])}
+        if diff:
+            e["variant_owners"] = diff
         entries.append(e)
     if texts is not None:
         for e in entries:
-            texts.extend([e["title"]] + e.get("owners", []) + [s["title"] for s in e["sources"]])
+            texts.extend([e["title"]] + e.get("owners", []) + [o for v in e.get("variant_owners", {}).values() for o in v] + [s["title"] for s in e["sources"]])
     block = {"title": "Equipment", "groups": [{"id": g, "title": t} for g, t in EQUIP_GROUPS], "entries": entries}
     return json.loads(json.dumps(block))   # plain str everywhere
 
