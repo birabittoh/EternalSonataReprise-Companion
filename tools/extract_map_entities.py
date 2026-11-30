@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Extracts treasure chests, NPCs, save points, shops, examine spots and area
-exits for every field area of your own Eternal Sonata copy.
+"""Extracts treasure chests, NPCs, save points, shops, examine spots, area
+exits and field enemies for every field area of your own Eternal Sonata copy.
 
     python3 tools/extract_map_entities.py [--game-dir DIR] [--scripts-dir DIR]
                                           [--extracted DIR] [--out FILE]
@@ -15,7 +15,13 @@ EternalSonataReprise/docs/script-vm-notes.md ("Field areas"). In short:
     (talk to object N, enter or examine hit volume 0x90nn) to a handler;
   * hit volumes live in the map model's NCLS chunk, entry points (0xA0nn) in
     its NLC2 chunk as loc_nn, both in 1/64 world units;
-  * handlers are classified by the lib.e exports and natives they reach.
+  * handlers are classified by the lib.e exports and natives they reach;
+  * a field enemy (export 20050) has a touch record (type 13) whose handler
+    calls export 20072 with an encounter drawn at random from a small table;
+    encounter n is record n - 1 of the enemy table in default.xex, which
+    names up to three enemies by 1-based name id. Its position is where the
+    setup functions place it; it wanders from there. Without a readable
+    default.xex the enemies are still listed, unnamed.
 
 Decoding all areas in pure Python is slow, so the tool prefers, in order:
 --extracted (a tree already decoded by unpack_e), scripts/unpack_e.exe into a
@@ -40,7 +46,8 @@ AREA_RE = re.compile(r"^([a-z]{3}\d\d)\.e$")
 SYM_POS = 15                  # (obj, x, y, z)
 CREATE = {20049, 20050, 20051, 20052, 20053}  # (obj, model[, flag])
 CREATE_ENEMY = 20050          # field enemy; touching it starts a battle
-BATTLE = 20072
+BATTLE = 20072                # (obj, encounter, ...)
+NAT_RAND = 114                # (n) -> rand() % n, picks from an encounter table
 SESSION = 20085               # score piece session
 # Party members also speak in NPC handlers; never use them as an NPC's name.
 PARTY = {'Allegretto', 'Beat', 'Polka', 'Viola', 'Falsetto', 'Salsa', 'March',
@@ -438,11 +445,37 @@ class Area:
         origin = objs.get(oid, {}).get('pos') or [(0.0, 0.0, 0.0)]
         return hit_volumes(self.d, chunks), locators(self.d, chunks), origin[0]
 
+    def encounters(self, site):
+        """Encounter ids a 20072 call at `site` can start. The handlers copy a
+        u32 table into a local (acc=ptr; memcpy) and index it with native
+        114, rand() % n; a constant argument is used as is."""
+        _tgt, args = self.calls[site]
+        if len(args) >= 2 and self.const(args[1]):
+            return [self.const(args[1])]
+        i = self.sc.at[site]
+        limit = None
+        for k in range(i - 1, max(0, i - 40), -1):
+            o, op, arg = self.sc.insns[k]
+            if op == 0x7d and arg == ('s', NAT_RAND) and limit is None:
+                a = self.calls.get(o, (None, []))[1]
+                limit = self.const(a[0]) if a else None
+            if op in (0x26, 0x27) and self.sc.insns[k - 1][1] == 0x07:
+                ptr = self.sc.insns[k - 1][2]
+                if ptr[0] not in ('b', 'p') or arg % 4 or not 0 < arg <= 64:
+                    return []
+                vals = struct.unpack_from('>%dI' % (arg // 4), self.d, ptr[1])
+                if limit:
+                    vals = vals[:limit]
+                return [v for v in dict.fromkeys(vals) if 0 < v < 0x10000]
+            if op in (0x7c, 0x00, 0x7f, 0x80):
+                break
+        return []
+
     def summarize(self, start):
         """What a handler at image offset `start` reaches."""
         s = {'warps': [], 'chest': [], 'give': [], 'gold': False, 'shop': [],
              'inn': False, 'talk': [], 'names': [], 'save': False,
-             'battle': False, 'session': False}
+             'battle': False, 'session': False, 'encounters': []}
         for site in reach(self.sc, start):
             tgt, args = self.calls.get(site, (None, []))
             if not tgt:
@@ -470,6 +503,7 @@ class Area:
                 s['save'] = True
             elif kind == 's' and sym == BATTLE:
                 s['battle'] = True
+                s['encounters'] += self.encounters(site)
             elif kind == 's' and sym == SESSION:
                 s['session'] = True
             elif kind == 'n' and sym == NAT_SHOP and args:
@@ -487,6 +521,85 @@ class Area:
         return s
 
 
+# --- enemy records (default.xex) -------------------------------------------
+
+class Enemies:
+    """Encounter n (1 based) is the 80 byte record n - 1 of the table the
+    battle loads from (off_82024100 on the PAL 360): word 0 holds n, then six
+    model name pointers (three slots of two alternatives) and the six matching
+    name ids as u16 at +28. A name id indexes the enemy name BTX as id - 1.
+    The table moves between releases, so both are found by shape."""
+
+    def __init__(self, records, names):
+        self.records = records        # n -> [(model, name id)]
+        self.names = names            # name id -> English name
+        self.by_model = {}
+        for n in sorted(records):
+            for model, nid in records[n]:
+                self.by_model.setdefault(model, nid)
+
+    @classmethod
+    def load(cls, xex_path, scripts_dir, btx_mod):
+        sys.path.insert(0, str(scripts_dir.parent / "ext" / "KryptonRecomp"))
+        try:
+            from xex_image import XexImage
+            img = XexImage.load(str(xex_path))
+        except Exception as exc:  # missing crypto module, bad file
+            print(f"enemy names unavailable: {exc!r}", file=sys.stderr)
+            return None
+        finally:
+            sys.path.pop(0)
+        d, base = img.data, img.base
+
+        def string(addr):
+            o = addr - base
+            if not 0 <= o < len(d):
+                return None
+            end = d.find(b'\0', o, o + 64)
+            return d[o:end].decode('latin1') if end >= 0 else None
+
+        table = None
+        for o in range(0, len(d) - 80 * 32, 4):
+            if d[o:o + 2] == b'\0\1' and all(
+                    struct.unpack_from('>H', d, o + 80 * k)[0] == k + 1 and
+                    0 <= struct.unpack_from('>I', d, o + 80 * k + 4)[0] - base < len(d)
+                    for k in range(32)):
+                table = o
+                break
+        if table is None:
+            print("enemy names unavailable: no enemy table in default.xex", file=sys.stderr)
+            return None
+        records, n = {}, 1
+        while table + 80 * n <= len(d) and struct.unpack_from('>H', d, table + 80 * (n - 1))[0] == n:
+            r = table + 80 * (n - 1)
+            models = [string(v) for v in struct.unpack_from('>6I', d, r + 4)]
+            ids = struct.unpack_from('>6H', d, r + 28)
+            records[n] = [(m, i) for m, i in zip(models, ids) if m and i]
+            n += 1
+        used = {i for slots in records.values() for _m, i in slots}
+
+        # The name block is the smallest BTX that names every id in use; the
+        # skill and comment blocks are as large but hold placeholders.
+        best = None
+        for _off, langs in btx_mod.find_btx(d):
+            usa = langs.get('USA ', {})
+            if all(i - 1 in usa and b'_UnitedStates' not in usa[i - 1] for i in used):
+                if best is None or len(usa) < len(best):
+                    best = usa
+        names = {}
+        for i in used:
+            raw = (best or {}).get(i - 1)
+            if raw is not None:
+                text = re.sub(r'<#(\d+)>', lambda mm: chr(int(mm.group(1))),
+                              btx_mod.decode(raw, 'USA '))
+                names[i] = clean(text)
+        return cls(records, names)
+
+    def encounter_names(self, n):
+        return list(dict.fromkeys(self.names[i] for _m, i in self.records.get(n, [])
+                                  if self.names.get(i)))
+
+
 def centre(points):
     n = len(points)
     return tuple(round(sum(p[k] for p in points) / n, 3) for k in range(3))
@@ -499,7 +612,7 @@ def entity(kind, pos, label, origin=(0.0, 0.0, 0.0), **extra):
     return e
 
 
-def analyse(area, names):
+def analyse(area, names, enemies=None):
     """Entities of one area, plus a list of things found without a position."""
     objs = area.objects()
     hits, locs, origin = area.map_model(objs)
@@ -659,6 +772,34 @@ def analyse(area, names):
             else:
                 unplaced.append('examine hit %d' % num)
 
+    # Field enemies: made by export 20050 and placed by export 15 (once per
+    # chapter setup); their touch record's handler starts the battle.
+    groups = {}
+    for rec in records:
+        if rec['type'] == 13 and rec['flags'] & 1:
+            for h in handlers(rec):
+                groups.setdefault(rec['hi'], []).extend(area.summarize(h)['encounters'])
+    for oid, o in sorted(objs.items()):
+        if o['creator'] != CREATE_ENEMY:
+            continue
+        encs = list(dict.fromkeys(groups.get(oid, [])))
+        model_type = enemies.by_model.get(o['model']) if enemies else None
+        found = []
+        for n in encs:
+            found += enemies.encounter_names(n) if enemies else []
+        found = list(dict.fromkeys(found))
+        if not found and model_type and enemies.names.get(model_type):
+            found = [enemies.names[model_type]]
+        label = ', '.join(found) if found else 'Enemy'
+        detail = None
+        if encs:
+            detail = ('Encounter %s' if len(encs) == 1 else 'Encounters %s') % ', '.join(map(str, encs))
+        if not o['pos']:
+            unplaced.append('enemy obj %d' % oid)
+        for p in o['pos']:
+            out.append(entity('enemy', p, label, detail=detail, object_id=oid,
+                              enemy_type=model_type, encounters=encs or None))
+
     # Same marker twice (an object placed by several chapter setups at one spot).
     uniq = []
     for e in out:
@@ -746,6 +887,16 @@ def main():
     names = area_names(args.scripts_dir)
     lang = args.lang.upper().ljust(4)[:4]
 
+    enemies, xex = None, None
+    for cand in (args.game_dir, args.game_dir / "360-pal", args.game_dir / "360-usa"):
+        if (cand / "default.xex").is_file() and (cand / "index.vmtoc").is_file():
+            xex = cand / "default.xex"
+            break
+    if xex:
+        enemies = Enemies.load(xex, args.scripts_dir, btx)
+    else:
+        print("enemy names unavailable: no default.xex next to the game data", file=sys.stderr)
+
     tree, temporary = decoded_tree(args, unpack_e)
     toc = None
     if temporary is None:
@@ -766,7 +917,7 @@ def main():
                 continue
             try:
                 area = Area(area_id, data, btx, lang)
-                ents, unplaced, _locs = analyse(area, names)
+                ents, unplaced, _locs = analyse(area, names, enemies)
             except Exception as exc:  # one bad area must not stop the rest
                 print(f"{area_id}: {exc!r}", file=sys.stderr)
                 continue

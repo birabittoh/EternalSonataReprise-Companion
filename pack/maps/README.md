@@ -64,6 +64,23 @@ The transform was checked against the spawn points stored with each area
 (NLC2 `loc_NN` locators): they fall on the walk mesh and at the ends of the
 drawn paths.
 
+## Markers
+
+`tools/extract_map_entities.py` writes `entities.json`: per area, a list of
+`{kind, x, y, z, label, detail?, ...}` in the same world space as the map
+transform. Kinds are `chest`, `npc`, `save`, `shop`, `interact`, `passage`
+and `enemy`.
+
+An `enemy` is a field enemy where the area's scripts place it; it wanders
+from there once the area runs. `label` is the English names of the enemies
+its touch can start (several when the encounter mixes types), `detail` the
+encounter ids, and the entry also carries `object_id` (the script object id
+`EternalSonataGetFieldEnemies` reports for the live enemy), `enemy_type` (the
+name id of the field model, as that API reports it) and `encounters`. An area
+that sets enemies up differently per chapter lists each placement, so markers
+can outnumber the enemies present at once. The names come from the game's
+`default.xex`; without it enemies are labelled `Enemy`.
+
 ## Using a map in the pack
 
 `python3 tools/gen_pack.py --with-maps` registers every map with an image in

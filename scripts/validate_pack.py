@@ -85,7 +85,7 @@ def check_home(root, home, cats):
             err(f"{name}: unknown category {cat!r}")
 
 
-MARKER_KINDS = {"chest", "npc", "save", "shop", "interact", "passage"}
+MARKER_KINDS = {"chest", "npc", "save", "shop", "interact", "passage", "enemy"}
 
 
 def is_num(v):

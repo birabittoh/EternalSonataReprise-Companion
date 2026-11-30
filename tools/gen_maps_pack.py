@@ -60,6 +60,8 @@ def build(maps_dir):
                 m["dest"] = e["dest"]
             if e.get("flag"):
                 m["flag"] = e["flag"]
+            if e.get("object_id") is not None:
+                m["object_id"] = e["object_id"]
             markers.append(m)
         entry = {"id": area_id, "title": a["title"] or area_id.upper(),
                  "image": f"maps/{hashed_image(maps_dir, area_id)}", "width": a["width"], "height": a["height"],
