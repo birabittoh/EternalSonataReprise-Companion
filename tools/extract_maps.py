@@ -8,8 +8,10 @@ Writes pack/maps/<area>.webp and pack/maps/areas.json. Both are gitignored:
 they are derived from copyrighted game data. Requires numpy and Pillow.
 
 Each area is cfdata/<area>.e. Its map model is the NMDL named after the area;
-the walk mesh (NATR chunks) is the walkable floor and is what the map shows.
-Visual meshes (NSHP) facing up are drawn faintly underneath for landmarks.
+its walk meshes (NATR chunks) are what the map shows. Every character walks
+on one of them, so only the party leader's are drawn: the rest are enemy and
+NPC routes (leader_meshes). Visual meshes (NSHP) facing up are drawn faintly
+underneath for landmarks.
 Formats: EternalSonataReprise/docs/asset-formats.md, "Field maps".
 
 Orientation: X grows to the right and Z grows downwards, so the map is the
@@ -27,6 +29,7 @@ game takes well under a minute. The pure Python fallback needs a few
 seconds per area. --decoded reads already decoded files (DIR/cfdata/<area>.e).
 """
 import argparse
+import bisect
 import importlib.util
 import json
 import os
@@ -281,6 +284,72 @@ def parse_nshp(d, o):
     return None
 
 
+_ENTITIES = None
+NAT_SET_WALK = 1064     # (obj, 0x8000 | NATR index)
+LEADER = 1
+
+
+def _entities():
+    global _ENTITIES
+    if _ENTITIES is None:
+        spec = importlib.util.spec_from_file_location(
+            "extract_map_entities", Path(__file__).with_name("extract_map_entities.py"))
+        _ENTITIES = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_ENTITIES)
+    return _ENTITIES
+
+
+def leader_meshes(d):
+    """NATR indices the party leader walks on, or None when the script hides
+    it. Each character stands on one NATR, picked by the u16 at object +120
+    (sub_820E94E8, sub_820FC890); it starts at 0 and native 1064 changes it.
+    The other NATRs confine field enemies and NPCs: drawn as floor they show
+    shapes nobody can walk on (kzf60's enemy patrol strips)."""
+    me = _entities()
+    sc = me.Script(d)
+    calls, _ = me.simulate(sc)
+    ins = sc.insns
+    # Function starts: frame ops and whatever follows a ret.
+    starts = sorted({0x18} | {o for o, op, _ in ins if op in (0x7f, 0x80)} |
+                    {ins[i + 1][0] for i in range(len(ins) - 1) if ins[i][1] == 0x7c})
+    direct = {}
+    pointed = set()
+    for o, op, arg in ins:
+        if isinstance(arg, tuple) and arg[0] == 'p':
+            if op == 0x7a:
+                direct.setdefault(arg[1], []).append(calls.get(o, (None, []))[1])
+            else:
+                pointed.add(arg[1])
+
+    def values(v, fn):
+        """Constants v can hold: a local at +8 is the function's first argument."""
+        if v and v[0] == 'c':
+            return {v[1]}
+        if v == ('arg', 8) and fn not in pointed:
+            out = set()
+            for args in direct.get(fn, []):
+                if not args or not args[0] or args[0][0] != 'c':
+                    return None
+                out.add(args[0][1])
+            return out
+        return None
+
+    keep = {0}
+    for site, (tgt, args) in calls.items():
+        if tgt != ('n', NAT_SET_WALK) or len(args) < 2:
+            continue
+        fn = starts[bisect.bisect_right(starts, site) - 1]
+        if fn != 0x18 and fn not in direct and fn not in pointed:
+            continue                    # dead code shared by many areas
+        objs, idx = values(args[0], fn), values(args[1], fn)
+        if objs is not None and LEADER not in objs:
+            continue
+        if idx is None:
+            return None
+        keep |= {v & 0xFFF for v in idx if v & 0xF000 == 0x8000}
+    return keep
+
+
 def load_area(d, area):
     span = find_area_model(d, area)
     if not span:
@@ -360,8 +429,8 @@ def unit_normals(p, t, flip=False):
 
 
 def dedupe(walk):
-    """Drops triangles an earlier walk mesh already has: some areas ship a
-    second NATR that repeats the first one, which would hide every outline."""
+    """Drops triangles an earlier walk mesh already has: the leader's later
+    NATR often repeats the first one, which would hide every outline."""
     seen, out = set(), []
     for v, t in walk:
         q = np.round(v * FIXED).astype(np.int64)
@@ -527,10 +596,13 @@ def work(job):
     try:
         d = Decoder(data_root, scripts_dir, decoded).read(area)
         loaded = load_area(d, area)
-        del d
         if not loaded:
             return area, None, "no map model named after the area"
         walk, shapes = loaded
+        keep = leader_meshes(d)
+        del d
+        if keep is not None:
+            walk = [w for i, w in enumerate(walk) if i in keep]
         if not any(len(t) for _, t in walk):
             return area, None, "no walk mesh"
         img, transform, indoor = render(walk, shapes)
