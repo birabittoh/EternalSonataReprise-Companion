@@ -341,6 +341,11 @@ titled by the dropping enemy (all of the encounter's enemies for a record
 drop, first forms only) and the area. Only the form alive at the end of the
 battle drops, so a second form's drop is titled `first → second`
 (`equipment.json` `changes`); a second form named like its first is not.
+Some loadable encounters are started by no area, cutscene or `lib.e` script
+and no Unison table (360: 172, 198, 277 to 279; the PS3 adds 300 to 302, 314,
+325, 330, 333, 336); the EBOOT's only `li` of 300 to 302 are render state
+indices. Their drops keep just the enemy name; 300 to 302 drop what encounter
+312 (`sbi04`) also drops.
 
 `events.json` (`tools/extract_map_entities.py`) lists per area what the
 script starts: field enemy battles (export 20072), story battles (20073 with a
