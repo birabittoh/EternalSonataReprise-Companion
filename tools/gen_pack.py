@@ -62,6 +62,9 @@ CHARACTERS = [  # (id, name, secret)
     ("jazz", "Jazz", False), ("falsetto", "Falsetto", True), ("claves", "Claves", True),
     ("march", "March", False),
 ]
+PS3_CHARACTERS = [  # only on PS3 data, hidden for the 360 release
+    ("crescendo", "Crescendo", True), ("serenade", "Serenade", True),
+]
 
 PIANO = [  # by flag id 80..86
     ("raindrops", "Raindrops"), ("revolution", "Revolution"),
@@ -78,9 +81,10 @@ categories = [
 ms = []
 
 
-def m(id, title, desc, cat, total=0, secret=False):
+def m(id, title, desc, cat, total=0, secret=False, variants=None):
     ms.append({"id": id, "title": title, "description": desc, "category": cat,
-               "total": total, "secret": secret, "order": len(ms) * 10})
+               "total": total, "secret": secret, "order": len(ms) * 10,
+               **({"variants": variants} if variants else {})})
 
 
 for i, (name, sec) in enumerate(CHAPTERS, 1):
@@ -91,7 +95,11 @@ m("level_99", "Virtuoso", "Raise a party member to level 99.", "story")
 
 for cid, name, sec in CHARACTERS:
     m(f"joined_{cid}", f"{name} joins the party", f"Recruit {name} into the party.", "party", 0, sec)
-m("party_roster", "The full ensemble", "Recruit all ten playable characters.", "party", 10)
+for cid, name, sec in PS3_CHARACTERS:
+    m(f"joined_{cid}", f"{name} joins the party", f"Recruit {name} into the party.", "party", 0, sec, ["ps3"])
+# The total differs per release, so each has its own milestone.
+m("party_roster", "The full ensemble", "Recruit all ten playable characters.", "party", 10, variants=["360"])
+m("party_roster_ps3", "The full ensemble", "Recruit all twelve playable characters.", "party", 12, variants=["ps3"])
 
 m("score_pieces", "Score Piece collection", "Find every Score Piece hidden in the world.", "scorepieces", 32)
 for n in range(1, 33):
@@ -143,7 +151,7 @@ TIERS = {
 }
 
 
-def s(id, title, unit, cat, **extra):
+def s(id, title, unit, cat, **extra):  # extra may hold variants
     stat = {"id": id, "title": title, "unit": unit, "category": cat, "order": len(stats) * 10}
     if id in TIERS:
         stat["tiers"] = TIERS.pop(id)
@@ -165,6 +173,8 @@ s("party_level", "Party Level", "raw", "party")
 s("highest_level", "Highest character level", "raw", "party")
 for cid, name, _ in CHARACTERS:
     s(f"level_{cid}", f"{name} level", "raw", "party")
+for cid, name, _ in PS3_CHARACTERS:
+    s(f"level_{cid}", f"{name} level", "raw", "party", variants=["ps3"])
 s("battles_started", "Battles started", "count", "battle")
 s("battles_won", "Battles won", "count", "battle")
 s("battles_lost", "Defeats", "count", "battle")
@@ -230,6 +240,7 @@ pack = {
     "short_title": "Sonata",
     "authoritative": True,
     "play_time_stat": "play_time",
+    "default_variant": "360",
     "screenshot_variants": ["full"],
     "icon": "icon-512.png",
     "theme": {"primary": "#4a5cc0", "accent": "#e9bc5c", "background": "#0b0e26",

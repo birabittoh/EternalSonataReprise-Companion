@@ -88,7 +88,9 @@ chapter, `docs/flags.md` 4).
 | Id | API | Done when / progress |
 |---|---|---|
 | `joined_allegretto` .. `joined_march` (ids by `ETERNALSONATA_CHAR_*` 1..10: allegretto, polka, beat, frederic, viola, salsa, jazz, falsetto, claves, march) | `EternalSonataIsCharacterInParty(c)` (poll) | returns 1 (latched; a member who later leaves stays done) |
-| `party_roster` (total 10) | same | `progress` = number of `joined_*` latched |
+| `joined_crescendo`, `joined_serenade` (ids 11, 12; `variants: ["ps3"]`) | same | same; only polled when the game runs PS3 data, never sent on the 360 |
+| `party_roster` (total 10; `variants: ["360"]`) | same | `progress` = number of `joined_*` latched; sent only on the 360 |
+| `party_roster_ps3` (total 12; `variants: ["ps3"]`) | same | `progress` = number of `joined_*` latched, over twelve characters; sent only on PS3 data |
 
 ### Score Pieces
 
@@ -139,6 +141,7 @@ chapter, `docs/flags.md` 4).
 | `saves_made` | count | event `eternalsonata.save.completed` | counted: +1 per event |
 | `party_level` | raw | `EternalSonataGetPartyLevel()` | direct (the 1 to 6 Party Level) |
 | `highest_level` | raw | `EternalSonataGetCharacterStats` | max `level` over characters in party |
+| `level_crescendo`, `level_serenade` (`variants: ["ps3"]`) | raw | same | same, PS3 data only |
 | `level_allegretto` .. `level_march` | raw | `EternalSonataGetCharacterStats(c, &st)` | `st.level` while `IsCharacterInParty(c)` and the call returns `>= 0`; otherwise keep the last value (omit the key if never seen) |
 | `battles_started` | count | `EternalSonataIsBattleActive()` | counted: +1 per rising edge |
 | `battles_won` | count | `EternalSonataGetBattleState` | counted: +1 when a battle ends with `fsm_state == ETERNALSONATA_BATTLE_FSM_ENDING (18)` |
@@ -232,6 +235,21 @@ outcome (forced quit) counts as started only.
   one world unit. Off the field (battle, menu, transition) the last location
   stays; a new area with no position yet is sent label only
   (`rcomp_set_location("", 0, 0, area)`).
+
+### Releases (variants)
+
+The game calls `rcomp_set_variant("ps3")` when `game_data_root` holds PS3 data
+and `"360"` otherwise. Pack entries (milestones, stats, achievements, maps and
+markers) may carry `variants: [...]` and only show for a matching release; the
+pack's `default_variant` is `"360"`, used by clients that report none. The
+roster goal is two milestones because its total differs. State ids of hidden
+entries are still accepted by the server.
+
+Maps: when the PS3 maps are extracted they go in as separate `maps[]` entries
+with `variants: ["ps3"]`; the 360 entries get `variants: ["360"]`. The same map
+id may repeat across entries as long as the variants are disjoint
+(`validate_pack.py` checks this). Individual markers may carry `variants` too,
+in `markers_src` files as well as inline.
 
 ### Maps
 

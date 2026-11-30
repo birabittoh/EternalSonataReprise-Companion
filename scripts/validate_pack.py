@@ -15,6 +15,7 @@ UNITS = {"count", "seconds", "currency", "percent", "distance", "raw"}
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 VIEWS = {"overview", "goals", "stats", "trophies", "photos", "map", "community", "party", "settings", "timeline"}
 STYLES = {"light", "dark"}
+VARIANT_RE = re.compile(r"^[a-z0-9_-]{1,16}$")
 errors = []
 warnings = []
 
@@ -23,14 +24,32 @@ def err(msg):
     errors.append(msg)
 
 
-def check_ids(kind, items, id_re=ID_RE):
+def check_variants(what, v):
+    """`variants`: a non empty list of variant ids; absent means every variant."""
+    if v is not None and (not isinstance(v, list) or not v or not all(
+            isinstance(x, str) and VARIANT_RE.match(x) for x in v)):
+        err(f"{what}: variants must be a non empty list of variant ids")
+
+
+def check_ids(kind, items, id_re=ID_RE, per_variant=False):
+    """per_variant: an id may repeat when the entries name disjoint variants."""
     seen = set()
+    by_id = {}
     for it in items:
         i = it.get("id")
+        check_variants(f"{kind} {i}", it.get("variants"))
         if not isinstance(i, str) or not id_re.match(i):
             err(f"{kind}: bad id {i!r}")
+        elif per_variant and i in seen:
+            prev, cur = by_id[i], it.get("variants")
+            if prev is None or cur is None or set(prev) & set(cur):
+                err(f"{kind}: duplicate id {i!r} without disjoint variants")
+            else:
+                by_id[i] = prev + cur
         elif i in seen:
             err(f"{kind}: duplicate id {i!r}")
+        else:
+            by_id[i] = it.get("variants")
         seen.add(i)
         if len(it.get("title", "")) > 128 or not it.get("title"):
             err(f"{kind} {i}: title missing or over 128 chars")
@@ -117,6 +136,7 @@ def check_map(root, mp, map_ids):
             err(f"{name} marker {n}: x and y must be numbers")
         if "kind" in mk and mk["kind"] not in MARKER_KINDS:
             err(f"{name} marker {n}: unknown kind {mk['kind']!r}")
+        check_variants(f"{name} marker {n}", mk.get("variants"))
         if "dest" in mk and mk["dest"] not in map_ids:
             err(f"{name} marker {n}: dest {mk['dest']!r} is not a map")
 
@@ -147,12 +167,16 @@ def main():
     if not isinstance(variants, list) or "full" not in variants or not all(v in ("full", "no_ui") for v in variants):
         err("screenshot_variants must be a list containing full, plus optionally no_ui")
 
+    dv = pack.get("default_variant")
+    if dv is not None and not (isinstance(dv, str) and VARIANT_RE.match(dv)):
+        err("default_variant must be a variant id")
+
     cats = check_ids("category", pack.get("categories", []))
     ms = check_ids("milestone", pack.get("milestones", []))
     st = check_ids("stat", pack.get("stats", []))
     # Achievement ids are stringified numbers; the same regex covers them.
     ac = check_ids("achievement", pack.get("achievements", []))
-    maps = check_ids("map", pack.get("maps", []))
+    maps = check_ids("map", pack.get("maps", []), per_variant=True)
 
     for m in pack.get("milestones", []):
         if m.get("category") not in cats:

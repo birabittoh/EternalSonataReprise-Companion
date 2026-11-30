@@ -5,6 +5,7 @@
   "short_title": "Sonata",
   "authoritative": true,
   "play_time_stat": "play_time",
+  "default_variant": "360",
   "screenshot_variants": [
     "full"
   ],
@@ -293,13 +294,52 @@
       "order": 190
     },
     {
+      "id": "joined_crescendo",
+      "title": "Crescendo joins the party",
+      "description": "Recruit Crescendo into the party.",
+      "category": "party",
+      "total": 0,
+      "secret": true,
+      "order": 200,
+      "variants": [
+        "ps3"
+      ]
+    },
+    {
+      "id": "joined_serenade",
+      "title": "Serenade joins the party",
+      "description": "Recruit Serenade into the party.",
+      "category": "party",
+      "total": 0,
+      "secret": true,
+      "order": 210,
+      "variants": [
+        "ps3"
+      ]
+    },
+    {
       "id": "party_roster",
       "title": "The full ensemble",
       "description": "Recruit all ten playable characters.",
       "category": "party",
       "total": 10,
       "secret": false,
-      "order": 200
+      "order": 220,
+      "variants": [
+        "360"
+      ]
+    },
+    {
+      "id": "party_roster_ps3",
+      "title": "The full ensemble",
+      "description": "Recruit all twelve playable characters.",
+      "category": "party",
+      "total": 12,
+      "secret": false,
+      "order": 230,
+      "variants": [
+        "ps3"
+      ]
     },
     {
       "id": "score_pieces",
@@ -308,7 +348,7 @@
       "category": "scorepieces",
       "total": 32,
       "secret": false,
-      "order": 210
+      "order": 240
     },
     {
       "id": "score_piece_01",
@@ -317,7 +357,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 220
+      "order": 250
     },
     {
       "id": "score_piece_02",
@@ -326,7 +366,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 230
+      "order": 260
     },
     {
       "id": "score_piece_03",
@@ -335,7 +375,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 240
+      "order": 270
     },
     {
       "id": "score_piece_04",
@@ -344,7 +384,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 250
+      "order": 280
     },
     {
       "id": "score_piece_05",
@@ -353,7 +393,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 260
+      "order": 290
     },
     {
       "id": "score_piece_06",
@@ -362,7 +402,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 270
+      "order": 300
     },
     {
       "id": "score_piece_07",
@@ -371,7 +411,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 280
+      "order": 310
     },
     {
       "id": "score_piece_08",
@@ -380,7 +420,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 290
+      "order": 320
     },
     {
       "id": "score_piece_09",
@@ -389,7 +429,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 300
+      "order": 330
     },
     {
       "id": "score_piece_10",
@@ -398,7 +438,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 310
+      "order": 340
     },
     {
       "id": "score_piece_11",
@@ -407,7 +447,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 320
+      "order": 350
     },
     {
       "id": "score_piece_12",
@@ -416,7 +456,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 330
+      "order": 360
     },
     {
       "id": "score_piece_13",
@@ -425,7 +465,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 340
+      "order": 370
     },
     {
       "id": "score_piece_14",
@@ -434,7 +474,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 350
+      "order": 380
     },
     {
       "id": "score_piece_15",
@@ -443,7 +483,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 360
+      "order": 390
     },
     {
       "id": "score_piece_16",
@@ -452,7 +492,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 370
+      "order": 400
     },
     {
       "id": "score_piece_17",
@@ -461,7 +501,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 380
+      "order": 410
     },
     {
       "id": "score_piece_18",
@@ -470,7 +510,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 390
+      "order": 420
     },
     {
       "id": "score_piece_19",
@@ -479,7 +519,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 400
+      "order": 430
     },
     {
       "id": "score_piece_20",
@@ -488,7 +528,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 410
+      "order": 440
     },
     {
       "id": "score_piece_21",
@@ -497,7 +537,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 420
+      "order": 450
     },
     {
       "id": "score_piece_22",
@@ -506,7 +546,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 430
+      "order": 460
     },
     {
       "id": "score_piece_23",
@@ -515,7 +555,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 440
+      "order": 470
     },
     {
       "id": "score_piece_24",
@@ -524,7 +564,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 450
+      "order": 480
     },
     {
       "id": "score_piece_25",
@@ -533,7 +573,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 460
+      "order": 490
     },
     {
       "id": "score_piece_26",
@@ -542,7 +582,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 470
+      "order": 500
     },
     {
       "id": "score_piece_27",
@@ -551,7 +591,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 480
+      "order": 510
     },
     {
       "id": "score_piece_28",
@@ -560,7 +600,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 490
+      "order": 520
     },
     {
       "id": "score_piece_29",
@@ -569,7 +609,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 500
+      "order": 530
     },
     {
       "id": "score_piece_30",
@@ -578,7 +618,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 510
+      "order": 540
     },
     {
       "id": "score_piece_31",
@@ -587,7 +627,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 520
+      "order": 550
     },
     {
       "id": "score_piece_32",
@@ -596,7 +636,7 @@
       "category": "scorepieces",
       "total": 0,
       "secret": false,
-      "order": 530
+      "order": 560
     },
     {
       "id": "piano_raindrops",
@@ -605,7 +645,7 @@
       "category": "music",
       "total": 0,
       "secret": false,
-      "order": 540
+      "order": 570
     },
     {
       "id": "piano_revolution",
@@ -614,7 +654,7 @@
       "category": "music",
       "total": 0,
       "secret": false,
-      "order": 550
+      "order": 580
     },
     {
       "id": "piano_fantaisie_impromptu",
@@ -623,7 +663,7 @@
       "category": "music",
       "total": 0,
       "secret": false,
-      "order": 560
+      "order": 590
     },
     {
       "id": "piano_grande_valse_brillante",
@@ -632,7 +672,7 @@
       "category": "music",
       "total": 0,
       "secret": false,
-      "order": 570
+      "order": 600
     },
     {
       "id": "piano_nocturne",
@@ -641,7 +681,7 @@
       "category": "music",
       "total": 0,
       "secret": false,
-      "order": 580
+      "order": 610
     },
     {
       "id": "piano_tristesse",
@@ -650,7 +690,7 @@
       "category": "music",
       "total": 0,
       "secret": false,
-      "order": 590
+      "order": 620
     },
     {
       "id": "piano_heroic",
@@ -659,7 +699,7 @@
       "category": "music",
       "total": 0,
       "secret": false,
-      "order": 600
+      "order": 630
     },
     {
       "id": "piano_all",
@@ -668,7 +708,7 @@
       "category": "music",
       "total": 7,
       "secret": false,
-      "order": 610
+      "order": 640
     },
     {
       "id": "music_event",
@@ -677,7 +717,7 @@
       "category": "music",
       "total": 22,
       "secret": false,
-      "order": 620
+      "order": 650
     },
     {
       "id": "music_field",
@@ -686,7 +726,7 @@
       "category": "music",
       "total": 31,
       "secret": false,
-      "order": 630
+      "order": 660
     },
     {
       "id": "music_battle",
@@ -695,7 +735,7 @@
       "category": "music",
       "total": 9,
       "secret": false,
-      "order": 640
+      "order": 670
     },
     {
       "id": "first_battle",
@@ -704,7 +744,7 @@
       "category": "battle",
       "total": 0,
       "secret": false,
-      "order": 650
+      "order": 680
     },
     {
       "id": "first_victory",
@@ -713,7 +753,7 @@
       "category": "battle",
       "total": 0,
       "secret": false,
-      "order": 660
+      "order": 690
     },
     {
       "id": "battles_won_100",
@@ -722,7 +762,7 @@
       "category": "battle",
       "total": 100,
       "secret": false,
-      "order": 670
+      "order": 700
     },
     {
       "id": "first_harmony_chain",
@@ -731,7 +771,7 @@
       "category": "battle",
       "total": 0,
       "secret": false,
-      "order": 680
+      "order": 710
     },
     {
       "id": "first_parry",
@@ -740,7 +780,7 @@
       "category": "battle",
       "total": 0,
       "secret": false,
-      "order": 690
+      "order": 720
     },
     {
       "id": "first_critical",
@@ -749,7 +789,7 @@
       "category": "battle",
       "total": 0,
       "secret": false,
-      "order": 700
+      "order": 730
     },
     {
       "id": "first_counterattack",
@@ -758,7 +798,7 @@
       "category": "battle",
       "total": 0,
       "secret": false,
-      "order": 710
+      "order": 740
     },
     {
       "id": "photo_best",
@@ -767,7 +807,7 @@
       "category": "battle",
       "total": 0,
       "secret": false,
-      "order": 720
+      "order": 750
     },
     {
       "id": "encore_1",
@@ -776,7 +816,7 @@
       "category": "encore",
       "total": 0,
       "secret": true,
-      "order": 730
+      "order": 760
     },
     {
       "id": "encore_3",
@@ -785,7 +825,7 @@
       "category": "encore",
       "total": 0,
       "secret": true,
-      "order": 740
+      "order": 770
     }
   ],
   "stats": [
@@ -980,18 +1020,38 @@
       "order": 200
     },
     {
+      "id": "level_crescendo",
+      "title": "Crescendo level",
+      "unit": "raw",
+      "category": "party",
+      "order": 210,
+      "variants": [
+        "ps3"
+      ]
+    },
+    {
+      "id": "level_serenade",
+      "title": "Serenade level",
+      "unit": "raw",
+      "category": "party",
+      "order": 220,
+      "variants": [
+        "ps3"
+      ]
+    },
+    {
       "id": "battles_started",
       "title": "Battles started",
       "unit": "count",
       "category": "battle",
-      "order": 210
+      "order": 230
     },
     {
       "id": "battles_won",
       "title": "Battles won",
       "unit": "count",
       "category": "battle",
-      "order": 220,
+      "order": 240,
       "tiers": [
         10,
         50,
@@ -1006,21 +1066,21 @@
       "title": "Defeats",
       "unit": "count",
       "category": "battle",
-      "order": 230
+      "order": 250
     },
     {
       "id": "battles_fled",
       "title": "Battles escaped",
       "unit": "count",
       "category": "battle",
-      "order": 240
+      "order": 260
     },
     {
       "id": "enemies_defeated",
       "title": "Enemies defeated",
       "unit": "count",
       "category": "battle",
-      "order": 250,
+      "order": 270,
       "tiers": [
         50,
         250,
@@ -1034,7 +1094,7 @@
       "title": "Party members knocked out",
       "unit": "count",
       "category": "battle",
-      "order": 260,
+      "order": 280,
       "tiers": [
         10,
         50,
@@ -1047,7 +1107,7 @@
       "title": "Critical hits",
       "unit": "count",
       "category": "battle",
-      "order": 270,
+      "order": 290,
       "tiers": [
         10,
         50,
@@ -1061,7 +1121,7 @@
       "title": "Parries",
       "unit": "count",
       "category": "battle",
-      "order": 280,
+      "order": 300,
       "tiers": [
         10,
         50,
@@ -1075,7 +1135,7 @@
       "title": "Harmony Chains",
       "unit": "count",
       "category": "battle",
-      "order": 290,
+      "order": 310,
       "tiers": [
         10,
         50,
@@ -1088,7 +1148,7 @@
       "title": "Counterattacks",
       "unit": "count",
       "category": "battle",
-      "order": 300,
+      "order": 320,
       "tiers": [
         10,
         50,
@@ -1101,7 +1161,7 @@
       "title": "Items used in battle",
       "unit": "count",
       "category": "battle",
-      "order": 310,
+      "order": 330,
       "tiers": [
         10,
         25,
@@ -1115,7 +1175,7 @@
       "title": "Score Pieces found",
       "unit": "count",
       "category": "scorepieces",
-      "order": 320,
+      "order": 340,
       "tiers": [
         8,
         16,
@@ -1128,7 +1188,7 @@
       "title": "Piano pieces unlocked",
       "unit": "count",
       "category": "music",
-      "order": 330,
+      "order": 350,
       "tiers": [
         1,
         3,
@@ -1141,7 +1201,7 @@
       "title": "Music tracks unlocked",
       "unit": "count",
       "category": "music",
-      "order": 340,
+      "order": 360,
       "tiers": [
         10,
         25,
@@ -1154,14 +1214,14 @@
       "title": "Photos in the album",
       "unit": "count",
       "category": "photos",
-      "order": 350
+      "order": 370
     },
     {
       "id": "photos_taken",
       "title": "Photos taken",
       "unit": "count",
       "category": "photos",
-      "order": 360,
+      "order": 380,
       "tiers": [
         5,
         10,
@@ -1175,7 +1235,7 @@
       "title": "Photos developed",
       "unit": "count",
       "category": "photos",
-      "order": 370,
+      "order": 390,
       "tiers": [
         5,
         10,
@@ -1187,14 +1247,14 @@
       "title": "Distinct items owned",
       "unit": "count",
       "category": "general",
-      "order": 380
+      "order": 400
     },
     {
       "id": "encore_count",
       "title": "Encore count",
       "unit": "count",
       "category": "encore",
-      "order": 390
+      "order": 410
     }
   ],
   "achievements": [
