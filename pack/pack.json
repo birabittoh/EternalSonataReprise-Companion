@@ -1560,7 +1560,7 @@
       {
         "view": "goals",
         "title": "Costumes",
-        "icon": "assets/icons/party.png",
+        "icon": "assets/icons/costumes.png",
         "style": "dark",
         "variants": [
           "ps3"

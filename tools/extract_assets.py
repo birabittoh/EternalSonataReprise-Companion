@@ -14,7 +14,8 @@ Sources (texture ordinals are positions of NTEX chunks in file order):
   AppKeep.bmd  #63..66 frame and parchment art, menu icons (see ICONS):
                #104 three figures (party), #88 red book (daily progress)
   AppKeep.bmd  #190..199 party face portraits, in game character order (PORTRAITS)
-  PS3 appkeep.bmd  #175 Crescendo, #176 Serenade faces (PS3_PORTRAITS, optional)
+  PS3 appkeep.bmd  #175 Crescendo, #176 Serenade faces (PS3_PORTRAITS, optional),
+               #259 costume on a stand (PS3_ICONS)
   src/images/icon_trophies.png  the game repo's trophy icon (trophies tile and
                the default achievement icon)
 """
@@ -54,6 +55,8 @@ PORTRAITS = ["allegretto", "polka", "beat", "frederic", "viola",
 PORTRAIT_FIRST = 190
 # The PS3 release adds two characters; their faces are in its own AppKeep.
 PS3_PORTRAITS = {"crescendo": 175, "serenade": 176}
+# PS3 only menu icons, same style as ICONS.
+PS3_ICONS = {"costumes": (259, (64, 64))}
 FRAME_ART = {"frame": 65, "parchment": 66, "pattern": 64}
 TITLE_SKY, TITLE_LOGO = 14, 20
 # The project's own trophy art, read from the game repo (not in the game data).
@@ -232,6 +235,8 @@ def main():
         for cid, idx in PS3_PORTRAITS.items():
             tex(keep3, "PS3 appkeep.bmd", idx, (96, 96)).save(
                 out / "portraits" / f"{cid}.webp", format="WEBP", quality=92, method=6)
+        for key, (idx, size) in PS3_ICONS.items():
+            save_png(make_icon(tex(keep3, "PS3 appkeep.bmd", idx, size)), out / "icons" / f"{key}.png")
     else:
         print(f"no PS3 data at {ps3}; skipping Crescendo and Serenade portraits")
 
