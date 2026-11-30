@@ -1439,6 +1439,12 @@
         "style": "dark"
       },
       {
+        "view": "map",
+        "title": "Maps",
+        "icon": "assets/icons/map.png",
+        "style": "dark"
+      },
+      {
         "view": "goals",
         "title": "Score Pieces",
         "icon": "assets/icons/scorepieces.png",

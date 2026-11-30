@@ -215,6 +215,7 @@ home = {
         tile("timeline", "Daily progress", "daily", "light"),
         tile("goals", "Story", "goals", "light", "story"),
         tile("party", "Party", "party", "dark"),
+        tile("map", "Maps", "map", "dark"),
         tile("goals", "Score Pieces", "scorepieces", "dark", "scorepieces"),
         tile("goals", "Music", "music", "light", "music"),
         tile("goals", "Battle", "battle", "light", "battle"),

@@ -541,6 +541,26 @@ def work(job):
         return area, None, f"failed: {e!r}"
 
 
+# The game's menu art has no map icon, so the home tile uses one of our renders.
+TILE_ICON_AREA = "xlp01"
+
+
+def write_tile_icon(maps_dir, dest, size=192, fit=152):
+    src = maps_dir / f"{TILE_ICON_AREA}.webp"
+    if not src.is_file():
+        return
+    im = Image.open(src).convert("RGBA")
+    bbox = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
+    if bbox:
+        im = im.crop(bbox)
+    scale = fit / max(im.size)
+    im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
+    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    canvas.alpha_composite(im, ((size - im.width) // 2, (size - im.height) // 2))
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(dest)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--game-dir", type=Path, default=ROOT.parent / "EternalSonataReprise" / "assets")
@@ -584,6 +604,7 @@ def main():
     index = dict(sorted(index.items()))
     index_path.write_text(json.dumps(index, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {len(index)} maps to {out} in {time.time() - t0:.0f}s")
+    write_tile_icon(out, out.parent / "assets" / "icons" / "map.png")
     for area, why in sorted(skipped.items()):
         print(f"  skipped {area}: {why}")
 
