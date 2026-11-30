@@ -2,10 +2,15 @@
 """Extracts treasure chests, NPCs, save points, shops, examine spots, area
 exits and field enemies for every field area of your own Eternal Sonata copy.
 
-    python3 tools/extract_map_entities.py [--game-dir DIR] [--scripts-dir DIR]
-                                          [--extracted DIR] [--out FILE]
+    python3 tools/extract_map_entities.py [--release 360|ps3] [--game-dir DIR]
+                                          [--scripts-dir DIR] [--extracted DIR]
+                                          [--eboot FILE] [--out FILE]
 
-Writes pack/maps/entities.json (gitignored: it is game-derived). Positions are
+Writes pack/maps/<release>/entities.json (gitignored: it is game-derived); run
+it once per release. The release is detected from --game-dir when not given.
+The PS3 scripts use the same lib.e exports and natives for everything read
+here, and its enemy table and names come from the decrypted EBOOT.elf
+(--eboot) instead of default.xex. Positions are
 in the space EternalSonataGetFieldPosition reports (x and z on the ground).
 
 Every area is a cfdata/<id>.e script; the format is documented in
@@ -92,6 +97,12 @@ for _op in list(range(0x4d, 0x54)) + list(range(0x55, 0x5c)):
     WIDTH[_op] = (1, 'u' if _op in (0x4d, 0x52, 0x55, 0x5a) else 's')
 
 
+def ps3_symbol(sym):
+    """The PS3 lib.e exports one more symbol below 117 than the 360's, so every
+    id from 117 up to the 20000 block is one higher; the rest match."""
+    return sym - 1 if 117 <= sym < 20000 else sym
+
+
 def fail(msg):
     sys.exit(f"extract_map_entities: {msg}")
 
@@ -112,7 +123,7 @@ def clean(text, limit=160):
 class Script:
     """A decoded .e: image bytecode, relocations, import table."""
 
-    def __init__(self, data):
+    def __init__(self, data, ps3=False):
         self.d = d = data
         _m, _h, _t, _tot, imsz, reloc = struct.unpack('>6I', d[:24])
         self.ie = 0x18 + imsz
@@ -129,7 +140,9 @@ class Script:
             o += 4
             tabs.append([struct.unpack_from('>II', d, o + 8 * i) for i in range(n)])
             o += 8 * n
-        self.imp = {off: sym for t in tabs[:2] for sym, off in t}
+        # tabs[0] holds natives (identical on both releases), tabs[1] lib.e exports.
+        self.imp = {off: sym for sym, off in tabs[0]}
+        self.imp.update({off: ps3_symbol(sym) if ps3 else sym for sym, off in tabs[1]})
         self.insns = self._decode()
         self.at = {o: i for i, (o, _op, _a) in enumerate(self.insns)}
 
@@ -341,10 +354,10 @@ def locators(d, chunks):
 # --- area analysis -------------------------------------------------------
 
 class Area:
-    def __init__(self, area_id, data, btx_mod, lang):
+    def __init__(self, area_id, data, btx_mod, lang, ps3=False):
         self.id = area_id
         self.d = data
-        self.sc = Script(data)
+        self.sc = Script(data, ps3)
         self.btx_mod = btx_mod
         self.lang = lang
         self._btx = {}
@@ -549,8 +562,28 @@ class Enemies:
             return None
         finally:
             sys.path.pop(0)
-        d, base = img.data, img.base
+        return cls.parse(img.data, img.base, btx_mod)
 
+    @classmethod
+    def load_elf(cls, path, btx_mod):
+        """The PS3 EBOOT.elf: the PT_LOAD segments laid out flat from the
+        lowest virtual address, so pointers resolve like on the xex image."""
+        elf = Path(path).read_bytes()
+        phoff = struct.unpack_from('>Q', elf, 0x20)[0]
+        phes, phnum = struct.unpack_from('>HH', elf, 0x36)
+        segs = []
+        for i in range(phnum):
+            kind, _f, off, va, _pa, fsz, _msz, _al = struct.unpack_from('>IIQQQQQQ', elf, phoff + i * phes)
+            if kind == 1 and fsz:
+                segs.append((va, off, fsz))
+        base = min(s[0] for s in segs)
+        d = bytearray(max(va + fsz for va, _o, fsz in segs) - base)
+        for va, off, fsz in segs:
+            d[va - base:va - base + fsz] = elf[off:off + fsz]
+        return cls.parse(bytes(d), base, btx_mod)
+
+    @classmethod
+    def parse(cls, d, base, btx_mod):
         def string(addr):
             o = addr - base
             if not 0 <= o < len(d):
@@ -823,11 +856,23 @@ def load_module(scripts_dir, name):
     return mod
 
 
-def find_data_root(game_dir):
-    for cand in (game_dir, game_dir / "360-pal", game_dir / "360-usa"):
+def release_roots(game_dir, release):
+    return (game_dir, game_dir / f"{release}-pal", game_dir / f"{release}-usa")
+
+
+def detect_release(game_dir):
+    for cand in (game_dir, *release_roots(game_dir, "ps3")):
+        if (cand / "index.vmtoc").is_file() and (
+                cand.name.lower().startswith("ps3") or (cand / "ps3-converted.txt").is_file()):
+            return "ps3"
+    return "360"
+
+
+def find_data_root(game_dir, release="360"):
+    for cand in release_roots(game_dir, release):
         if (cand / "index.vmtoc").is_file():
             return cand
-    fail(f"no index.vmtoc in {game_dir}; pass --game-dir pointing at the Xbox 360 data")
+    fail(f"no index.vmtoc in {game_dir}; pass --game-dir pointing at the {release} data")
 
 
 def area_names(scripts_dir):
@@ -841,13 +886,13 @@ def area_names(scripts_dir):
     return names
 
 
-def decoded_tree(args, unpack_e):
+def decoded_tree(args, unpack_e, release):
     """A folder holding cfdata/*.e decoded, and whether it is temporary."""
     if args.extracted:
         if not (args.extracted / "cfdata").is_dir():
             fail(f"{args.extracted} has no cfdata folder")
         return args.extracted, False
-    data_root = find_data_root(args.game_dir.resolve())
+    data_root = find_data_root(args.game_dir.resolve(), release)
     exe = args.scripts_dir / "unpack_e.exe"
     if exe.is_file() and os.name == "nt":
         tmp = Path(tempfile.mkdtemp(prefix="es_entities_"))
@@ -876,12 +921,19 @@ def main():
     ap.add_argument("--game-dir", type=Path, default=ROOT.parent / "EternalSonataReprise" / "assets")
     ap.add_argument("--scripts-dir", type=Path, default=ROOT.parent / "EternalSonataReprise" / "scripts")
     ap.add_argument("--extracted", type=Path, help="already decoded .e tree (holds cfdata/)")
-    ap.add_argument("--out", type=Path, default=ROOT / "pack" / "maps" / "entities.json")
+    ap.add_argument("--release", choices=("360", "ps3"), help="default: detected from --game-dir")
+    ap.add_argument("--eboot", type=Path,
+                    default=ROOT.parent / "EternalSonataReprise-Assets" / "EBOOT.elf",
+                    help="decrypted PS3 EBOOT.elf, for enemy names (ps3 only)")
+    ap.add_argument("--out", type=Path, help="default: pack/maps/<release>/entities.json")
     ap.add_argument("--lang", default="USA", help="text language (USA, GBR, FRA, ITA, DEU, ESP)")
     ap.add_argument("--areas", nargs="*", help="only these area ids")
     ap.add_argument("--report", action="store_true", help="print per-area counts")
     args = ap.parse_args()
     args.scripts_dir = args.scripts_dir.resolve()
+    release = args.release or detect_release(args.game_dir.resolve())
+    if args.out is None:
+        args.out = ROOT / "pack" / "maps" / release / "entities.json"
 
     unpack_e = load_module(args.scripts_dir, "unpack_e")
     btx = load_module(args.scripts_dir, "btx")
@@ -889,16 +941,22 @@ def main():
     lang = args.lang.upper().ljust(4)[:4]
 
     enemies, xex = None, None
-    for cand in (args.game_dir, args.game_dir / "360-pal", args.game_dir / "360-usa"):
-        if (cand / "default.xex").is_file() and (cand / "index.vmtoc").is_file():
-            xex = cand / "default.xex"
-            break
-    if xex:
-        enemies = Enemies.load(xex, args.scripts_dir, btx)
+    if release == "ps3":
+        if args.eboot.is_file():
+            enemies = Enemies.load_elf(args.eboot, btx)
+        else:
+            print(f"enemy names unavailable: {args.eboot} not found (--eboot)", file=sys.stderr)
     else:
-        print("enemy names unavailable: no default.xex next to the game data", file=sys.stderr)
+        for cand in release_roots(args.game_dir, release):
+            if (cand / "default.xex").is_file() and (cand / "index.vmtoc").is_file():
+                xex = cand / "default.xex"
+                break
+        if xex:
+            enemies = Enemies.load(xex, args.scripts_dir, btx)
+        else:
+            print("enemy names unavailable: no default.xex next to the game data", file=sys.stderr)
 
-    tree, temporary = decoded_tree(args, unpack_e)
+    tree, temporary = decoded_tree(args, unpack_e, release)
     toc = None
     if temporary is None:
         print("decoding in Python; this takes a long time (pass --extracted to skip)")
@@ -917,7 +975,7 @@ def main():
             if data is None:
                 continue
             try:
-                area = Area(area_id, data, btx, lang)
+                area = Area(area_id, data, btx, lang, release == 'ps3')
                 ents, unplaced, _locs = analyse(area, names, enemies)
             except Exception as exc:  # one bad area must not stop the rest
                 print(f"{area_id}: {exc!r}", file=sys.stderr)
@@ -943,7 +1001,7 @@ def main():
             miss = report.get(area_id)
             print(f"{area_id:6} {kinds}" + (f"  unplaced: {miss}" if miss else ""))
     empty = [a for a, e in result.items() if not e]
-    print(f"wrote {args.out}: {len(result)} areas, {totals}, {len(empty)} empty")
+    print(f"wrote {args.out} ({release}): {len(result)} areas, {totals}, {len(empty)} empty")
 
 
 if __name__ == "__main__":

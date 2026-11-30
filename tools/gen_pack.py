@@ -256,10 +256,10 @@ pack = {
 if ARGS.with_maps:
     game_maps = gen_maps_pack.build(ROOT / "pack" / "maps")
     if game_maps is None:
-        print("warning: pack/maps/areas.json missing, no maps (run tools/extract_maps.py)")
+        print("warning: pack/maps/<release>/areas.json missing, no maps (run tools/extract_maps.py per release)")
     else:
         pack["maps"] = game_maps
-elif (ROOT / "pack" / "maps" / "areas.json").is_file():
+elif any((ROOT / "pack" / "maps" / r / "areas.json").is_file() for r in gen_maps_pack.RELEASES):
     print("note: maps left out of the committed form of pack.json; pass --with-maps to deploy them")
 (ROOT / "pack" / "pack.json").write_text(json.dumps(pack, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 print(len(pack["maps"]), "maps,", len(ms), "milestones,", len(stats), "stats,", len(ach), "achievements,", len(AREAS), "areas")

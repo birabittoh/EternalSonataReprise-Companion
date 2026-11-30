@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Renders a top-down map of every field area from your own Eternal Sonata copy.
 
-    python3 tools/extract_maps.py [--game-dir DIR] [--scripts-dir DIR] [--out DIR]
-                                  [--decoded DIR] [--jobs N] [AREA ...]
+    python3 tools/extract_maps.py [--release 360|ps3] [--game-dir DIR] [--scripts-dir DIR]
+                                  [--out DIR] [--decoded DIR] [--jobs N] [AREA ...]
 
-Writes pack/maps/<area>.webp and pack/maps/areas.json. Both are gitignored:
-they are derived from copyrighted game data. Requires numpy and Pillow.
+Writes pack/maps/<release>/<area>.webp and pack/maps/<release>/areas.json. Run
+it once per release (360 and ps3); tools/gen_pack.py --with-maps combines the
+two. All of it is gitignored: it is derived from copyrighted game data.
+Requires numpy and Pillow. The release is detected from --game-dir when not
+given. The PS3 install is already converted to the 360 formats (scripts and
+meshes keep their big endian layout), so one decoder serves both.
 
 Each area is cfdata/<area>.e. Its map model is the NMDL named after the area;
 its walk meshes (NATR chunks) are what the map shows. Every character walks
@@ -85,17 +89,27 @@ def fail(msg):
 # Input
 # ---------------------------------------------------------------------------
 
-def find_data_root(game_dir):
-    cands = [game_dir, game_dir / "360-pal"]
+def detect_release(game_dir):
+    """`ps3` when game_dir is a PS3 install (or holds only ps3-* folders), else `360`."""
+    for p in (game_dir, *([x for x in game_dir.iterdir()] if game_dir.is_dir() else [])):
+        if p.name.lower().startswith("ps3") or (p / "ps3-converted.txt").is_file():
+            if (p / "index.vmtoc").is_file():
+                return "ps3"
+    return "360"
+
+
+def find_data_root(game_dir, release="360"):
+    prefix = release + "-"
+    rank = {release + "-pal": 0, release + "-usa": 1}
+    cands = [game_dir, game_dir / (release + "-pal")]
     if game_dir.is_dir():
-        rank = {"360-pal": 0, "360-usa": 1}
-        cands += sorted((p for p in game_dir.iterdir() if p.name.lower().startswith("360-")),
+        cands += sorted((p for p in game_dir.iterdir() if p.name.lower().startswith(prefix)),
                         key=lambda p: (rank.get(p.name.lower(), 2), p.name))
     for cand in cands:
         if (cand / "index.vmtoc").is_file():
             return cand
-    fail(f"no index.vmtoc in {game_dir} or its 360-* folders; "
-         "pass --game-dir pointing at the Xbox 360 data (EternalSonataReprise/assets)")
+    fail(f"no index.vmtoc in {game_dir} or its {prefix}* folders; "
+         "pass --game-dir pointing at the data of that release (EternalSonataReprise/assets)")
 
 
 def toc_areas(data_root):
@@ -109,14 +123,17 @@ def toc_areas(data_root):
     return sorted(out)
 
 
-def load_names(scripts_dir):
-    path = scripts_dir.parent / "docs" / "cfdata_names.txt"
+def load_names(scripts_dir, release="360"):
+    """Area titles; the PS3 only areas live in cfdata_names_ps3.txt (mostly unnamed)."""
     names = {}
-    if path.is_file():
-        for line in path.read_text(encoding="utf-8").splitlines():
-            parts = line.split("\t")
-            if parts[0]:
-                names[parts[0]] = parts[1].strip() if len(parts) > 1 else ""
+    files = ["cfdata_names.txt"] + (["cfdata_names_ps3.txt"] if release == "ps3" else [])
+    for name in files:
+        path = scripts_dir.parent / "docs" / name
+        if path.is_file():
+            for line in path.read_text(encoding="utf-8").splitlines():
+                parts = line.split("	")
+                if parts[0] and (parts[0] not in names or len(parts) > 1 and parts[1].strip()):
+                    names[parts[0]] = parts[1].strip() if len(parts) > 1 else ""
     return names
 
 
@@ -637,16 +654,19 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--game-dir", type=Path, default=ROOT.parent / "EternalSonataReprise" / "assets")
     ap.add_argument("--scripts-dir", type=Path, default=ROOT.parent / "EternalSonataReprise" / "scripts")
-    ap.add_argument("--out", type=Path, default=ROOT / "pack" / "maps")
+    ap.add_argument("--release", choices=("360", "ps3"), help="default: detected from --game-dir")
+    ap.add_argument("--out", type=Path, help="default: pack/maps/<release>")
     ap.add_argument("--decoded", type=Path, help="already decoded data (DIR/cfdata/<area>.e)")
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("areas", nargs="*", help="only these area ids (default: all)")
     args = ap.parse_args()
 
     scripts_dir = args.scripts_dir.resolve()
-    data_root = find_data_root(args.game_dir.resolve())
-    names = load_names(scripts_dir)
-    out = args.out
+    game_dir = args.game_dir.resolve()
+    release = args.release or detect_release(game_dir)
+    data_root = find_data_root(game_dir, release)
+    names = load_names(scripts_dir, release)
+    out = args.out or ROOT / "pack" / "maps" / release
     out.mkdir(parents=True, exist_ok=True)
 
     areas = toc_areas(data_root)
@@ -675,8 +695,9 @@ def main():
 
     index = dict(sorted(index.items()))
     index_path.write_text(json.dumps(index, indent=1) + "\n", encoding="utf-8")
-    print(f"wrote {len(index)} maps to {out} in {time.time() - t0:.0f}s")
-    write_tile_icon(out, out.parent / "assets" / "icons" / "map.png")
+    print(f"wrote {len(index)} {release} maps to {out} in {time.time() - t0:.0f}s")
+    if release == "360" and args.out is None:
+        write_tile_icon(out, ROOT / "pack" / "assets" / "icons" / "map.png")
     for area, why in sorted(skipped.items()):
         print(f"  skipped {area}: {why}")
 

@@ -11,3 +11,6 @@ pack/maps/areas.json
 pack/maps/entities.json
 # Generated marker files (tools/gen_maps_pack.py)
 pack/maps/*.json
+# Per release extractor output (areas.json, entities.json, score_pieces.json, images)
+pack/maps/360/
+pack/maps/ps3/

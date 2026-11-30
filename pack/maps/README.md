@@ -2,18 +2,23 @@
 
 One top-down map per field area, generated from your own game copy. The
 images and `areas.json` are gitignored: they are derived from copyrighted
-game data and are never committed.
+game data and are never committed. Run every extractor once per release; the
+output goes to `pack/maps/360/` and `pack/maps/ps3/`.
 
 ```bash
 pip install numpy pillow
-python3 tools/extract_maps.py            # all areas, well under a minute
-python3 tools/extract_maps.py tnt04 fmt01  # only these, merged into areas.json
+python3 tools/extract_maps.py --game-dir ../EternalSonataReprise/assets-build           # 360
+python3 tools/extract_maps.py --game-dir ../EternalSonataReprise/assets/ps3-usa         # ps3
+python3 tools/extract_maps.py --release ps3 tnt04 fmt01  # only these, merged into areas.json
 ```
 
-Defaults match `tools/extract_assets.py`: `--game-dir
-../EternalSonataReprise/assets` (the Xbox 360 data, `360-pal` or `360-usa`
-inside it is found on its own) and `--scripts-dir
-../EternalSonataReprise/scripts` (decoder and area names). `--decoded DIR`
+`--game-dir` is a folder with `index.vmtoc` or one holding `360-pal` /
+`360-usa` (or `ps3-*` for the PS3); the release is detected from it, or given
+with `--release`. The PS3 install is already converted to the 360 formats, so
+the same decoder reads it. The default is `../EternalSonataReprise/assets`
+and `--scripts-dir
+../EternalSonataReprise/scripts` (decoder and area names; PS3 only areas are listed in `cfdata_names_ps3.txt`,
+mostly unnamed, so they fall into the group Other). `--decoded DIR`
 reads already decoded files (`DIR/cfdata/<area>.e`).
 
 ## What it draws
@@ -66,7 +71,8 @@ drawn paths.
 
 ## Markers
 
-`tools/extract_map_entities.py` writes `entities.json`: per area, a list of
+`tools/extract_map_entities.py` (also run per release) writes
+`<release>/entities.json`: per area, a list of
 `{kind, x, y, z, label, detail?, ...}` in the same world space as the map
 transform. Kinds are `chest`, `npc`, `save`, `shop`, `interact`, `passage`
 and `enemy`.
@@ -79,7 +85,12 @@ encounter ids, and the entry also carries `object_id` (the script object id
 name id of the field model, as that API reports it) and `encounters`. An area
 that sets enemies up differently per chapter lists each placement, so markers
 can outnumber the enemies present at once. The names come from the game's
-`default.xex`; without it enemies are labelled `Enemy`.
+`default.xex` (360) or the decrypted `EBOOT.elf` (PS3, `--eboot`); without it
+enemies are labelled `Enemy`.
+
+The PS3 scripts import the same natives, but `lib.e` exports one more symbol
+below id 117, so from 117 up to the 20000 block each PS3 id is the 360's plus
+one. The extractor maps them back (`ps3_symbol`) before classifying handlers.
 
 `npc` and `shop` entries carry `object_id` too: the script object id
 `EternalSonataGetFieldNpcs` reports for the live character.
@@ -87,8 +98,9 @@ can outnumber the enemies present at once. The names come from the game's
 ## Using a map in the pack
 
 `python3 tools/gen_pack.py --with-maps` registers every map with an image in
-`pack.json` (group, image, transform, `markers_src`) and writes the marker
-files `pack/maps/<id>.json` from `entities.json`; see the README Maps section
+`pack.json` (group, image, transform, `markers_src`, and `variants` where the
+releases differ) and writes the content hashed marker files
+`pack/maps/<id>.<hash>.json` from both `entities.json` files; see the README Maps section
 for why this stays out of the committed `pack.json`. The game sends
 `rcomp_set_location(area_id, world_x, world_z, label)` and the app applies
 the transform. Run `python scripts/validate_pack.py`; it checks the images,

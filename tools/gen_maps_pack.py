@@ -1,14 +1,30 @@
 """Builds the pack's `maps` list and the per-map marker files from the data
-tools/extract_maps.py and tools/extract_map_entities.py leave in pack/maps/.
-Called by gen_pack.py with --with-maps. Everything it reads or writes here is
-game derived and gitignored."""
+tools/extract_maps.py and tools/extract_map_entities.py leave in
+pack/maps/<release>/ (one folder per release, 360 and ps3). Called by
+gen_pack.py with --with-maps. Everything it reads or writes here is game
+derived and gitignored.
+
+A map id present in both releases becomes one entry when the two agree and one
+entry per release (`variants`) when they differ. Images that only differ by a
+few pixels of float noise count as the same; markers that differ inside an
+otherwise shared map carry their own `variants`."""
 import hashlib
 import json
 import re
 from pathlib import Path
 
+try:
+    import numpy as np
+    from PIL import Image
+except ImportError:  # only the pixel tolerance needs them
+    np = Image = None
+
 OTHER = "Other"
+RELEASES = ("360", "ps3")        # the first one is the default variant
 RAW_ITEM = re.compile(r"^item \d+$")  # the label already carries the item name
+HASHED = re.compile(r"^[a-z0-9]+(\.[0-9a-f]{8})?\.(webp|json)$")
+# Re-exported meshes drift by a float or two; this much of a difference is not a change.
+NOISE_LEVEL, NOISE_SHARE = 90, 0.0005
 
 
 def group_of(area_id, title):
@@ -18,64 +34,123 @@ def group_of(area_id, title):
     return title.split(":")[0].strip() or OTHER
 
 
-def hashed_image(maps_dir, area_id):
-    """Copies <id>.webp to <id>.<hash>.webp, dropping older copies, for the same
-    cache reason as the marker files."""
-    src = maps_dir / f"{area_id}.webp"
-    data = src.read_bytes()
-    name = f"{area_id}.{hashlib.sha1(data).hexdigest()[:8]}.webp"
-    for stale in maps_dir.glob(f"{area_id}.*.webp"):
-        if stale.name != name:
-            stale.unlink()
-    dest = maps_dir / name
-    if not dest.exists():
-        dest.write_bytes(data)
+def same_image(a, b):
+    if a.read_bytes() == b.read_bytes():
+        return True
+    if np is None:
+        return False
+    ia, ib = Image.open(a).convert("RGBA"), Image.open(b).convert("RGBA")
+    if ia.size != ib.size:
+        return False
+    d = np.abs(np.asarray(ia, int) - np.asarray(ib, int)).max(axis=2)
+    return (d > NOISE_LEVEL).mean() <= NOISE_SHARE
+
+
+def write_hashed(maps_dir, area_id, data, ext, keep):
+    name = f"{area_id}.{hashlib.sha1(data).hexdigest()[:8]}.{ext}"
+    if not (maps_dir / name).exists():
+        (maps_dir / name).write_bytes(data)
+    keep.add(name)
     return name
 
 
-def build(maps_dir):
-    """Writes maps_dir/<id>.<hash>.json marker files and returns the list of pack maps,
-    or None when areas.json is missing."""
-    areas_file = maps_dir / "areas.json"
-    if not areas_file.is_file():
-        return None
-    areas = json.loads(areas_file.read_text(encoding="utf-8"))
-    ents_file = maps_dir / "entities.json"
-    entities = json.loads(ents_file.read_text(encoding="utf-8")) if ents_file.is_file() else {}
-    have = {i for i in areas if (maps_dir / f"{i}.webp").is_file()}
-
+def markers_of(area_id, a, entities, have):
+    t = a["transform"]
     out = []
-    for area_id, a in areas.items():
-        if area_id not in have:
+    for e in entities.get(area_id, []):
+        m = {"x": round(t["sx"] * e["x"] + t["ox"]), "y": round(t["sz"] * e["z"] + t["oz"]),
+             "kind": e["kind"], "title": e["label"]}
+        detail = e.get("detail")
+        if detail and not RAW_ITEM.match(detail):
+            m["detail"] = detail
+        if e.get("dest") in have:
+            m["dest"] = e["dest"]
+        if e.get("flag"):
+            m["flag"] = e["flag"]
+        if e.get("object_id") is not None:
+            m["object_id"] = e["object_id"]
+        out.append(m)
+    return out
+
+
+def key(m):
+    return json.dumps(m, sort_keys=True)
+
+
+def merge_markers(per_release):
+    """per_release: {release: [marker]}. Markers every given release has stay as
+    they are; the others get the variants that have them. Identical markers
+    are counted, not collapsed."""
+    rels = list(per_release)
+    counts = {r: {} for r in rels}
+    for r, ms in per_release.items():
+        for m in ms:
+            counts[r][key(m)] = counts[r].get(key(m), 0) + 1
+    out, first = [], {}
+    for r in rels:
+        for m in per_release[r]:
+            first.setdefault(key(m), m)
+    for k, m in first.items():
+        for n in range(1, max(c.get(k, 0) for c in counts.values()) + 1):
+            has = [x for x in rels if counts[x].get(k, 0) >= n]
+            out.append(m if len(has) == len(rels) else {**m, "variants": has})
+    return out
+
+
+def build(maps_dir):
+    """Writes maps_dir/<id>.<hash>.{webp,json} files and returns the list of pack
+    maps, or None when no release has an areas.json."""
+    data = {}
+    for rel in RELEASES:
+        d = maps_dir / rel
+        if not (d / "areas.json").is_file():
             continue
-        t = a["transform"]
-        markers = []
-        for e in entities.get(area_id, []):
-            m = {"x": round(t["sx"] * e["x"] + t["ox"]), "y": round(t["sz"] * e["z"] + t["oz"]),
-                 "kind": e["kind"], "title": e["label"]}
-            detail = e.get("detail")
-            if detail and not RAW_ITEM.match(detail):
-                m["detail"] = detail
-            if e.get("dest") in have:
-                m["dest"] = e["dest"]
-            if e.get("flag"):
-                m["flag"] = e["flag"]
-            if e.get("object_id") is not None:
-                m["object_id"] = e["object_id"]
-            markers.append(m)
-        entry = {"id": area_id, "title": a["title"] or area_id.upper(),
-                 "image": f"maps/{hashed_image(maps_dir, area_id)}", "width": a["width"], "height": a["height"],
-                 "group": group_of(area_id, a["title"]), "transform": t}
-        # Pack files are served with a one hour max-age, so a changed marker
-        # file needs a new name to reach browsers that already fetched it.
-        for stale in [maps_dir / f"{area_id}.json", *maps_dir.glob(f"{area_id}.*.json")]:
-            if stale.exists():
-                stale.unlink()
-        if markers:
-            body = json.dumps(markers, ensure_ascii=False, separators=(",", ":"))
-            name = f"{area_id}.{hashlib.sha1(body.encode()).hexdigest()[:8]}.json"
-            (maps_dir / name).write_text(body, encoding="utf-8")
-            entry["markers_src"] = f"maps/{name}"
-        out.append(entry)
-    out.sort(key=lambda m: (m["group"] == OTHER, m["group"].lower(), m["id"]))
+        areas = json.loads((d / "areas.json").read_text(encoding="utf-8"))
+        ents_file = d / "entities.json"
+        ents = json.loads(ents_file.read_text(encoding="utf-8")) if ents_file.is_file() else {}
+        have = {i for i in areas if (d / f"{i}.webp").is_file()}
+        data[rel] = (d, {i: areas[i] for i in have}, ents, have)
+    if not data:
+        return None
+    rels = list(data)
+    ids = sorted({i for _d, a, _e, _h in data.values() for i in a})
+
+    out, keep = [], set()
+    for area_id in ids:
+        present = [r for r in rels if area_id in data[r][1]]
+        markers = {r: markers_of(area_id, data[r][1][area_id], data[r][2], data[r][3]) for r in present}
+        # Group the releases that can share one image and transform.
+        groups = []
+        for r in present:
+            d, areas, _e, _h = data[r]
+            a = areas[area_id]
+            for g in groups:
+                gd, ga = g[0]
+                if (ga["transform"] == a["transform"] and ga["title"] == a["title"]
+                        and same_image(gd / f"{area_id}.webp", d / f"{area_id}.webp")):
+                    g.append((d, a))
+                    break
+            else:
+                groups.append([(d, a)])
+        for g in groups:
+            d0, a0 = g[0]
+            members = [r for r in present if data[r][0] in [x[0] for x in g]]
+            mk = merge_markers({r: markers[r] for r in members})
+            entry = {"id": area_id, "title": a0["title"] or area_id.upper(),
+                     "image": "maps/" + write_hashed(maps_dir, area_id, (d0 / f"{area_id}.webp").read_bytes(),
+                                                     "webp", keep),
+                     "width": a0["width"], "height": a0["height"],
+                     "group": group_of(area_id, a0["title"]), "transform": a0["transform"]}
+            if len(present) < len(rels) or len(groups) > 1:
+                entry["variants"] = members
+            if mk:
+                body = json.dumps(mk, ensure_ascii=False, separators=(",", ":"))
+                entry["markers_src"] = "maps/" + write_hashed(maps_dir, area_id, body.encode(), "json", keep)
+            out.append(entry)
+    # Pack files are served with a one hour max-age, so changed content needs a
+    # new name; drop the files no entry uses any more (and the old flat layout).
+    for p in maps_dir.iterdir():
+        if p.is_file() and HASHED.match(p.name) and p.name not in keep:
+            p.unlink()
+    out.sort(key=lambda m: (m["group"] == OTHER, m["group"].lower(), m["id"], m.get("variants", [])))
     return out
