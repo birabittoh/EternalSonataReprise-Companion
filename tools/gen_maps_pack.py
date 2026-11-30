@@ -2,6 +2,7 @@
 tools/extract_maps.py and tools/extract_map_entities.py leave in pack/maps/.
 Called by gen_pack.py with --with-maps. Everything it reads or writes here is
 game derived and gitignored."""
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -18,7 +19,7 @@ def group_of(area_id, title):
 
 
 def build(maps_dir):
-    """Writes maps_dir/<id>.json marker files and returns the list of pack maps,
+    """Writes maps_dir/<id>.<hash>.json marker files and returns the list of pack maps,
     or None when areas.json is missing."""
     areas_file = maps_dir / "areas.json"
     if not areas_file.is_file():
@@ -45,16 +46,19 @@ def build(maps_dir):
             if e.get("flag"):
                 m["flag"] = e["flag"]
             markers.append(m)
-        marker_file = maps_dir / f"{area_id}.json"
         entry = {"id": area_id, "title": a["title"] or area_id.upper(),
                  "image": f"maps/{area_id}.webp", "width": a["width"], "height": a["height"],
                  "group": group_of(area_id, a["title"]), "transform": t}
+        # Pack files are served with a one hour max-age, so a changed marker
+        # file needs a new name to reach browsers that already fetched it.
+        for stale in [maps_dir / f"{area_id}.json", *maps_dir.glob(f"{area_id}.*.json")]:
+            if stale.exists():
+                stale.unlink()
         if markers:
-            marker_file.write_text(json.dumps(markers, ensure_ascii=False, separators=(",", ":")),
-                                   encoding="utf-8")
-            entry["markers_src"] = f"maps/{area_id}.json"
-        elif marker_file.exists():
-            marker_file.unlink()
+            body = json.dumps(markers, ensure_ascii=False, separators=(",", ":"))
+            name = f"{area_id}.{hashlib.sha1(body.encode()).hexdigest()[:8]}.json"
+            (maps_dir / name).write_text(body, encoding="utf-8")
+            entry["markers_src"] = f"maps/{name}"
         out.append(entry)
     out.sort(key=lambda m: (m["group"] == OTHER, m["group"].lower(), m["id"]))
     return out
