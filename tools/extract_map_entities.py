@@ -736,7 +736,8 @@ def analyse(area, names, enemies=None):
             kind, label = 'shop', 'Inn' + (' (%s)' % name if name else '')
         else:
             kind, label = 'npc', name or 'NPC'
-        detail = s['talk'][0] if s['talk'] else None
+        # Names only: dialogue is story text.
+        detail = None
         shops = list(dict.fromkeys(x for x in s['shop'] if x is not None))
         if len(shops) > 1:
             detail = 'Shop ids %s; the stock changes with the story.' % ', '.join(map(str, shops))
@@ -747,7 +748,7 @@ def analyse(area, names, enemies=None):
         if not o['pos']:
             unplaced.append('npc obj %d' % oid)
         for p in o['pos']:
-            out.append(entity(kind, p, label, detail=detail,
+            out.append(entity(kind, p, label, detail=detail, object_id=oid,
                               shop=s['shop'][0] if s['shop'] else None))
 
     for num, info in sorted(hit_info.items()):

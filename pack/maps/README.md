@@ -81,6 +81,9 @@ that sets enemies up differently per chapter lists each placement, so markers
 can outnumber the enemies present at once. The names come from the game's
 `default.xex`; without it enemies are labelled `Enemy`.
 
+`npc` and `shop` entries carry `object_id` too: the script object id
+`EternalSonataGetFieldNpcs` reports for the live character.
+
 ## Using a map in the pack
 
 `python3 tools/gen_pack.py --with-maps` registers every map with an image in
