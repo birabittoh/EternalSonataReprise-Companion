@@ -8,7 +8,11 @@ game's xlast.generated.h (title, description, gamerscore, secret).
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gen_maps_pack
 
 ROOT = Path(__file__).resolve().parent.parent
 AREA_HEADER = ROOT.parent / "EternalSonataReprise" / "src" / "area_names.generated.h"
@@ -41,6 +45,8 @@ def load_areas(header):
 
 _ap = argparse.ArgumentParser()
 _ap.add_argument("--area-header", type=Path, default=AREA_HEADER)
+_ap.add_argument("--with-maps", action="store_true",
+                 help="add the generated maps (game derived) to pack.json; for deploying, never commit the result")
 ARGS = _ap.parse_args()
 AREAS = load_areas(ARGS.area_header)
 
@@ -239,5 +245,13 @@ pack = {
     "maps": [],
     "home": home,
 }
+if ARGS.with_maps:
+    game_maps = gen_maps_pack.build(ROOT / "pack" / "maps")
+    if game_maps is None:
+        print("warning: pack/maps/areas.json missing, no maps (run tools/extract_maps.py)")
+    else:
+        pack["maps"] = game_maps
+elif (ROOT / "pack" / "maps" / "areas.json").is_file():
+    print("note: maps left out of the committed form of pack.json; pass --with-maps to deploy them")
 (ROOT / "pack" / "pack.json").write_text(json.dumps(pack, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-print(len(ms), "milestones,", len(stats), "stats,", len(ach), "achievements,", len(AREAS), "areas")
+print(len(pack["maps"]), "maps,", len(ms), "milestones,", len(stats), "stats,", len(ach), "achievements,", len(AREAS), "areas")

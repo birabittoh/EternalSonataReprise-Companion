@@ -1,0 +1,797 @@
+#!/usr/bin/env python3
+"""Extracts treasure chests, NPCs, save points, shops, examine spots and area
+exits for every field area of your own Eternal Sonata copy.
+
+    python3 tools/extract_map_entities.py [--game-dir DIR] [--scripts-dir DIR]
+                                          [--extracted DIR] [--out FILE]
+
+Writes pack/maps/entities.json (gitignored: it is game-derived). Positions are
+in the space EternalSonataGetFieldPosition reports (x and z on the ground).
+
+Every area is a cfdata/<id>.e script; the format is documented in
+EternalSonataReprise/docs/script-vm-notes.md ("Field areas"). In short:
+  * objects are made by lib.e exports 20049..20053 and placed by export 15;
+  * native 1008 registers a table of 36 byte event records that bind an event
+    (talk to object N, enter or examine hit volume 0x90nn) to a handler;
+  * hit volumes live in the map model's NCLS chunk, entry points (0xA0nn) in
+    its NLC2 chunk as loc_nn, both in hundredths of a world unit;
+  * handlers are classified by the lib.e exports and natives they reach.
+
+Decoding all areas in pure Python is slow, so the tool prefers, in order:
+--extracted (a tree already decoded by unpack_e), scripts/unpack_e.exe into a
+cache folder, then unpack_e.py.
+"""
+import argparse
+import importlib.util
+import json
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+AREA_RE = re.compile(r"^([a-z]{3}\d\d)\.e$")
+
+# lib.e exports (360 numbering) the classifier keys on.
+SYM_POS = 15                  # (obj, x, y, z)
+CREATE = {20049, 20050, 20051, 20052, 20053}  # (obj, model[, flag])
+CREATE_ENEMY = 20050          # field enemy; touching it starts a battle
+BATTLE = 20072
+SESSION = 20085               # score piece session
+# Party members also speak in NPC handlers; never use them as an NPC's name.
+PARTY = {'Allegretto', 'Beat', 'Polka', 'Viola', 'Falsetto', 'Salsa', 'March',
+         'Jazz', 'Claves', 'Frederic', 'Crescendo', 'Serenade', 'Chopin'}
+CREATE_CHEST = 20052          # (obj, model, opened flag)
+OPEN_CHEST = 20080            # (obj, item, item name, flag)
+GIVE_ITEM = 20081             # (item, item name, flag)
+GIVE_GOLD = 20086             # (gold, flag)
+INN = 20084
+TALK = 20068                  # args[6] speaker name, args[7] line
+BALLOON = 20067               # (obj, line, ...)
+CHEST_HANDLER = 151           # record fn; args[0] = map callback
+SAVE_HANDLER = 169            # record fn; args (obj, -1, save location)
+SAVE_NEAR = 168
+SPARKLE = 143                 # type 9 record; args (loc, radius, 0, flag)
+EXAMINE = 155                 # args (hit, loc, angle, 0, callback)
+WARPS = {121, 122, 123, 124, 20093, 20100}  # take an "XXX00.e" destination
+NAT_TEXT = 219                # (btx, id) -> string
+NAT_SHOP = 5012               # (shop id)
+NAT_TABLE = 1008              # (records, count, 0)
+NAT_SETPOS = 1036
+
+# (mnemonic width, operand kind) per opcode; kinds: p pointer, u/s ints,
+# j relative jump, d f64. Mirrors scripts/e_disasm.py.
+WIDTH = {}
+for _op, (_w, _k) in {
+    0x01: (1, 'u'), 0x02: (2, 'u'), 0x03: (4, 'u'), 0x04: (8, 'd'),
+    0x05: (1, 'u'), 0x06: (2, 'u'), 0x07: (4, 'p'), 0x08: (4, 's'),
+    0x09: (1, 's'), 0x0a: (4, 'p'), 0x0b: (4, 'p'), 0x0c: (4, 'p'),
+    0x0d: (4, 'p'), 0x0e: (4, 'p'), 0x0f: (4, 'p'),
+    0x26: (4, 'u'), 0x27: (1, 'u'), 0x4c: (1, 'u'), 0x54: (4, 's'), 0x5c: (4, 's'),
+    0x74: (4, 'j'), 0x75: (4, 'j'), 0x76: (4, 'j'), 0x77: (1, 'j'),
+    0x78: (1, 'j'), 0x79: (1, 'j'), 0x7a: (4, 'p'), 0x7b: (4, 'u'),
+    0x7d: (4, 'p'), 0x7f: (4, 'u'), 0x80: (1, 'u'), 0x83: (4, 'u'),
+    0x84: (1, 'u'), 0x87: (4, 'u'), 0x88: (1, 'u'), 0x89: (4, 'p'),
+}.items():
+    WIDTH[_op] = (_w, _k)
+for _op in range(0x10, 0x1c):
+    WIDTH[_op] = (4 if _op < 0x16 else 1, 's')
+for _op in list(range(0x4d, 0x54)) + list(range(0x55, 0x5c)):
+    WIDTH[_op] = (1, 'u' if _op in (0x4d, 0x52, 0x55, 0x5a) else 's')
+
+
+def fail(msg):
+    sys.exit(f"extract_map_entities: {msg}")
+
+
+def f32(v):
+    return struct.unpack('>f', struct.pack('>I', v & 0xffffffff))[0]
+
+
+def clean(text, limit=160):
+    text = re.sub(r"<[^>]*>", " ", text)
+    text = re.sub(r"%[sd]", "...", text)
+    text = " ".join(text.split())
+    return text if len(text) <= limit else text[:limit - 3].rstrip() + "..."
+
+
+# --- .e container --------------------------------------------------------
+
+class Script:
+    """A decoded .e: image bytecode, relocations, import table."""
+
+    def __init__(self, data):
+        self.d = d = data
+        _m, _h, _t, _tot, imsz, reloc = struct.unpack('>6I', d[:24])
+        self.ie = 0x18 + imsz
+        o = self.ie + reloc
+        lists = []
+        for _ in range(2):
+            n = struct.unpack_from('>I', d, o)[0]
+            lists.append(set(struct.unpack_from('>%dI' % n, d, o + 4)))
+            o += 4 + 4 * n
+        self.la, self.lb = lists
+        tabs = []
+        for _ in range(4):
+            n = struct.unpack_from('>I', d, o)[0]
+            o += 4
+            tabs.append([struct.unpack_from('>II', d, o + 8 * i) for i in range(n)])
+            o += 8 * n
+        self.imp = {off: sym for t in tabs[:2] for sym, off in t}
+        self.insns = self._decode()
+        self.at = {o: i for i, (o, _op, _a) in enumerate(self.insns)}
+
+    def u32(self, o):
+        return struct.unpack_from('>I', self.d, o)[0]
+
+    def operand_ptr(self, a):
+        """('s', symbol) | ('p', image offset) | ('b', file offset in bulk)."""
+        if a in self.imp:
+            return ('s', self.imp[a])
+        v = self.u32(a)
+        if a in self.lb:
+            return ('b', self.ie + v)
+        return ('p', v)
+
+    def _decode(self):
+        d, o, out = self.d, 0x18, []
+        while o < self.ie:
+            op = d[o]
+            w, kind = WIDTH.get(op, (0, ''))
+            a = o + 1
+            if kind == 'p':
+                arg = self.operand_ptr(a)
+            elif kind == 'u':
+                arg = int.from_bytes(d[a:a + w], 'big')
+            elif kind == 's':
+                arg = int.from_bytes(d[a:a + w], 'big', signed=True)
+            elif kind == 'j':
+                arg = a + int.from_bytes(d[a:a + w], 'big', signed=True)
+            elif kind == 'd':
+                arg = struct.unpack_from('>d', d, a)[0]
+            else:
+                arg = None
+            out.append((o, op, arg))
+            o = a + w
+        return out
+
+    def switch_targets(self, ins_addr, ptr):
+        if ptr[0] not in ('b', 'p'):
+            return []
+        t = ptr[1]
+        try:
+            n = self.u32(t)
+            if n > 4096:
+                return []
+            base = ins_addr + 1
+            out = [base + struct.unpack_from('>i', self.d, t + 8 + 8 * i)[0] for i in range(n)]
+            out.append(base + struct.unpack_from('>i', self.d, t + 4 + 8 * n)[0])
+            return out
+        except struct.error:
+            return []
+
+
+def simulate(sc):
+    """One linear pass of abstract interpretation. Arguments are kept as
+    ('c', u32) constants, pointers, ('L', slot) local addresses, ('arg', fp
+    offset) or ('ret', target, args). Returns (calls, stores): calls maps a
+    call site to (target, args, last pushed first); stores maps image or
+    bulk addresses written with constants or pointers (record init code)."""
+    calls, stores = {}, {}
+    stack, acc, loc = [], None, {}
+    insns = sc.insns
+    for i, (o, op, arg) in enumerate(insns):
+        if op in (0x7f, 0x80):
+            stack, loc, acc = [], {}, None
+        elif op in (0x01, 0x02, 0x03):
+            acc = ('c', arg)
+        elif op in (0x05, 0x06):
+            acc = ('c', (-arg) & 0xffffffff)
+        elif op == 0x07:
+            acc = arg
+        elif op in (0x08, 0x09):
+            acc = ('L', arg)
+        elif 0x10 <= op <= 0x1b:
+            acc = loc.get(arg, ('arg', arg) if arg > 0 else None)
+        elif op == 0x81:
+            stack.append((acc, 4))
+        elif op == 0x82:
+            stack.append((acc, 8))
+        elif op in (0x83, 0x84):
+            stack.append((None, arg))
+        elif op in (0x85, 0x86, 0x87, 0x88):
+            nb = {0x85: 4, 0x86: 8}.get(op, arg)
+            while nb > 0 and stack:
+                nb -= stack.pop()[1]
+        elif op in (0x22, 0x23, 0x24, 0x25, 0x26, 0x27):
+            dst = stack.pop()[0] if stack else None
+            if dst and dst[0] == 'L':
+                loc[dst[1]] = acc if op < 0x26 else ('copy', acc)
+            elif dst and dst[0] in ('p', 'b') and op == 0x24:
+                stores[dst[1]] = acc
+        elif 0x32 <= op <= 0x47 or 0x5d <= op <= 0x72:
+            if stack:
+                stack.pop()
+            acc = None
+        elif op in (0x7a, 0x7d):
+            nb = 0
+            if i + 1 < len(insns):
+                _o2, op2, a2 = insns[i + 1]
+                nb = {0x85: 4, 0x86: 8}.get(op2, a2 if op2 in (0x87, 0x88) else 0)
+            args, k, tot = [], len(stack) - 1, 0
+            while tot < nb and k >= 0:
+                args.append(stack[k][0])
+                tot += stack[k][1]
+                k -= 1
+            tgt = ('n', arg[1]) if op == 0x7d and arg[0] == 's' else arg
+            calls[o] = (tgt, args)
+            acc = ('ret', tgt, tuple(args))
+        elif op in (0x7c, 0x00):
+            stack, acc = [], None
+        elif op in (0x74, 0x75, 0x76, 0x77, 0x78, 0x79, 0x89, 0x7e, 0x7b):
+            pass
+        else:
+            acc = None
+    return calls, stores
+
+
+def reach(sc, start, depth=3):
+    """Call sites reachable from image offset `start`, following jumps,
+    switch arms and calls into the same image up to `depth` levels."""
+    seen, sites = set(), []
+    todo = [(start, 0)]
+    while todo:
+        addr, lvl = todo.pop()
+        i = sc.at.get(addr)
+        while i is not None and i < len(sc.insns):
+            o, op, arg = sc.insns[i]
+            if o in seen:
+                break
+            seen.add(o)
+            if op in (0x7a, 0x7d):
+                sites.append(o)
+                if op == 0x7a and arg[0] == 'p' and lvl < depth:
+                    todo.append((arg[1], lvl + 1))
+            if op in (0x74, 0x77):
+                todo.append((arg, lvl))
+                break
+            if op in (0x75, 0x76, 0x78, 0x79):
+                todo.append((arg, lvl))
+            if op == 0x89:
+                todo.extend((t, lvl) for t in sc.switch_targets(o, arg))
+                break
+            if op in (0x7c, 0x00):
+                break
+            i += 1
+    return sorted(sites)
+
+
+# --- model chunks --------------------------------------------------------
+
+def model_chunks(d, off):
+    """Children of the NMDL inside the NOBJ/NMDL at file offset `off`."""
+    for _ in range(4):
+        tag = d[off:off + 4]
+        if tag == b'NOBJ':
+            off += 8
+        elif tag == b'NPAD':
+            off += struct.unpack_from('>I', d, off + 4)[0]
+        elif tag == b'NMDL':
+            break
+        else:
+            return None, {}
+    else:
+        return None, {}
+    name = d[off + 16:off + 32].split(b'\0')[0].decode('latin1')
+    end = off + struct.unpack_from('>I', d, off + 4)[0]
+    o = off + (96 if struct.unpack_from('>H', d, off + 32)[0] & 2 else 64)
+    chunks = {}
+    while o + 8 <= end:
+        tag = d[o:o + 4]
+        size = struct.unpack_from('>I', d, o + 4)[0]
+        if size < 8 or not re.match(rb'[A-Z0-9]{4}$', tag):
+            break
+        chunks.setdefault(tag.decode(), []).append((o, size))
+        o += size
+    return name, chunks
+
+
+def hit_volumes(d, chunks):
+    """NCLS: u16 groups[65] then u16 count and 48 byte shapes. Shapes past
+    the last group end are hit volumes; byte 1 is n in event id 0x90nn."""
+    hits = {}
+    for o, size in chunks.get('NCLS', []):
+        b = o + 8
+        h = struct.unpack_from('>66H', d, b)
+        n = h[65]
+        if 132 + 48 * n != size - 8:
+            continue
+        for i in range(h[64], n):
+            r = b + 132 + 48 * i
+            _shape, num = d[r], d[r + 1]
+            x, y, z = struct.unpack_from('>3h', d, r + 4)
+            hits.setdefault(num, []).append((x / 100, y / 100, z / 100))
+    return hits
+
+
+def locators(d, chunks):
+    """NLC2: 32 byte records, name[16] then s16 index, -1, x, y, z."""
+    locs = {}
+    for o, size in chunks.get('NLC2', []):
+        for r in range(o + 8, o + size - 31, 32):
+            name = d[r:r + 16].split(b'\0')[0].decode('latin1')
+            idx, _m, x, y, z = struct.unpack_from('>5h', d, r + 16)
+            if name.startswith('loc_'):
+                locs[idx] = (x / 100, y / 100, z / 100)
+    return locs
+
+
+# --- area analysis -------------------------------------------------------
+
+class Area:
+    def __init__(self, area_id, data, btx_mod, lang):
+        self.id = area_id
+        self.d = data
+        self.sc = Script(data)
+        self.btx_mod = btx_mod
+        self.lang = lang
+        self._btx = {}
+        self.calls, self.stores = simulate(self.sc)
+
+    def text(self, v):
+        """Resolve ('ret', native 219, (btx, id)) to a string."""
+        if not (v and v[0] == 'ret' and v[1] == ('n', NAT_TEXT) and len(v[2]) >= 2):
+            return None
+        blob, sid = v[2][0], v[2][1]
+        if not (blob and blob[0] == 'b' and sid and sid[0] == 'c'):
+            return None
+        langs = self._btx.get(blob[1])
+        if langs is None:
+            try:
+                langs = self.btx_mod.parse_btx(self.d, blob[1])
+            except Exception:
+                langs = {}
+            self._btx[blob[1]] = langs
+        for lang in (self.lang, 'USA ', 'GBR '):
+            raw = langs.get(lang, {}).get(sid[1])
+            if raw is not None:
+                return clean(self.btx_mod.decode(raw, lang))
+        return None
+
+    def string(self, v):
+        if not v or v[0] != 'b':
+            return None
+        end = self.d.find(b'\0', v[1], v[1] + 64)
+        return self.d[v[1]:end].decode('latin1') if end > 0 else None
+
+    @staticmethod
+    def const(v):
+        return v[1] if v and v[0] == 'c' else None
+
+    def records(self):
+        out = []
+        for _site, (tgt, args) in self.calls.items():
+            if tgt != ('n', NAT_TABLE) or len(args) < 2:
+                continue
+            tab, cnt = args[0], self.const(args[1])
+            if not tab or tab[0] != 'p' or cnt is None or cnt > 512:
+                continue
+            for k in range(cnt):
+                a = tab[1] + 36 * k
+                w = struct.unpack_from('>9I', self.d, a)
+                if w[0] == 0:
+                    continue
+                fn = self.stores.get(a + 12) or (('p', w[3]) if w[3] else None)
+                rargs = []
+                for j in range(5):
+                    v = self.stores.get(a + 16 + 4 * j)
+                    rargs.append(v if v else ('c', w[4 + j]))
+                out.append({'type': w[0], 'flags': w[1], 'hi': w[2] >> 16,
+                            'lo': w[2] & 0xffff, 'fn': fn, 'args': rargs})
+        return out
+
+    def objects(self):
+        """obj id -> {'model', 'creator', 'flag', 'pos': [..]}"""
+        objs = {}
+        for site in sorted(self.calls):
+            tgt, args = self.calls[site]
+            if tgt[0] == 's' and tgt[1] in CREATE and len(args) >= 2:
+                oid = self.const(args[0])
+                if oid is None:
+                    continue
+                name, _ = model_chunks(self.d, args[1][1]) if args[1] and args[1][0] == 'b' else (None, {})
+                o = objs.setdefault(oid, {'model': None, 'creator': tgt[1], 'flag': None, 'pos': []})
+                o['model'] = o['model'] or name
+                o['creator'] = tgt[1]
+                if tgt[1] == CREATE_CHEST and len(args) >= 3:
+                    o['flag'] = self.const(args[2])
+            elif tgt == ('s', SYM_POS) and len(args) >= 4:
+                oid = self.const(args[0])
+                xyz = [self.const(a) for a in args[1:4]]
+                if oid is None or None in xyz:
+                    continue
+                p = tuple(round(f32(v), 3) for v in xyz)
+                o = objs.setdefault(oid, {'model': None, 'creator': None, 'flag': None, 'pos': []})
+                if p not in o['pos']:
+                    o['pos'].append(p)
+        return objs
+
+    def map_model(self, objs):
+        best = None
+        for site in sorted(self.calls):
+            tgt, args = self.calls[site]
+            if tgt[0] == 's' and tgt[1] in CREATE and len(args) >= 2 and args[1] and args[1][0] == 'b':
+                name, chunks = model_chunks(self.d, args[1][1])
+                if 'NCLS' in chunks or 'NLC2' in chunks:
+                    oid = self.const(args[0])
+                    score = (name or '').lower() == self.id, oid == 3
+                    if best is None or score > best[0]:
+                        best = (score, oid, chunks)
+        if not best:
+            return {}, {}, (0.0, 0.0, 0.0)
+        _s, oid, chunks = best
+        origin = objs.get(oid, {}).get('pos') or [(0.0, 0.0, 0.0)]
+        return hit_volumes(self.d, chunks), locators(self.d, chunks), origin[0]
+
+    def summarize(self, start):
+        """What a handler at image offset `start` reaches."""
+        s = {'warps': [], 'chest': [], 'give': [], 'gold': False, 'shop': [],
+             'inn': False, 'talk': [], 'names': [], 'save': False,
+             'battle': False, 'session': False}
+        for site in reach(self.sc, start):
+            tgt, args = self.calls.get(site, (None, []))
+            if not tgt:
+                continue
+            kind, sym = tgt
+            if kind == 's' and sym in WARPS:
+                for k, a in enumerate(args):
+                    name = self.string(a)
+                    if name and name.lower().endswith('.e'):
+                        entry = self.const(args[k + 1]) if k + 1 < len(args) else None
+                        s['warps'].append((name[:-2].lower(), entry))
+                        break
+                else:
+                    s['warps'].append((None, None))   # destination computed at run time
+            elif kind == 's' and sym == OPEN_CHEST and len(args) >= 4:
+                s['chest'].append((self.const(args[0]), self.const(args[1]),
+                                   self.text(args[2]), self.const(args[3])))
+            elif kind == 's' and sym == GIVE_ITEM and len(args) >= 3:
+                s['give'].append((self.const(args[0]), self.text(args[1]), self.const(args[2])))
+            elif kind == 's' and sym == GIVE_GOLD:
+                s['gold'] = True
+            elif kind == 's' and sym == INN:
+                s['inn'] = True
+            elif kind == 's' and sym == SAVE_HANDLER:
+                s['save'] = True
+            elif kind == 's' and sym == BATTLE:
+                s['battle'] = True
+            elif kind == 's' and sym == SESSION:
+                s['session'] = True
+            elif kind == 'n' and sym == NAT_SHOP and args:
+                s['shop'].append(self.const(args[0]))
+            elif kind == 's' and sym == TALK and len(args) >= 8:
+                name, line = self.text(args[6]), self.text(args[7])
+                if name and name not in PARTY:
+                    s['names'].append(name)
+                if line:
+                    s['talk'].append(line)
+            elif kind == 's' and sym == BALLOON and len(args) >= 2:
+                line = self.text(args[1])
+                if line:
+                    s['talk'].append(line)
+        return s
+
+
+def centre(points):
+    n = len(points)
+    return tuple(round(sum(p[k] for p in points) / n, 3) for k in range(3))
+
+
+def entity(kind, pos, label, origin=(0.0, 0.0, 0.0), **extra):
+    e = {'kind': kind, 'x': round(pos[0] + origin[0], 3), 'y': round(pos[1] + origin[1], 3),
+         'z': round(pos[2] + origin[2], 3), 'label': label}
+    e.update({k: v for k, v in extra.items() if v is not None and v != ''})
+    return e
+
+
+def analyse(area, names):
+    """Entities of one area, plus a list of things found without a position."""
+    objs = area.objects()
+    hits, locs, origin = area.map_model(objs)
+    records = area.records()
+    out, unplaced = [], []
+
+    def hit_pos(num):
+        pts = hits.get(num)
+        return centre(pts) if pts else None
+
+    def handlers(rec):
+        fns = [rec['fn']] + rec['args']
+        return [f[1] for f in fns if f and f[0] == 'p' and f[1] > 0x18]
+
+    # Chests: created with an opened flag, opened through lib export 151.
+    chest_items = {}
+    for rec in records:
+        if rec['fn'] == ('s', CHEST_HANDLER):
+            for h in handlers(rec):
+                for obj, item, name, flag in area.summarize(h)['chest']:
+                    chest_items[(obj or rec['hi'], flag)] = (item, name)
+    for oid, o in sorted(objs.items()):
+        if o['creator'] != CREATE_CHEST:
+            continue
+        item = next((v for (ob, fl), v in chest_items.items() if ob == oid or (fl and fl == o['flag'])), None)
+        label = 'Chest: %s' % item[1] if item and item[1] else 'Chest'
+        detail = 'item %d' % item[0] if item and item[0] else None
+        for p in o['pos'] or []:
+            out.append(entity('chest', p, label, detail=detail, flag=o['flag'],
+                              item=item[0] if item else None))
+        if not o['pos']:
+            unplaced.append('chest obj %d' % oid)
+
+    # Sparkles: "standing in hit 0x90nn" records whose last argument is a flag;
+    # the item is the one given under the same flag.
+    gives = {}
+    for site, (tgt, args) in area.calls.items():
+        if tgt == ('s', GIVE_ITEM) and len(args) >= 3:
+            flag = area.const(args[2])
+            if flag:
+                gives.setdefault(flag, (area.const(args[0]), area.text(args[1])))
+        elif tgt == ('s', GIVE_GOLD) and len(args) >= 2:
+            flag, gold = area.const(args[1]), area.const(args[0])
+            if flag and gold:
+                gives.setdefault(flag, (None, '%d G' % gold))
+    sparkle_hits = set()
+    for rec in records:
+        if rec['fn'] == ('s', SPARKLE) and 0x9000 < rec['lo'] <= 0x90ff:
+            flag = area.const(rec['args'][3])
+            if not flag:
+                continue
+            num = rec['lo'] & 0xff
+            sparkle_hits.add(num)
+            item = gives.get(flag)
+            p = hit_pos(num)
+            label = 'Hidden item: %s' % item[1] if item and item[1] else 'Hidden item'
+            if p:
+                out.append(entity('chest', p, label, origin, flag=flag,
+                                  item=item[0] if item else None, detail='sparkle'))
+            else:
+                unplaced.append('sparkle hit %d' % num)
+
+    # Save points: record handler 169, args (obj, -1, save location).
+    saves = set()
+    for rec in records:
+        if rec['fn'] == ('s', SAVE_HANDLER):
+            oid = area.const(rec['args'][0])
+            saves.add(oid)
+    for oid, o in objs.items():
+        if (o['model'] or '').startswith('etc03_'):
+            saves.add(oid)
+    for oid in sorted(s for s in saves if s is not None):
+        for p in objs.get(oid, {}).get('pos', []):
+            out.append(entity('save', p, 'Save point'))
+
+    # Records keyed on an object (talk) or on a hit volume (walk in, examine).
+    talkers, hit_info = {}, {}
+    for rec in records:
+        fn = rec['fn']
+        if fn in (('s', CHEST_HANDLER), ('s', SAVE_HANDLER), ('s', SAVE_NEAR), ('s', SPARKLE)):
+            continue
+        hit = None
+        if 0x9000 < rec['lo'] <= 0x90ff:
+            hit = rec['lo'] & 0xff
+        elif fn == ('s', EXAMINE):
+            v = area.const(rec['args'][0])
+            if v and 0x9000 < v <= 0x90ff:
+                hit = v & 0xff
+        summ = None
+        for h in handlers(rec):
+            s = area.summarize(h)
+            if summ is None:
+                summ = s
+            else:
+                for k, v in s.items():
+                    summ[k] = summ[k] + v if isinstance(v, list) else (summ[k] or v)
+        if summ is None:
+            continue
+        if hit is not None:
+            info = hit_info.setdefault(hit, {'warps': [], 'talk': [], 'give': [], 'walk': False})
+            info['warps'] += summ['warps']
+            info['talk'] += summ['talk']
+            info['give'] += summ['give']
+            info['walk'] |= rec['type'] == 7
+        elif rec['flags'] & 1 and rec['hi'] not in (0, 1, 0xffff) and rec['type'] in (6, 13):
+            t = talkers.setdefault(rec['hi'], summ)
+            if t is not summ:
+                for k, v in summ.items():
+                    t[k] = t[k] + v if isinstance(v, list) else (t[k] or v)
+
+    for oid, s in sorted(talkers.items()):
+        o = objs.get(oid)
+        if not o or o['creator'] in (CREATE_CHEST, CREATE_ENEMY) or s['battle']:
+            continue
+        name = s['names'][0] if s['names'] else None
+        if s['session']:
+            kind, label = 'npc', 'Score piece session' + (': %s' % name if name else '')
+        elif s['shop']:
+            kind, label = 'shop', ('Shop and inn' if s['inn'] else 'Shop') + (' (%s)' % name if name else '')
+        elif s['inn']:
+            kind, label = 'shop', 'Inn' + (' (%s)' % name if name else '')
+        else:
+            kind, label = 'npc', name or 'NPC'
+        detail = s['talk'][0] if s['talk'] else None
+        shops = list(dict.fromkeys(x for x in s['shop'] if x is not None))
+        if len(shops) > 1:
+            detail = 'Shop ids %s; the stock changes with the story.' % ', '.join(map(str, shops))
+        gifts = [g[1] for g in s['give'] if g[1]]
+        if gifts:
+            what = 'Session rewards' if s['session'] else 'Gives'
+            detail = ('%s: %s. ' % (what, ', '.join(dict.fromkeys(gifts))) + (detail or '')).strip()
+        if not o['pos']:
+            unplaced.append('npc obj %d' % oid)
+        for p in o['pos']:
+            out.append(entity(kind, p, label, detail=detail,
+                              shop=s['shop'][0] if s['shop'] else None))
+
+    for num, info in sorted(hit_info.items()):
+        p = hit_pos(num)
+        if info['warps']:
+            dests = list(dict.fromkeys(w[0] for w in info['warps']))
+            if len(dests) > 1 and None in dests:
+                dests.remove(None)
+            for dest in dests:
+                entry = next((w[1] for w in info['warps'] if w[0] == dest), None)
+                label = 'To %s' % (names.get(dest) or dest) if dest else 'Exit'
+                extra = {'entry': entry & 0xff} if entry and entry & 0xf000 == 0xa000 else {}
+                if p:
+                    out.append(entity('passage', p, label, origin, dest=dest, **extra))
+                else:
+                    unplaced.append('passage hit %d -> %s' % (num, dest))
+        elif num not in sparkle_hits and (info['talk'] or info['give']) and not info['walk']:
+            label = info['talk'][0] if info['talk'] else 'Examine'
+            if p:
+                out.append(entity('interact', p, clean(label, 48), origin,
+                                  detail=info['talk'][0] if info['talk'] else None))
+            else:
+                unplaced.append('examine hit %d' % num)
+
+    # Same marker twice (an object placed by several chapter setups at one spot).
+    uniq = []
+    for e in out:
+        if not any(u['kind'] == e['kind'] and u['label'] == e['label'] and
+                   u.get('detail') == e.get('detail') and
+                   abs(u['x'] - e['x']) + abs(u['z'] - e['z']) < 0.75 for u in uniq):
+            uniq.append(e)
+    return uniq, unplaced, locs
+
+
+# --- inputs ----------------------------------------------------------------
+
+def load_module(scripts_dir, name):
+    path = scripts_dir / f"{name}.py"
+    if not path.is_file():
+        fail(f"{path} not found; pass --scripts-dir (EternalSonataReprise/scripts)")
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def find_data_root(game_dir):
+    for cand in (game_dir, game_dir / "360-pal", game_dir / "360-usa"):
+        if (cand / "index.vmtoc").is_file():
+            return cand
+    fail(f"no index.vmtoc in {game_dir}; pass --game-dir pointing at the Xbox 360 data")
+
+
+def area_names(scripts_dir):
+    names = {}
+    path = scripts_dir.parent / "docs" / "cfdata_names.txt"
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            parts = line.split("\t", 1)
+            if len(parts) == 2 and parts[1].strip():
+                names[parts[0].strip().lower()] = parts[1].strip()
+    return names
+
+
+def decoded_tree(args, unpack_e):
+    """A folder holding cfdata/*.e decoded, and whether it is temporary."""
+    if args.extracted:
+        if not (args.extracted / "cfdata").is_dir():
+            fail(f"{args.extracted} has no cfdata folder")
+        return args.extracted, False
+    data_root = find_data_root(args.game_dir.resolve())
+    exe = args.scripts_dir / "unpack_e.exe"
+    if exe.is_file() and os.name == "nt":
+        tmp = Path(tempfile.mkdtemp(prefix="es_entities_"))
+        print(f"decoding with {exe.name} into {tmp} (about 4 GB, removed afterwards) ...")
+        subprocess.run([str(exe), str(data_root), str(tmp)], check=True,
+                       stdout=subprocess.DEVNULL)
+        return tmp, True
+    return data_root, None   # decode per file in Python
+
+
+def read_area(tree, mode, unpack_e, toc, name):
+    if mode is None:
+        data, _, _ = unpack_e.unpack_file(f"cfdata/{name}", str(tree), toc)
+        return data
+    path = tree / "cfdata" / name
+    if not path.is_file():
+        alt = [p for p in (tree / "cfdata").iterdir() if p.name.lower() == name.lower()]
+        if not alt:
+            return None
+        path = alt[0]
+    return path.read_bytes()
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--game-dir", type=Path, default=ROOT.parent / "EternalSonataReprise" / "assets")
+    ap.add_argument("--scripts-dir", type=Path, default=ROOT.parent / "EternalSonataReprise" / "scripts")
+    ap.add_argument("--extracted", type=Path, help="already decoded .e tree (holds cfdata/)")
+    ap.add_argument("--out", type=Path, default=ROOT / "pack" / "maps" / "entities.json")
+    ap.add_argument("--lang", default="USA", help="text language (USA, GBR, FRA, ITA, DEU, ESP)")
+    ap.add_argument("--areas", nargs="*", help="only these area ids")
+    ap.add_argument("--report", action="store_true", help="print per-area counts")
+    args = ap.parse_args()
+    args.scripts_dir = args.scripts_dir.resolve()
+
+    unpack_e = load_module(args.scripts_dir, "unpack_e")
+    btx = load_module(args.scripts_dir, "btx")
+    names = area_names(args.scripts_dir)
+    lang = args.lang.upper().ljust(4)[:4]
+
+    tree, temporary = decoded_tree(args, unpack_e)
+    toc = None
+    if temporary is None:
+        print("decoding in Python; this takes a long time (pass --extracted to skip)")
+        toc = unpack_e.load_toc(str(tree))
+        files = sorted(k.split("/", 1)[1] for k in toc if k.startswith("cfdata/"))
+    else:
+        files = sorted(p.name.lower() for p in (tree / "cfdata").iterdir())
+    areas = [m.group(1) for m in map(AREA_RE.match, files) if m]
+    if args.areas:
+        areas = [a for a in areas if a in set(x.lower() for x in args.areas)]
+
+    result, report = {}, {}
+    try:
+        for area_id in areas:
+            data = read_area(tree, temporary, unpack_e, toc, f"{area_id}.e")
+            if data is None:
+                continue
+            try:
+                area = Area(area_id, data, btx, lang)
+                ents, unplaced, _locs = analyse(area, names)
+            except Exception as exc:  # one bad area must not stop the rest
+                print(f"{area_id}: {exc!r}", file=sys.stderr)
+                continue
+            result[area_id] = ents
+            report[area_id] = unplaced
+    finally:
+        if temporary:
+            shutil.rmtree(tree, ignore_errors=True)
+
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    totals = {}
+    for ents in result.values():
+        for e in ents:
+            totals[e['kind']] = totals.get(e['kind'], 0) + 1
+    if args.report:
+        for area_id, ents in result.items():
+            kinds = {}
+            for e in ents:
+                kinds[e['kind']] = kinds.get(e['kind'], 0) + 1
+            miss = report.get(area_id)
+            print(f"{area_id:6} {kinds}" + (f"  unplaced: {miss}" if miss else ""))
+    empty = [a for a, e in result.items() if not e]
+    print(f"wrote {args.out}: {len(result)} areas, {totals}, {len(empty)} empty")
+
+
+if __name__ == "__main__":
+    main()

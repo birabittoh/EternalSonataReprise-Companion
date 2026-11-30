@@ -85,6 +85,42 @@ def check_home(root, home, cats):
             err(f"{name}: unknown category {cat!r}")
 
 
+MARKER_KINDS = {"chest", "npc", "save", "shop", "interact", "passage"}
+
+
+def is_num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def check_map(root, mp, map_ids):
+    name = f"map {mp.get('id')}"
+    if not (root / mp.get("image", "")).is_file():
+        err(f"{name}: image missing")
+    if not isinstance(mp.get("group", ""), str):
+        err(f"{name}: group must be a string")
+    tr = mp.get("transform")
+    if tr is not None and not (isinstance(tr, dict) and all(is_num(tr.get(k)) for k in ("sx", "ox", "sz", "oz"))):
+        err(f"{name}: transform needs numeric sx, ox, sz, oz")
+    src = mp.get("markers_src")
+    if src is None:
+        return
+    p = root / src
+    if not isinstance(src, str) or src.startswith("/") or ".." in Path(src).parts or not p.is_file():
+        err(f"{name}: markers_src {src!r} missing")
+        return
+    markers = json.loads(p.read_text(encoding="utf-8"))
+    if not isinstance(markers, list):
+        err(f"{name}: {src} must be a list")
+        return
+    for n, mk in enumerate(markers):
+        if not (is_num(mk.get("x")) and is_num(mk.get("y"))):
+            err(f"{name} marker {n}: x and y must be numbers")
+        if "kind" in mk and mk["kind"] not in MARKER_KINDS:
+            err(f"{name} marker {n}: unknown kind {mk['kind']!r}")
+        if "dest" in mk and mk["dest"] not in map_ids:
+            err(f"{name} marker {n}: dest {mk['dest']!r} is not a map")
+
+
 def png_size(path):
     with open(path, "rb") as f:
         head = f.read(24)
@@ -158,8 +194,7 @@ def main():
         if a.get("icon"):
             check_asset(root, f"achievement {a['id']}", a["icon"])
     for mp in pack.get("maps", []):
-        if not (root / mp.get("image", "")).is_file():
-            err(f"map {mp['id']}: image missing")
+        check_map(root, mp, maps)
 
     if "home" in pack:
         check_home(root, pack["home"], cats)

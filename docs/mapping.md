@@ -231,10 +231,26 @@ outcome (forced quit) counts as started only.
 * `area`: the `area_name` of the last `eternalsonata.overworld.area_entered`
   event with a non-empty name (support and event areas have an empty name; keep
   the previous one).
-* `location`: the pack has no maps, so send `{ map_id: "", x: 0, y: 0, label:
-  <area> }` through `rcomp_set_location("", 0, 0, area)`. If the server rejects
-  an empty `map_id`, fall back to the session label only. The PWA reconciles
-  this once a map exists (see `pack/maps/README.md`).
+* `location`: `rcomp_set_location(<area id>, x, z, <area>)` with the lowercase
+  cfdata id of the current area (`area_id` of the last `area_entered` event,
+  e.g. `tnt04`; it is the map id in the pack) and the world `x` and `z` from
+  `EternalSonataGetFieldPosition`. The app turns them into pixels with the
+  map's `transform` (`pixel_x = sx * x + ox`, `pixel_y = sz * z + oz`). Sent on
+  area change and then at most once a second while the player moved more than
+  one world unit. Off the field (battle, menu, transition) the last location
+  stays; a new area with no position yet is sent label only
+  (`rcomp_set_location("", 0, 0, area)`).
+
+### Maps
+
+`pack.maps` is built by `tools/gen_pack.py --with-maps` from
+`pack/maps/areas.json` and `entities.json` (see `pack/maps/README.md`).
+Per map: `group` is the part of the title before the colon (`Tenuto Village:
+Residence` groups under `Tenuto Village`, unnamed areas under `Other`),
+`image` is `maps/<id>.webp`, `transform` is as above and `markers_src` is
+`maps/<id>.json`, a list of `{ x, y, kind, title, detail?, dest?, flag? }` with
+pixel coordinates. `dest` is kept only when that map exists. Chest titles carry
+the item name already, so the raw `item N` detail is dropped.
 
 ## 5. Auto screenshots
 
