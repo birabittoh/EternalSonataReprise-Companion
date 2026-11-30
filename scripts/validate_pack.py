@@ -186,6 +186,14 @@ def main():
         mk = m.get("marker")
         if mk and mk.get("map_id") not in maps:
             err(f"milestone {m['id']}: marker map {mk.get('map_id')!r} not defined")
+        for n, mk in enumerate(m.get("markers", [])):
+            if mk.get("map_id") not in maps:
+                err(f"milestone {m['id']} markers[{n}]: map {mk.get('map_id')!r} not defined")
+            if not all(isinstance(mk.get(k), (int, float)) for k in ("x", "y")):
+                err(f"milestone {m['id']} markers[{n}]: x and y must be numbers")
+            if "detail" in mk and not isinstance(mk["detail"], str):
+                err(f"milestone {m['id']} markers[{n}]: detail must be a string")
+            check_variants(f"milestone {m['id']} markers[{n}]", mk.get("variants"))
     tables = pack.get("labels", {})
     for name, table in tables.items():
         if not isinstance(table, dict) or not all(

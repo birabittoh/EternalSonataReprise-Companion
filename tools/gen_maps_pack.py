@@ -154,3 +154,35 @@ def build(maps_dir):
             p.unlink()
     out.sort(key=lambda m: (m["group"] == OTHER, m["group"].lower(), m["id"], m.get("variants", [])))
     return out
+
+
+def piece_markers(maps_dir):
+    """{milestone id: [marker]} from each release's score_pieces.json. x and y
+    are pixels of the map entry that release sees (the transform it was
+    extracted with); a marker one release lacks, or places elsewhere, carries
+    its own `variants`. Empty when no release has the file."""
+    per = {}
+    for rel in RELEASES:
+        f = maps_dir / rel / "score_pieces.json"
+        areas = maps_dir / rel / "areas.json"
+        if not f.is_file() or not areas.is_file():
+            continue
+        have = {i for i in json.loads(areas.read_text(encoding="utf-8")) if (maps_dir / rel / f"{i}.webp").is_file()}
+        for mid, p in json.loads(f.read_text(encoding="utf-8")).items():
+            for mk in p.get("markers", []):
+                if mk["map"] not in have:
+                    continue
+                m = {"map_id": mk["map"], "x": round(mk["px"]), "y": round(mk["py"])}
+                if mk.get("detail"):
+                    m["detail"] = mk["detail"]
+                per.setdefault(mid, {}).setdefault(rel, []).append(m)
+    rels = [r for r in RELEASES if any(r in v for v in per.values())]
+    out = {}
+    for mid, by_rel in sorted(per.items()):
+        merged = merge_markers({r: by_rel[r] for r in rels if r in by_rel})
+        # merge_markers marks a marker "all variants" relative to the releases
+        # given; a piece present in one release only still needs its variant.
+        if len(by_rel) < len(rels):
+            merged = [{**m, "variants": [r for r in rels if r in by_rel]} for m in merged]
+        out[mid] = merged
+    return out

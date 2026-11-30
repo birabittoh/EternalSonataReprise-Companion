@@ -259,6 +259,11 @@ if ARGS.with_maps:
         print("warning: pack/maps/<release>/areas.json missing, no maps (run tools/extract_maps.py per release)")
     else:
         pack["maps"] = game_maps
+        # Piece locations are game derived too: only the deploy form has them.
+        located = gen_maps_pack.piece_markers(ROOT / "pack" / "maps")
+        for mile in pack["milestones"]:
+            if mile["id"] in located:
+                mile["markers"] = located[mile["id"]]
 elif any((ROOT / "pack" / "maps" / r / "areas.json").is_file() for r in gen_maps_pack.RELEASES):
     print("note: maps left out of the committed form of pack.json; pass --with-maps to deploy them")
 (ROOT / "pack" / "pack.json").write_text(json.dumps(pack, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
