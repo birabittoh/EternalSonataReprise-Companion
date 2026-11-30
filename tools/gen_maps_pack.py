@@ -18,6 +18,21 @@ def group_of(area_id, title):
     return title.split(":")[0].strip() or OTHER
 
 
+def hashed_image(maps_dir, area_id):
+    """Copies <id>.webp to <id>.<hash>.webp, dropping older copies, for the same
+    cache reason as the marker files."""
+    src = maps_dir / f"{area_id}.webp"
+    data = src.read_bytes()
+    name = f"{area_id}.{hashlib.sha1(data).hexdigest()[:8]}.webp"
+    for stale in maps_dir.glob(f"{area_id}.*.webp"):
+        if stale.name != name:
+            stale.unlink()
+    dest = maps_dir / name
+    if not dest.exists():
+        dest.write_bytes(data)
+    return name
+
+
 def build(maps_dir):
     """Writes maps_dir/<id>.<hash>.json marker files and returns the list of pack maps,
     or None when areas.json is missing."""
@@ -47,7 +62,7 @@ def build(maps_dir):
                 m["flag"] = e["flag"]
             markers.append(m)
         entry = {"id": area_id, "title": a["title"] or area_id.upper(),
-                 "image": f"maps/{area_id}.webp", "width": a["width"], "height": a["height"],
+                 "image": f"maps/{hashed_image(maps_dir, area_id)}", "width": a["width"], "height": a["height"],
                  "group": group_of(area_id, a["title"]), "transform": t}
         # Pack files are served with a one hour max-age, so a changed marker
         # file needs a new name to reach browsers that already fetched it.
