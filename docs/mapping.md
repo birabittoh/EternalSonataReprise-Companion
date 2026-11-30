@@ -338,7 +338,9 @@ block at +8 (`docs/enemies.md` in the game repo; drops at +52/+54, chances
 +56/+57). An encounter whose `.bop` or enemy is missing never loads, so its
 drops are left out (on the 360: 17 to 126 and most of 127 to 153). A source is
 titled by the dropping enemy (all of the encounter's enemies for a record
-drop) and the area.
+drop, first forms only) and the area. Only the form alive at the end of the
+battle drops, so a second form's drop is titled `first → second`
+(`equipment.json` `changes`); a second form named like its first is not.
 
 `events.json` (`tools/extract_map_entities.py`) lists per area what the
 script starts: field enemy battles (export 20072), story battles (20073 with a

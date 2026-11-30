@@ -25,7 +25,7 @@ Tables (360 default.xex image offset, base 0x82000000 / PS3 EBOOT.elf address):
   * the encounter table (360 0x24100, PS3 0x51052C, found by shape), 80 byte
     records: u16 encounter number at +0, three enemy slots of two forms as
     u16 name ids at +28 (an empty slot ends the list; form 1 is what the
-    enemy turns into in light or shadow), i16 btldata/enemy/ep%03d.bop number
+    enemy turns into in light or shadow, listed in `changes` when it differs), i16 btldata/enemy/ep%03d.bop number
     at +40, two drops as u16 items at +46/+48 with percent chances at
     +50/+51 (sub_8218BA70).
 
@@ -162,11 +162,13 @@ def encounter_drops(d, base, enemies, unpack_e, root):
         stats = bop_drops(unpack_e, root, toc, struct.unpack_from(">h", d, r + 40)[0], cache)
         if stats is None:
             continue
-        slots = []
+        slots, changes = [], []
         for s in range(3):
             if not ids[2 * s]:
                 break
             slots += [i for i in ids[2 * s:2 * s + 2] if i]
+            if ids[2 * s + 1] and ids[2 * s + 1] != ids[2 * s] and list(ids[2 * s:2 * s + 2]) not in changes:
+                changes.append(list(ids[2 * s:2 * s + 2]))
         if not slots or any(i not in stats for i in slots):
             continue
         drops = []
@@ -179,7 +181,8 @@ def encounter_drops(d, base, enemies, unpack_e, root):
                 if item > 0 and chance > 0 and not any(x.get("enemy") == nid and x["item"] == item for x in drops):
                     drops.append({"item": item, "chance": chance, "enemy": nid})
         if drops:
-            out[str(n)] = {"enemies": list(dict.fromkeys(slots)), "drops": drops}
+            out[str(n)] = {"enemies": list(dict.fromkeys(slots)), "drops": drops,
+                           **({"changes": changes} if changes else {})}
             used.update(slots)
     names = {}
     for nid in sorted(used):

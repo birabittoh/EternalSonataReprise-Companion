@@ -297,6 +297,12 @@ def entity_name(e):
     return l10n.L(e["label"], {c: t["label"] for c, t in e.get("tr", {}).items() if t.get("label")})
 
 
+def changed_form(first, second):
+    tr = {c: f"{first.in_lang(c)} → {second.in_lang(c)}" for c in l10n.CODES
+          if first.in_lang(c) and second.in_lang(c)}
+    return l10n.L(f"{first} → {second}", tr)
+
+
 def enemy_drops(eq, ents, events, have, add, pin):
     """`drop` sources: each encounter's drops (equipment.json) in every area
     that can start it, pinned on the field enemies that do (entities.json)
@@ -317,12 +323,18 @@ def enemy_drops(eq, ents, events, have, add, pin):
     placed, loose = set(), []
     for n, enc in eq.get("encounters", {}).items():
         areas = where.get(int(n), {})
+        changed = {b: a for a, b in enc.get("changes", [])}
         for dr in enc["drops"]:
-            who = [dr["enemy"]] if dr.get("enemy") else enc["enemies"]
-            who = [names[i] for i in dict.fromkeys(who) if i in names]
-            if not who:
-                continue
-            name = l10n.join(who)
+            nid = dr.get("enemy")
+            if nid in changed and nid in names and str(names.get(changed[nid], names[nid])) != str(names[nid]):
+                # only the form alive at the end drops: name the change
+                name = changed_form(names[changed[nid]], names[nid])
+            else:
+                who = [nid] if nid else [i for i in enc["enemies"] if i not in changed]
+                who = [names[i] for i in dict.fromkeys(who) if i in names]
+                if not who:
+                    continue
+                name = l10n.join(who)
             if not areas:
                 loose.append((dr["item"], name))
             for area_id, foes in areas.items():
