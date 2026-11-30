@@ -14,7 +14,7 @@ EternalSonataReprise/docs/script-vm-notes.md ("Field areas"). In short:
   * native 1008 registers a table of 36 byte event records that bind an event
     (talk to object N, enter or examine hit volume 0x90nn) to a handler;
   * hit volumes live in the map model's NCLS chunk, entry points (0xA0nn) in
-    its NLC2 chunk as loc_nn, both in hundredths of a world unit;
+    its NLC2 chunk as loc_nn, both in 1/64 world units;
   * handlers are classified by the lib.e exports and natives they reach.
 
 Decoding all areas in pure Python is slow, so the tool prefers, in order:
@@ -57,7 +57,8 @@ SAVE_HANDLER = 169            # record fn; args (obj, -1, save location)
 SAVE_NEAR = 168
 SPARKLE = 143                 # type 9 record; args (loc, radius, 0, flag)
 EXAMINE = 155                 # args (hit, loc, angle, 0, callback)
-WARPS = {121, 122, 123, 124, 20093, 20100}  # take an "XXX00.e" destination
+FIXED = 64.0  # NCLS and NLC2 positions are i16 in 1/64 units, like the walk mesh
+WARPS = {121,122, 123, 124, 20093, 20100}  # take an "XXX00.e" destination
 NAT_TEXT = 219                # (btx, id) -> string
 NAT_SHOP = 5012               # (shop id)
 NAT_TABLE = 1008              # (records, count, 0)
@@ -314,7 +315,7 @@ def hit_volumes(d, chunks):
             r = b + 132 + 48 * i
             _shape, num = d[r], d[r + 1]
             x, y, z = struct.unpack_from('>3h', d, r + 4)
-            hits.setdefault(num, []).append((x / 100, y / 100, z / 100))
+            hits.setdefault(num, []).append((x / FIXED, y / FIXED, z / FIXED))
     return hits
 
 
@@ -326,7 +327,7 @@ def locators(d, chunks):
             name = d[r:r + 16].split(b'\0')[0].decode('latin1')
             idx, _m, x, y, z = struct.unpack_from('>5h', d, r + 16)
             if name.startswith('loc_'):
-                locs[idx] = (x / 100, y / 100, z / 100)
+                locs[idx] = (x / FIXED, y / FIXED, z / FIXED)
     return locs
 
 
