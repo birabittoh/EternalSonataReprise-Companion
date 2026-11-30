@@ -60,6 +60,18 @@ SESSION = 20085               # score piece session
 # Party members also speak in NPC handlers; never use them as an NPC's name.
 PARTY = {'Allegretto', 'Beat', 'Polka', 'Viola', 'Falsetto', 'Salsa', 'March',
          'Jazz', 'Claves', 'Frederic', 'Crescendo', 'Serenade', 'Chopin'}
+# Party characters standing in a room as NPCs use their own model (pcSLS_v1 is
+# Salsa); their name never comes from the dialogue, where the party speaks too.
+PARTY_MODELS = {'ALG': 'Allegretto', 'PLK': 'Polka', 'BET': 'Beat', 'CPN': 'Frederic',
+                'VOL': 'Viola', 'SLS': 'Salsa', 'JRB': 'Jazz', 'FST': 'Falsetto',
+                'CLV': 'Claves', 'CRS': 'Crescendo'}
+
+
+def party_name(model):
+    m = re.match(r'n?pc([A-Za-z]{3})_v\d', model or '')
+    return PARTY_MODELS.get(m.group(1).upper()) if m else None
+
+
 CREATE_CHEST = 20052          # (obj, model, opened flag)
 OPEN_CHEST = 20080            # (obj, item, item name, flag)
 GIVE_ITEM = 20081             # (item, item name, flag)
@@ -783,7 +795,7 @@ def analyse(area, names, enemies=None):
         o = objs.get(oid)
         if not o or o['creator'] in (CREATE_CHEST, CREATE_ENEMY) or s['battle']:
             continue
-        name = s['names'][0] if s['names'] else None
+        name = party_name(o['model']) or (s['names'][0] if s['names'] else None)
         if s['session']:
             kind, label = 'npc', l10n.fmt('session_named', name) if name else 'Score piece session'
         elif s['shop']:
