@@ -1533,7 +1533,13 @@
       {
         "view": "challenges",
         "title": "Score piece sessions",
-        "icon": "assets/icons/scorepieces.png",
+        "icon": "assets/icons/sessions.png",
+        "style": "light"
+      },
+      {
+        "view": "equipment",
+        "title": "Equipment",
+        "icon": "assets/icons/equipment.png",
         "style": "light"
       },
       {
