@@ -21,7 +21,6 @@ Reuses tools/extract_map_entities.py for decoding and script analysis.
 import argparse
 import inspect
 import json
-import shutil
 import struct
 import sys
 from pathlib import Path
@@ -56,11 +55,11 @@ def give_sites(area):
 
 
 def sparkle_hits(area):
-    """flag -> hit volume of each sparkle record (lib.e 143, args (loc,
-    radius, 0, flag)), the glint the player walks up to."""
+    """flag -> hit volume of each sparkle record (lib.e 143 or 144, args
+    (loc, radius, 0, flag)), the glint the player walks up to."""
     out = {}
     for rec in area.records():
-        if rec['fn'] == ('s', X.SPARKLE) and 0x9000 < rec['lo'] <= 0x90ff:
+        if rec['fn'] in {('s', s) for s in X.SPARKLES} and 0x9000 < rec['lo'] <= 0x90ff:
             out[area.const(rec['args'][3])] = rec['lo'] & 0xff
     return out
 
@@ -275,38 +274,34 @@ def main():
 
     titles = l10n.Titles(names, lambda f: read(f), btx)
     found = []
-    try:
-        for f in files:
-            if not f.endswith('.e') or f == 'lib.e':
+    for f in files:
+        if not f.endswith('.e') or f == 'lib.e':
+            continue
+        data = read(f)
+        if data is None:
+            continue
+        try:
+            area = X.Area(f[:-2], data, btx, lang, release == 'ps3')
+            sites = give_sites(area)
+            if not sites:
                 continue
-            data = read(f)
-            if data is None:
-                continue
-            try:
-                area = X.Area(f[:-2], data, btx, lang, release == 'ps3')
-                sites = give_sites(area)
-                if not sites:
-                    continue
-                objs = area.objects()
-                hits, _locs, origin = area.map_model(objs)
-                sparkles = sparkle_hits(area)
-            except Exception as exc:  # one bad file must not stop the rest
-                print(f"{f}: {exc!r}", file=sys.stderr)
-                continue
-            for site, item, flag, _exp in sites:
-                anc = (chest_by_object(area, objs, site)
-                       or anchors(area, objs, hits, origin, site, sparkles)
-                       or sparkle_by_flag(hits, origin, flag, sparkles)
-                       or event_hint(area, objs, item))
-                if not anc:
-                    found.append({'item': item, 'flag': flag, 'area': area.id,
-                                  'source': 'event', 'pos': [], 'origin': (0, 0, 0)})
-                for a in anc:
-                    found.append(dict(a, item=item, flag=flag, area=area.id))
-        found += unison(read, titles, release == 'ps3')
-    finally:
-        if temporary:
-            shutil.rmtree(tree, ignore_errors=True)
+            objs = area.objects()
+            hits, _locs, origin = area.map_model(objs)
+            sparkles = sparkle_hits(area)
+        except Exception as exc:  # one bad file must not stop the rest
+            print(f"{f}: {exc!r}", file=sys.stderr)
+            continue
+        for site, item, flag, _exp in sites:
+            anc = (chest_by_object(area, objs, site)
+                   or anchors(area, objs, hits, origin, site, sparkles)
+                   or sparkle_by_flag(hits, origin, flag, sparkles)
+                   or event_hint(area, objs, item))
+            if not anc:
+                found.append({'item': item, 'flag': flag, 'area': area.id,
+                              'source': 'event', 'pos': [], 'origin': (0, 0, 0)})
+            for a in anc:
+                found.append(dict(a, item=item, flag=flag, area=area.id))
+    found += unison(read, titles, release == 'ps3')
 
     result = {}
     for n in range(1, COUNT + 1):

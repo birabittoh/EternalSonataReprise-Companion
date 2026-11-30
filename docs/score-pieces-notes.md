@@ -11,8 +11,8 @@ The committed pack.json has none.
 
 Run the extractor once per release, `--release 360` and `--release ps3`, so
 PS3 scripts are read with PS3 symbol ids. Differences found: piece 22 sits a
-few pixels apart on bqf01, piece 23 is on wau03 on 360 and wau06 on PS3, and
-piece 7 only differs in trigger kind.
+few pixels apart on bqf01 and piece 23 is on wau03 on 360 and wau06 on PS3.
+Piece 7's sparkle is a `lib.e` 144 record on the PS3 and 143 on the 360.
 
 ## Numbering and flags
 
@@ -44,7 +44,7 @@ flag is in the JSON as `flag`.
    * a record keyed on a hit volume `0x90nn` (its own event id, or a `0x90nn`
      argument as `lib.e` 153 and 155 records take): the centre of that NCLS
      volume plus the map model origin, like `extract_map_entities.py`. It is
-     a `sparkle` when a `lib.e` 143 sparkle record shares the volume (the
+     a `sparkle` when a `lib.e` 143 or 144 sparkle record shares the volume (the
      glint the player walks to), otherwise `examine` or `walk`;
    * a talk record on an object: that NPC's position; `session` when the
      handler reaches export 20085 (score piece session), else `npc`;
