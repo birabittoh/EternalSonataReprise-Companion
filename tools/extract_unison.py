@@ -226,7 +226,7 @@ def build(args):
             item, flag, txt = chests[node]
             label = X.l10n.fmt("chest_named", names[txt]) if txt in names else "Chest"
             markers.append(X.entity("chest", info["chest"], label,
-                                    detail="item %d" % item, flag=flag))
+                                    detail="item %d" % item, item=item, flag=flag))
         out["%s_%d" % (lid, node)] = {"layout": lid, "title": node_title(node),
                                       "markers": markers}
 
