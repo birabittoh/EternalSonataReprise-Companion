@@ -354,12 +354,6 @@
    "saves_made": {
     "title": "Partidas guardadas"
    },
-   "party_level": {
-    "title": "Nivel grupo"
-   },
-   "highest_level": {
-    "title": "Nivel de personaje más alto"
-   },
    "level_allegretto": {
     "title": "Nivel de Allegretto"
    },
@@ -449,6 +443,9 @@
    },
    "items_distinct": {
     "title": "Objetos distintos en posesión"
+   },
+   "costumes_found": {
+    "title": "Trajes encontrados"
    },
    "encore_count": {
     "title": "Número de Encore"

@@ -354,12 +354,6 @@
    "saves_made": {
     "title": "Spielstände gespeichert"
    },
-   "party_level": {
-    "title": "Gruppenlevel"
-   },
-   "highest_level": {
-    "title": "Höchstes Charakterlevel"
-   },
    "level_allegretto": {
     "title": "Level von Allegretto"
    },
@@ -449,6 +443,9 @@
    },
    "items_distinct": {
     "title": "Verschiedene Items im Besitz"
+   },
+   "costumes_found": {
+    "title": "Gefundene Kostüme"
    },
    "encore_count": {
     "title": "Encore-Zähler"

@@ -980,95 +980,81 @@
       ]
     },
     {
-      "id": "party_level",
-      "title": "Party Level",
-      "unit": "raw",
-      "category": "party",
-      "order": 90
-    },
-    {
-      "id": "highest_level",
-      "title": "Highest character level",
-      "unit": "raw",
-      "category": "party",
-      "order": 100
-    },
-    {
       "id": "level_allegretto",
       "title": "Allegretto level",
       "unit": "raw",
       "category": "party",
-      "order": 110
+      "order": 90
     },
     {
       "id": "level_polka",
       "title": "Polka level",
       "unit": "raw",
       "category": "party",
-      "order": 120
+      "order": 100
     },
     {
       "id": "level_beat",
       "title": "Beat level",
       "unit": "raw",
       "category": "party",
-      "order": 130
+      "order": 110
     },
     {
       "id": "level_frederic",
       "title": "Frederic level",
       "unit": "raw",
       "category": "party",
-      "order": 140
+      "order": 120
     },
     {
       "id": "level_viola",
       "title": "Viola level",
       "unit": "raw",
       "category": "party",
-      "order": 150
+      "order": 130
     },
     {
       "id": "level_salsa",
       "title": "Salsa level",
       "unit": "raw",
       "category": "party",
-      "order": 160
+      "order": 140
     },
     {
       "id": "level_jazz",
       "title": "Jazz level",
       "unit": "raw",
       "category": "party",
-      "order": 170
+      "order": 150
     },
     {
       "id": "level_falsetto",
       "title": "Falsetto level",
       "unit": "raw",
       "category": "party",
-      "order": 180
+      "order": 160
     },
     {
       "id": "level_claves",
       "title": "Claves level",
       "unit": "raw",
       "category": "party",
-      "order": 190
+      "order": 170
     },
     {
       "id": "level_march",
       "title": "March level",
       "unit": "raw",
       "category": "party",
-      "order": 200
+      "order": 180
     },
     {
       "id": "level_crescendo",
       "title": "Crescendo level",
       "unit": "raw",
       "category": "party",
-      "order": 210,
+      "order": 190,
       "variants": [
         "ps3"
       ]
@@ -1078,7 +1064,7 @@
       "title": "Serenade level",
       "unit": "raw",
       "category": "party",
-      "order": 220,
+      "order": 200,
       "variants": [
         "ps3"
       ]
@@ -1088,14 +1074,14 @@
       "title": "Battles started",
       "unit": "count",
       "category": "battle",
-      "order": 230
+      "order": 210
     },
     {
       "id": "battles_won",
       "title": "Battles won",
       "unit": "count",
       "category": "battle",
-      "order": 240,
+      "order": 220,
       "tiers": [
         10,
         50,
@@ -1110,21 +1096,21 @@
       "title": "Defeats",
       "unit": "count",
       "category": "battle",
-      "order": 250
+      "order": 230
     },
     {
       "id": "battles_fled",
       "title": "Battles escaped",
       "unit": "count",
       "category": "battle",
-      "order": 260
+      "order": 240
     },
     {
       "id": "enemies_defeated",
       "title": "Enemies defeated",
       "unit": "count",
       "category": "battle",
-      "order": 270,
+      "order": 250,
       "tiers": [
         50,
         250,
@@ -1138,7 +1124,7 @@
       "title": "Party members knocked out",
       "unit": "count",
       "category": "battle",
-      "order": 280,
+      "order": 260,
       "tiers": [
         10,
         50,
@@ -1151,7 +1137,7 @@
       "title": "Critical hits",
       "unit": "count",
       "category": "battle",
-      "order": 290,
+      "order": 270,
       "tiers": [
         10,
         50,
@@ -1165,7 +1151,7 @@
       "title": "Parries",
       "unit": "count",
       "category": "battle",
-      "order": 300,
+      "order": 280,
       "tiers": [
         10,
         50,
@@ -1179,7 +1165,7 @@
       "title": "Harmony Chains",
       "unit": "count",
       "category": "battle",
-      "order": 310,
+      "order": 290,
       "tiers": [
         10,
         50,
@@ -1192,7 +1178,7 @@
       "title": "Counterattacks",
       "unit": "count",
       "category": "battle",
-      "order": 320,
+      "order": 300,
       "tiers": [
         10,
         50,
@@ -1205,7 +1191,7 @@
       "title": "Items used in battle",
       "unit": "count",
       "category": "battle",
-      "order": 330,
+      "order": 310,
       "tiers": [
         10,
         25,
@@ -1219,7 +1205,7 @@
       "title": "Score Pieces found",
       "unit": "count",
       "category": "scorepieces",
-      "order": 340,
+      "order": 320,
       "tiers": [
         8,
         16,
@@ -1232,7 +1218,7 @@
       "title": "Piano pieces unlocked",
       "unit": "count",
       "category": "music",
-      "order": 350,
+      "order": 330,
       "tiers": [
         1,
         3,
@@ -1245,7 +1231,7 @@
       "title": "Music tracks unlocked",
       "unit": "count",
       "category": "music",
-      "order": 360,
+      "order": 340,
       "tiers": [
         10,
         25,
@@ -1258,14 +1244,14 @@
       "title": "Photos in the album",
       "unit": "count",
       "category": "photos",
-      "order": 370
+      "order": 350
     },
     {
       "id": "photos_taken",
       "title": "Photos taken",
       "unit": "count",
       "category": "photos",
-      "order": 380,
+      "order": 360,
       "tiers": [
         5,
         10,
@@ -1279,7 +1265,7 @@
       "title": "Photos developed",
       "unit": "count",
       "category": "photos",
-      "order": 390,
+      "order": 370,
       "tiers": [
         5,
         10,
@@ -1291,14 +1277,24 @@
       "title": "Distinct items owned",
       "unit": "count",
       "category": "general",
-      "order": 400
+      "order": 380
+    },
+    {
+      "id": "costumes_found",
+      "title": "Costumes found",
+      "unit": "count",
+      "category": "costumes",
+      "order": 390,
+      "variants": [
+        "ps3"
+      ]
     },
     {
       "id": "encore_count",
       "title": "Encore count",
       "unit": "count",
       "category": "encore",
-      "order": 410
+      "order": 400
     }
   ],
   "achievements": [

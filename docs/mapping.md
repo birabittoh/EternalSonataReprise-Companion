@@ -156,8 +156,6 @@ shows a Map chip. `costume_polka_3` has one marker on `tnt40` and one on `tnt45`
 | `areas_visited` | count | event `eternalsonata.overworld.area_entered` (`bytes` = `EternalSonataOverworldEvent`) | counted: size of the persisted set of distinct `area_id` whose `area_name` is non-empty |
 | `cutscenes_watched` | count | event `eternalsonata.cutscene.ended` | counted: +1 per event |
 | `saves_made` | count | event `eternalsonata.save.completed` | counted: +1 per event |
-| `party_level` | raw | `EternalSonataGetPartyLevel()` | direct (the 1 to 6 Party Level) |
-| `highest_level` | raw | `EternalSonataGetCharacterStats` | max `level` over characters in party |
 | `level_crescendo`, `level_serenade` (`variants: ["ps3"]`) | raw | same | same, PS3 data only |
 | `level_allegretto` .. `level_march` | raw | `EternalSonataGetCharacterStats(c, &st)` | `st.level` while `IsCharacterInParty(c)` and the call returns `>= 0`; otherwise keep the last value (omit the key if never seen) |
 | `battles_started` | count | `EternalSonataIsBattleActive()` | counted: +1 per rising edge |
@@ -178,6 +176,7 @@ shows a Map chip. `costume_polka_3` has one marker on `tnt40` and one on `tnt45`
 | `photos_taken` | count | event `eternalsonata.photo.added` | counted: +1 per event |
 | `photos_developed` | count | event `eternalsonata.photo.developed` | counted: +1 per event |
 | `items_distinct` | count | `EternalSonataGetOwnedItemCount()` | direct |
+| `costumes_found` (`variants: ["ps3"]`) | count | `EternalSonataGetFlag` | number of costume flags 1973..1976 set (PS3 data only) |
 | `encore_count` | count | `EternalSonataGetEncoreCount()` | direct |
 | `area_time` | seconds (breakdown) | event `eternalsonata.overworld.area_entered`, gameplay state | counted: whole seconds added every tick while in gameplay (battle, cutscene, or a field with the play clock running; never in menus, paused or loading), see "Time in each area" |
 

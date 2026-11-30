@@ -354,12 +354,6 @@
    "saves_made": {
     "title": "セーブ回数"
    },
-   "party_level": {
-    "title": "パーティクラス"
-   },
-   "highest_level": {
-    "title": "最高キャラクターレベル"
-   },
    "level_allegretto": {
     "title": "アレグレットのレベル"
    },
@@ -449,6 +443,9 @@
    },
    "items_distinct": {
     "title": "所持しているアイテムの種類"
+   },
+   "costumes_found": {
+    "title": "見つけた衣装"
    },
    "encore_count": {
     "title": "アンコール回数"

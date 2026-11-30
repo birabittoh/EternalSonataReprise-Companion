@@ -192,8 +192,6 @@ s("gamerscore", "Gamerscore", "count", "general")
 s("areas_visited", "Areas entered", "count", "general")
 s("cutscenes_watched", "Cutscenes watched", "count", "general")
 s("saves_made", "Saves made", "count", "general")
-s("party_level", "Party Level", "raw", "party")
-s("highest_level", "Highest character level", "raw", "party")
 for cid, name, _ in CHARACTERS:
     s(f"level_{cid}", f"{name} level", "raw", "party")
 for cid, name, _ in PS3_CHARACTERS:
@@ -216,6 +214,7 @@ s("photos_in_album", "Photos in the album", "count", "photos")
 s("photos_taken", "Photos taken", "count", "photos")
 s("photos_developed", "Photos developed", "count", "photos")
 s("items_distinct", "Distinct items owned", "count", "general")
+s("costumes_found", "Costumes found", "count", "costumes", variants=["ps3"])
 s("encore_count", "Encore count", "count", "encore")
 
 assert not TIERS, f"tiers for unknown stats: {sorted(TIERS)}"

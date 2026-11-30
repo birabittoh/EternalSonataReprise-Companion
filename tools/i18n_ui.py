@@ -253,9 +253,6 @@ STATS = {  # stat id -> it, fr, de, es, ja ("level_<character>" uses W[lang]["le
                           "Escenas vistas", "見たイベントシーン"),
     "saves_made": ("Salvataggi effettuati", "Sauvegardes effectuées", "Spielstände gespeichert",
                    "Partidas guardadas", "セーブ回数"),
-    "party_level": ("Livello gruppo", "Niveau groupe", "Gruppenlevel", "Nivel grupo", "パーティクラス"),
-    "highest_level": ("Livello massimo di un personaggio", "Niveau de personnage le plus élevé",
-                      "Höchstes Charakterlevel", "Nivel de personaje más alto", "最高キャラクターレベル"),
     "battles_started": ("Battaglie iniziate", "Combats lancés", "Begonnene Kämpfe", "Batallas iniciadas",
                         "開始したバトル"),
     "battles_won": ("Battaglie vinte", "Combats gagnés", "Gewonnene Kämpfe", "Batallas ganadas", "勝利したバトル"),
@@ -284,6 +281,7 @@ STATS = {  # stat id -> it, fr, de, es, ja ("level_<character>" uses W[lang]["le
     "photos_developed": ("Foto sviluppate", "Photos développées", "Entwickelte Fotos", "Fotos reveladas", "現像した写真"),
     "items_distinct": ("Oggetti diversi posseduti", "Objets différents possédés", "Verschiedene Items im Besitz",
                        "Objetos distintos en posesión", "所持しているアイテムの種類"),
+    "costumes_found": ("Costumi trovati", "Costumes trouvés", "Gefundene Kostüme", "Trajes encontrados", "見つけた衣装"),
     "encore_count": ("Numero di Encore", "Nombre d'Encore", "Encore-Zähler", "Número de Encore", "アンコール回数"),
 }
 
