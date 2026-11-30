@@ -95,6 +95,17 @@ one. The extractor maps them back (`ps3_symbol`) before classifying handlers.
 `npc` and `shop` entries carry `object_id` too: the script object id
 `EternalSonataGetFieldNpcs` reports for the live character.
 
+## Mysterious Unison
+
+`tools/extract_unison.py` (per release) writes `<release>/unison.json`: one
+map per room node, keyed `<layout>_<node>` (e.g. `uns15_1011`). The dungeon
+reuses a few layouts across floors, so the node entry reuses the layout image
+and transform (`image_of` in the generated pack entry); the node code is part
+of the map id so the pin and picker can tell the rooms apart. Markers are a
+passage per door and stair, with `dest` set to the destination node's map id,
+and the chest when the node has one. The game sends the node-qualified id
+while the dungeon is active.
+
 ## Translations
 
 Every name the extractors resolve from game text is also resolved in the other
@@ -113,9 +124,10 @@ marker string; see the README, Translations.
 releases differ) and writes the content hashed marker files
 `pack/maps/<id>.<hash>.json` from both `entities.json` files; see the README Maps section
 for why this stays out of the committed `pack.json`. The game sends
-`rcomp_set_location(area_id, world_x, world_z, label)` and the app applies
-the transform. Run `python scripts/validate_pack.py`; it checks the images,
-the marker files and that every `dest` is a defined map.
+`rcomp_set_location(map_id, world_x, world_z, label)` and the app applies
+the transform; `map_id` is the area id, or `<layout>_<node>` inside Mysterious
+Unison. Run `python scripts/validate_pack.py`; it checks the images, the
+marker files and that every `dest` is a defined map.
 
 ## Skipped
 

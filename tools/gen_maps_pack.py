@@ -76,6 +76,39 @@ def markers_of(area_id, a, entities, have):
     return out
 
 
+def unison_specs(d):
+    f = d / "unison.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+
+
+def image_name(areas, area_id):
+    return areas[area_id].get("image_of", area_id)
+
+
+def merged_areas(d, areas):
+    """areas.json plus one entry per Mysterious Unison node, reusing the layout
+    image and transform."""
+    out = dict(areas)
+    for nid, spec in unison_specs(d).items():
+        lid = spec.get("layout")
+        base = areas.get(lid)
+        if not base or not (d / f"{lid}.webp").is_file():
+            continue
+        out[nid] = {"title": spec.get("title") or nid.upper(),
+                    "width": base["width"], "height": base["height"],
+                    "transform": base["transform"], "image_of": lid}
+    return out
+
+
+def merged_entities(d, ents):
+    out = dict(ents)
+    for nid, spec in unison_specs(d).items():
+        lid = spec.get("layout")
+        if lid and (d / f"{lid}.webp").is_file():
+            out[nid] = spec.get("markers", [])
+    return out
+
+
 def key(m):
     return json.dumps(m, sort_keys=True)
 
@@ -108,10 +141,11 @@ def build(maps_dir):
         d = maps_dir / rel
         if not (d / "areas.json").is_file():
             continue
-        areas = json.loads((d / "areas.json").read_text(encoding="utf-8"))
+        areas = merged_areas(d, json.loads((d / "areas.json").read_text(encoding="utf-8")))
         ents_file = d / "entities.json"
-        ents = json.loads(ents_file.read_text(encoding="utf-8")) if ents_file.is_file() else {}
-        have = {i for i in areas if (d / f"{i}.webp").is_file()}
+        ents = merged_entities(d, json.loads(ents_file.read_text(encoding="utf-8"))
+                               if ents_file.is_file() else {})
+        have = {i for i in areas if (d / f"{image_name(areas, i)}.webp").is_file()}
         data[rel] = (d, {i: areas[i] for i in have}, ents, have)
     if not data:
         return None
@@ -130,7 +164,8 @@ def build(maps_dir):
             for g in groups:
                 gd, ga = g[0]
                 if (ga["transform"] == a["transform"] and ga["title"] == a["title"]
-                        and same_image(gd / f"{area_id}.webp", d / f"{area_id}.webp")):
+                        and same_image(gd / f"{image_name(data[r][1], area_id)}.webp",
+                                       d / f"{image_name(areas, area_id)}.webp")):
                     g.append((d, a))
                     break
             else:
@@ -139,8 +174,9 @@ def build(maps_dir):
             d0, a0 = g[0]
             members = [r for r in present if data[r][0] in [x[0] for x in g]]
             mk = merge_markers({r: markers[r] for r in members})
+            img = a0.get("image_of", area_id)
             entry = {"id": area_id, "title": a0["title"] or area_id.upper(),
-                     "image": "maps/" + write_hashed(maps_dir, area_id, (d0 / f"{area_id}.webp").read_bytes(),
+                     "image": "maps/" + write_hashed(maps_dir, img, (d0 / f"{img}.webp").read_bytes(),
                                                      "webp", keep),
                      "width": a0["width"], "height": a0["height"],
                      "group": group_of(area_id, a0["title"]), "transform": a0["transform"]}
@@ -218,8 +254,8 @@ def strings(maps_dir):
         d = maps_dir / rel
         if not (d / "areas.json").is_file():
             continue
-        areas = json.loads((d / "areas.json").read_text(encoding="utf-8"))
-        have = {i for i in areas if (d / f"{i}.webp").is_file()}
+        areas = merged_areas(d, json.loads((d / "areas.json").read_text(encoding="utf-8")))
+        have = {i for i in areas if (d / f"{image_name(areas, i)}.webp").is_file()}
         for i in sorted(have):
             a = areas[i]
             group = group_of(i, a["title"])
@@ -235,7 +271,8 @@ def strings(maps_dir):
                     if len(head) == 2 and head[0]:
                         v["prefix"][head[0]] += 1
         ents = d / "entities.json"
-        for area_id, items in (json.loads(ents.read_text(encoding="utf-8")) if ents.is_file() else {}).items():
+        raw_ents = json.loads(ents.read_text(encoding="utf-8")) if ents.is_file() else {}
+        for area_id, items in merged_entities(d, raw_ents).items():
             if area_id not in have:
                 continue
             for e in items:
