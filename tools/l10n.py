@@ -70,6 +70,13 @@ def join(items):
     return L(", ".join(part(i, "en") for i in items), tr)
 
 
+def changed(first, second):
+    """An enemy that changes form in light or shadow: `first → second`."""
+    tr = {c: f"{part(first, c)} → {part(second, c)}" for c in CODES
+          if part(first, c) is not None and part(second, c) is not None}
+    return L(f"{part(first, 'en')} → {part(second, 'en')}", tr)
+
+
 def cat(*items):
     """Non empty items joined by a space."""
     items = [i for i in items if i]

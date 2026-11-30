@@ -27,7 +27,8 @@ EternalSonataReprise/docs/script-vm-notes.md ("Field areas"). In short:
   * a field enemy (export 20050) has a touch record (type 13) whose handler
     calls export 20072 with an encounter drawn at random from a small table;
     encounter n is record n - 1 of the enemy table in default.xex, which
-    names up to three enemies by 1-based name id. Its position is where the
+    names up to three enemies by 1-based name id, each in two forms (the
+    second is its light or shadow change, labelled `first → second`). Its position is where the
     setup functions place it; it wanders from there. Without a readable
     default.xex the enemies are still listed, unnamed.
 
@@ -658,9 +659,10 @@ class Enemies:
     name ids as u16 at +28. A name id indexes the enemy name BTX as id - 1.
     The table moves between releases, so both are found by shape."""
 
-    def __init__(self, records, names):
+    def __init__(self, records, names, slots=None):
         self.records = records        # n -> [(model, name id)]
         self.names = names            # name id -> English name
+        self.slots = slots or {}      # n -> [(form 0, form 1)] name ids
         self.by_model = {}
         for n in sorted(records):
             for model, nid in records[n]:
@@ -721,12 +723,13 @@ class Enemies:
         if table is None:
             print("enemy names unavailable: no enemy table in default.xex", file=sys.stderr)
             return None
-        records, n = {}, 1
+        records, slots, n = {}, {}, 1
         while table + 80 * n <= len(d) and struct.unpack_from('>H', d, table + 80 * (n - 1))[0] == n:
             r = table + 80 * (n - 1)
             models = [string(v) for v in struct.unpack_from('>6I', d, r + 4)]
             ids = struct.unpack_from('>6H', d, r + 28)
             records[n] = [(m, i) for m, i in zip(models, ids) if m and i]
+            slots[n] = [(ids[2 * s], ids[2 * s + 1]) for s in range(3) if ids[2 * s]]
             n += 1
         used = {i for slots in records.values() for _m, i in slots}
 
@@ -750,11 +753,19 @@ class Enemies:
                 tr = {c: text(best[lang][i - 1], lang) for c, lang in l10n.LANG.items()
                       if best.get(lang, {}).get(i - 1)}
                 names[i] = l10n.L(text(raw, 'USA '), tr)
-        return cls(records, names)
+        return cls(records, names, slots)
 
     def encounter_names(self, n):
-        return list(dict.fromkeys(self.names[i] for _m, i in self.records.get(n, [])
-                                  if self.names.get(i)))
+        """One name per enemy; one that changes form in light or shadow is
+        `first → second`."""
+        out = []
+        for a, b in self.slots.get(n, []):
+            first, second = self.names.get(a), self.names.get(b)
+            if first and second and str(first) != str(second):
+                out.append(l10n.changed(first, second))
+            elif first or second:
+                out.append(first or second)
+        return list(dict.fromkeys(out))
 
 
 def centre(points):
