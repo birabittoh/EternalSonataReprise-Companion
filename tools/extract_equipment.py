@@ -15,7 +15,8 @@ runs in seconds; the drops also read the start of each btldata/enemy/ep*.bop.
 Tables (360 default.xex image offset, base 0x82000000 / PS3 EBOOT.elf address):
   * item master, 100 byte records from the id 1 row: +3 category (1 weapon,
     2 armor, 3 accessory), +4 u32 flags, bit 2 = equipment and bit 2+c = character c
-    may wear it. 360 0x17630, PS3 0x45D2E8;
+    may wear it; the PS3's Crescendo and Serenade are bits 22 and 23 (their
+    starting gear, 402 and 409, carries only those). 360 0x17630, PS3 0x45D2E8;
   * shop stock, 16 records of {u16 shop id, u16 count, u16 items[]}: 360 0x15CE0
     with 68 byte records, PS3 0x47A0F8 with 74 byte records;
   * party template, 136 byte records, u16 character number at +0 and the
@@ -55,6 +56,7 @@ CATEGORIES = {1: "weapon", 2: "armor", 3: "accessory"}
 # the name the game shows.
 CHARACTERS = {1: "Allegretto", 2: "Polka", 3: "Beat", 4: "Frederic", 5: "Viola", 6: "Salsa",
               7: "Jazz", 8: "Falsetto", 9: "Claves", 10: "March", 11: "Crescendo", 12: "Serenade"}
+WEAR_BIT = {c: 2 + c for c in range(1, 11)} | {11: 22, 12: 23}
 SHOPS = 16
 TEMPLATE_ROW = 136
 ENCOUNTER = 80
@@ -82,7 +84,7 @@ def master_rows(d):
         cat, flags = d[at + 3], struct.unpack_from(">I", d, at + 4)[0]
         if cat in CATEGORIES and flags & 4:
             out.append({"id": n + 1, "category": cat,
-                        "owners": [CHARACTERS[c] for c in CHARACTERS if flags & (4 << c)]})
+                        "owners": [CHARACTERS[c] for c in CHARACTERS if flags >> WEAR_BIT[c] & 1]})
     return out
 
 
@@ -226,7 +228,7 @@ def main():
     owned = {i["id"]: i for i in items}
     for row in start:
         for it in row["items"]:
-            if row["character"] <= 10 and it in owned and row["name"] not in owned[it]["owners"]:
+            if it in owned and row["name"] not in owned[it]["owners"]:
                 print(f"note: {row['name']} starts with item {it}, which its flags do not allow", file=sys.stderr)
     out_file.parent.mkdir(parents=True, exist_ok=True)
     out_file.write_text(json.dumps({"items": items, "shops": stock, "start": start, **drops},
