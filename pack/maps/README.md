@@ -106,6 +106,24 @@ passage per door and stair, with `dest` set to the destination node's map id,
 and the chest when the node has one. The game sends the node-qualified id
 while the dungeon is active.
 
+## Equipment
+
+`tools/extract_equipment.py` (per release, executable only, runs in seconds)
+writes `<release>/equipment.json`: `items` (id, category 1 weapon, 2 armor,
+3 accessory, `owners` from flag bits 2 + character), `shops` (shop id to item
+ids) and `start` (each character's starting gear). `gen_pack.py --with-maps`
+joins it with `entities.json` (`shops`, `gives`, chest `item`), `unison.json`
+and `sessions.json` into `pack.equipment`; see `docs/mapping.md`.
+
+```bash
+python3 tools/extract_equipment.py --game-dir ../EternalSonataReprise/assets-build
+python3 tools/extract_equipment.py --game-dir ../EternalSonataReprise/assets/ps3-usa
+```
+
+On NPC entities `extract_map_entities.py` also writes `shops` (every constant
+shop id the NPC opens; `shop` keeps the first) and `gives` (`item` and `flag`
+of each constant 20081 call; flag 0 is a repeatable give).
+
 ## Translations
 
 Every name the extractors resolve from game text is also resolved in the other

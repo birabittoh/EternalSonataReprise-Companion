@@ -52,6 +52,11 @@ TEXT = {
     # The session list (tools/gen_maps_pack.py challenges()).
     "Score piece sessions": TILES["challenges"],
     "Score Pieces": CATEGORIES["scorepieces"],
+    # The equipment list (tools/gen_maps_pack.py equipment()).
+    "Equipment": ("Equipaggiamento", "Équipement", "Ausrüstung", "Equipo", "装備"),
+    "Weapons": ("Armi", "Armes", "Waffen", "Armas", "武器"),
+    "Armor": ("Armature", "Armures", "Rüstungen", "Armaduras", "防具"),
+    "Accessories": ("Accessori", "Accessoires", "Accessoires", "Accesorios", "アクセサリー"),
     "Pick a score piece to play along with these NPCs. Each result gives its own reward once, "
     "and you can play again as often as you like.": (
         "Scegli un brano musicale da suonare con questi personaggi. Ogni risultato dà il suo premio una "

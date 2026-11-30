@@ -93,6 +93,9 @@ python3 tools/extract_map_entities.py --game-dir ../EternalSonataReprise/assets/
 # Score piece sessions, per release (the grade table comes from default.xex or EBOOT.elf)
 python3 tools/extract_sessions.py --game-dir ../EternalSonataReprise/assets-build
 python3 tools/extract_sessions.py --game-dir ../EternalSonataReprise/assets/ps3-usa
+# Equipment tables (item master, shop stock, starting gear), per release
+python3 tools/extract_equipment.py --game-dir ../EternalSonataReprise/assets-build
+python3 tools/extract_equipment.py --game-dir ../EternalSonataReprise/assets/ps3-usa
 python3 tools/gen_pack.py --with-maps      # marker files and the maps list
 python3 scripts/validate_pack.py
 ```

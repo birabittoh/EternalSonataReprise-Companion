@@ -266,6 +266,10 @@ TPL = {
     "encounters": {
         "en": "Encounters {0}", "it": "Incontri {0}", "fr": "Rencontres {0}", "de": "Begegnungen {0}",
         "es": "Encuentros {0}", "ja": "エンカウント {0}"},
+    "start_gear": {
+        "en": "{0}'s starting gear", "it": "Equipaggiamento iniziale di {0}",
+        "fr": "Équipement de départ de {0}", "de": "Startausrüstung von {0}",
+        "es": "Equipo inicial de {0}", "ja": "{0}の初期装備"},
     "unison_chest": {
         "en": "Mysterious Unison basement level {0}, room {1} (layout {2}, shared by several floors)",
         "it": "Unisono misterioso, livello fondamenta {0}, stanza {1} (schema {2}, condiviso da più piani)",

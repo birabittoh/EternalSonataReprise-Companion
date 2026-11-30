@@ -14,6 +14,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
+import i18n_ui
 import l10n
 
 try:
@@ -276,6 +277,162 @@ def challenges(maps_dir):
     }
 
 
+# --- equipment ---------------------------------------------------------------
+
+EQUIP_GROUPS = (("weapon", "Weapons"), ("armor", "Armor"), ("accessory", "Accessories"))
+
+
+def char_name(name):
+    """A character's name as the game shows it, in every language."""
+    row = i18n_ui.CHARACTERS[name.lower()]
+    return l10n.L(name, {c: i18n_ui.pick(row, c) for c in l10n.CODES})
+
+
+def area_title(a):
+    return l10n.L(a["title"], a.get("title_tr"))
+
+
+def entity_name(e):
+    """An entity's label with its translations."""
+    return l10n.L(e["label"], {c: t["label"] for c, t in e.get("tr", {}).items() if t.get("label")})
+
+
+def equipment_sources(d):
+    """(equipment.json, {item id: [source]}) of one release, with L titles."""
+    eq = json.loads((d / "equipment.json").read_text(encoding="utf-8"))
+    areas = merged_areas(d, json.loads((d / "areas.json").read_text(encoding="utf-8")))
+    have = {i: a for i, a in areas.items() if (d / f"{image_name(areas, i)}.webp").is_file()}
+    ents_file = d / "entities.json"
+    ents = merged_entities(d, json.loads(ents_file.read_text(encoding="utf-8")) if ents_file.is_file() else {})
+    unison = unison_specs(d)
+    wanted = {i["id"] for i in eq["items"]}
+    out = {}
+
+    def add(item, kind, title, flag=None, challenge=None, marker=None):
+        if item not in wanted:
+            return
+        src = {"kind": kind, "title": title}
+        if flag:
+            src["flag"] = flag
+        if challenge:
+            src["challenge"] = challenge
+        mine = out.setdefault(item, [])
+        same = next((x for x in mine if all(x.get(k) == src.get(k) for k in ("kind", "title", "flag", "challenge"))), None)
+        if same is None:
+            same = dict(src, markers=[])
+            mine.append(same)
+        if marker and marker not in same["markers"]:
+            same["markers"].append(marker)
+
+    def pin(area_id, e):
+        t = have[area_id]["transform"]
+        return {"map_id": area_id, "x": round(t["sx"] * e["x"] + t["ox"]), "y": round(t["sz"] * e["z"] + t["oz"])}
+
+    stock = {}
+    for shop, items in eq["shops"].items():
+        for it in items:
+            stock.setdefault(it, set()).add(int(shop))
+    listed = set()      # (item, flag) already a chest or session source
+    for area_id, items in ents.items():
+        if area_id not in have:
+            continue
+        for e in items:
+            if e["kind"] == "chest" and isinstance(e.get("item"), int):
+                kind = "unison" if area_id in unison else "hidden" if e.get("detail") == "sparkle" else "chest"
+                add(e["item"], kind, area_title(have[area_id]), e.get("flag"), marker=pin(area_id, e))
+                listed.add((e["item"], e.get("flag")))
+    for s in load_sessions(d).values():
+        marks = [{"map_id": m["map"], "x": round(m["px"]), "y": round(m["py"])}
+                 for m in s["markers"] if "px" in m and m["map"] in have]
+        for r in s["rewards"]:
+            for g in (r, r.get("instead") or {}):
+                if g.get("item"):
+                    for m in marks or [None]:
+                        add(g["item"], "session", session_name(s), g.get("flag"),
+                            f"session_{s['session']:02d}", m)
+                    listed.add((g["item"], g.get("flag")))
+    for area_id, items in ents.items():
+        if area_id not in have:
+            continue
+        for e in items:
+            ids = set(e.get("shops") or ([e["shop"]] if e.get("shop") else []))
+            if ids:
+                title = l10n.join([entity_name(e), area_title(have[area_id])])
+                for it, shops in stock.items():
+                    if shops & ids:
+                        add(it, "shop", title, marker=pin(area_id, e))
+            for g in e.get("gives", []):
+                if g["flag"] and (g["item"], g["flag"]) in listed:
+                    continue
+                title = (l10n.join([entity_name(e), area_title(have[area_id])]) if e["kind"] in ("npc", "shop")
+                         else area_title(have[area_id]))
+                add(g["item"], "give", title, g["flag"], marker=pin(area_id, e))
+    for row in eq["start"]:
+        for it in row["items"]:
+            add(it, "start", l10n.fmt("start_gear", char_name(row["name"])))
+    return eq, out
+
+
+def equipment(maps_dir, texts=None):
+    """The pack's `equipment` block from each release's equipment.json joined with
+    its entities, unison and sessions files, or None. Entries, sources and
+    markers one release lacks carry their own `variants`. `texts`, when given,
+    collects every translatable L for strings(). Prints the ids no source
+    reaches, per release."""
+    per, srcs = {}, {}
+    for rel in RELEASES:
+        d = maps_dir / rel
+        if not ((d / "areas.json").is_file() and (d / "equipment.json").is_file()):
+            continue
+        eq, found = equipment_sources(d)
+        names = item_names(rel)
+        srcs[rel] = found
+        for row in eq["items"]:
+            e = {"id": str(row["id"]), "title": names.get(row["id"]) or f"Item {row['id']}",
+                 "group": EQUIP_GROUPS[row["category"] - 1][0], "order": row["id"]}
+            icon = item_icon(rel, row["id"])
+            if icon:
+                e["icon"] = icon
+            if row["owners"]:
+                e["owners"] = [char_name(n) for n in row["owners"]]
+            per.setdefault(row["id"], {})[rel] = e
+        lost = sorted(r["id"] for r in eq["items"] if not found.get(r["id"]))
+        if texts is None:
+            print(f"equipment without a source ({rel}): {len(lost)}: {' '.join(map(str, lost))}")
+    if not per:
+        return None
+    rels = list(srcs)
+    entries = []
+    for item in sorted(per):
+        by_rel = per[item]
+        have_rels = [r for r in rels if r in by_rel]
+        e = dict(by_rel[have_rels[0]])
+        merged = {}
+        for r in have_rels:
+            for sc in srcs[r].get(item, []):
+                k = key({x: sc[x] for x in ("kind", "title", "flag", "challenge") if x in sc})
+                merged.setdefault(k, {})[r] = sc
+        sources = []
+        for by in merged.values():
+            sc = dict(by[next(iter(by))])
+            mk = merge_markers({r: v["markers"] for r, v in by.items()})
+            sc.pop("markers")
+            if mk:
+                sc["markers"] = mk
+            if len(by) < len(have_rels):
+                sc["variants"] = list(by)
+            sources.append(sc)
+        e["sources"] = sources
+        if len(have_rels) < len(rels):
+            e["variants"] = have_rels
+        entries.append(e)
+    if texts is not None:
+        for e in entries:
+            texts.extend([e["title"]] + e.get("owners", []) + [s["title"] for s in e["sources"]])
+    block = {"title": "Equipment", "groups": [{"id": g, "title": t} for g, t in EQUIP_GROUPS], "entries": entries}
+    return json.loads(json.dumps(block))   # plain str everywhere
+
+
 SESSIONS_TEXT = ("Pick a score piece to play along with these NPCs. Each result gives its own "
                  "reward once, and you can play again as often as you like.")
 
@@ -504,6 +661,12 @@ def strings(maps_dir):
                 for c, t in mk.get("tr", {}).items():
                     if mk.get("detail"):
                         put(c, mk["detail"], t.get("detail"))
+    texts = []
+    equipment(maps_dir, texts)
+    for t in texts:
+        if isinstance(t, l10n.L):
+            for c in l10n.CODES:
+                put(c, str(t), t.in_lang(c))
     for c in l10n.CODES:
         for group, v in votes[c].items():
             pick = v["main"] or v["prefix"]

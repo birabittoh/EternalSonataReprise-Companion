@@ -33,6 +33,7 @@ Decoding all areas in pure Python is slow, so the tool prefers, in order:
 cache folder, then unpack_e.py.
 """
 import argparse
+import atexit
 import importlib.util
 import json
 import os
@@ -680,6 +681,16 @@ def entity(kind, pos, label, origin=(0.0, 0.0, 0.0), **extra):
     return e
 
 
+def gives_of(gives):
+    """[{item, flag}] of the constant item gives (20081); flag 0 is a repeatable give."""
+    out = []
+    for item, _text, flag in gives:
+        g = {'item': item, 'flag': flag if isinstance(flag, int) else 0}
+        if isinstance(item, int) and item > 0 and g not in out:
+            out.append(g)
+    return out
+
+
 def analyse(area, names, enemies=None):
     """Entities of one area, plus a list of things found without a position."""
     objs = area.objects()
@@ -819,7 +830,8 @@ def analyse(area, names, enemies=None):
             unplaced.append('npc obj %d' % oid)
         for p in o['pos']:
             out.append(entity(kind, p, label, detail=detail, object_id=oid,
-                              shop=s['shop'][0] if s['shop'] else None))
+                              shop=s['shop'][0] if s['shop'] else None,
+                              shops=shops or None, gives=gives_of(s['give']) or None))
 
     for num, info in sorted(hit_info.items()):
         p = hit_pos(num)
@@ -839,7 +851,8 @@ def analyse(area, names, enemies=None):
             label = info['talk'][0] if info['talk'] else 'Examine'
             if p:
                 out.append(entity('interact', p, l10n.shorten(label, lambda t: clean(t, 48)), origin,
-                                  detail=info['talk'][0] if info['talk'] else None))
+                                  detail=info['talk'][0] if info['talk'] else None,
+                                  gives=gives_of(info['give']) or None))
             else:
                 unplaced.append('examine hit %d' % num)
 
@@ -933,6 +946,7 @@ def decoded_tree(args, unpack_e, release):
     exe = args.scripts_dir / "unpack_e.exe"
     if exe.is_file() and os.name == "nt":
         tmp = Path(tempfile.mkdtemp(prefix="es_entities_"))
+        atexit.register(shutil.rmtree, tmp, ignore_errors=True)   # a failed run must not leave 4 GB
         print(f"decoding with {exe.name} into {tmp} (about 4 GB, removed afterwards) ...")
         subprocess.run([str(exe), str(data_root), str(tmp)], check=True,
                        stdout=subprocess.DEVNULL)

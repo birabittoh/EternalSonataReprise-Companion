@@ -291,6 +291,9 @@ if ARGS.with_maps:
         sessions = gen_maps_pack.challenges(ROOT / "pack" / "maps")
         if sessions:
             pack["challenges"] = sessions
+        gear = gen_maps_pack.equipment(ROOT / "pack" / "maps")
+        if gear:
+            pack["equipment"] = gear
         located = gen_maps_pack.piece_markers(ROOT / "pack" / "maps")
         for mile in pack["milestones"]:
             if mile["id"] in located:

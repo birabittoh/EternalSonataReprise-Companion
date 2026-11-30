@@ -294,6 +294,39 @@ built by `tools/gen_pack.py --with-maps` from `pack/maps/<release>/sessions.json
 (`tools/extract_sessions.py`, see `docs/sessions-notes.md`). Its `held` maps
 `score_piece_NN` to flag `2048 + NN`.
 
+### Equipment
+
+`pack.equipment` lists every weapon (item category 1), armor piece (2) and
+accessory (3) of the release as three groups. An entry is keyed by the item id
+as a string (`"1"` is the Hunting Knife) and carries `owners` (the characters
+whose flag bit allows it), its `sources` and `variants` for release only items
+(PS3 402 and up). Source kinds:
+
+| kind | from | flag | markers |
+|---|---|---|---|
+| `chest`, `hidden` | `entities.json` chest `item` (hidden: sparkle) | the chest flag | the chest |
+| `unison` | Mysterious Unison chests in `unison.json` | the chest flag | the room map |
+| `session` | `sessions.json` rewards (and their `instead` item) | the reward flag, plus `challenge` | the session NPC |
+| `shop` | the shop stock tables, matched to NPCs by their `shops` ids | none | the NPC |
+| `give` | NPC and examine gives (export 20081), `gives` on the entity | the give flag (0 left out) | the NPC |
+| `start` | the party template's starting gear | none | none |
+
+Gives that repeat a chest or session flag are dropped. Markers use the same
+transform and rounding as the map markers, so `map?map=<id>&at=<x>,<y>` lands
+on them. Enemy drops are not covered yet: `tools/gen_pack.py --with-maps`
+prints the equipment ids with no source per release, for triage.
+
+The tables come from `pack/maps/<release>/equipment.json`
+(`tools/extract_equipment.py`, reads only the executable): the item master
+table at 360 `0x17630` / PS3 `0x45D2E8`, the shop stock at 360 `0x15CE0` (68
+byte records) / PS3 `0x47A0F8` (74 byte records), and the party template at 360
+`0x16150` / PS3 `0x479A98` (136 byte rows, starting gear is `u16[4]` at +0x10).
+
+Planned, not built yet: `state.inventory`, sent by the game from
+`EternalSonataGetOwnedItems` (loose items with counts) and
+`EternalSonataGetEquippedItem(c, slot)` (worn gear per character). An entry is
+done when its id is in either; the server would also keep an "ever held" set.
+
 ## 5. Auto screenshots
 
 Server budget: 12 auto shots per player per game (oldest evicted), at most 1

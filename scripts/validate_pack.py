@@ -190,6 +190,45 @@ def check_challenges(ch, ms, maps):
             check_variants(f"{name} rewards[{n}]", r.get("variants"))
 
 
+SOURCE_KINDS = {"chest", "hidden", "unison", "session", "shop", "give", "start"}
+
+
+def check_equipment(root, eq, maps):
+    """The equipment list: groups, entries by item id and where each is found."""
+    if eq is None:
+        return
+    if not isinstance(eq, dict) or not isinstance(eq.get("entries"), list) or not isinstance(eq.get("groups"), list):
+        return err("equipment: groups and entries must be lists")
+    groups = {g.get("id") for g in eq["groups"]}
+    if "" in groups or None in groups or len(groups) != len(eq["groups"]):
+        err("equipment: groups need unique ids")
+    seen = set()
+    for e in eq["entries"]:
+        name = f"equipment {e.get('id')}"
+        if not ID_RE.match(str(e.get("id", ""))) or e["id"] in seen or not e.get("title"):
+            err(f"{name}: unique id and title required")
+        seen.add(e.get("id"))
+        if e.get("group") not in groups:
+            err(f"{name}: unknown group {e.get('group')!r}")
+        if "owners" in e and not (isinstance(e["owners"], list) and all(isinstance(o, str) and o for o in e["owners"])):
+            err(f"{name}: owners must be a list of names")
+        if "icon" in e:
+            check_asset(root, name, e["icon"])
+        check_variants(name, e.get("variants"))
+        for n, s in enumerate(e.get("sources", [])):
+            if s.get("kind") not in SOURCE_KINDS or not s.get("title"):
+                err(f"{name} sources[{n}]: known kind and title required")
+            if "flag" in s and not is_flag(s["flag"]):
+                err(f"{name} sources[{n}]: bad flag")
+            if "challenge" in s and s["challenge"] not in CHALLENGE_IDS:
+                err(f"{name} sources[{n}]: challenge {s['challenge']!r} is not a challenges entry")
+            check_variants(f"{name} sources[{n}]", s.get("variants"))
+            for k, mk in enumerate(s.get("markers", [])):
+                if mk.get("map_id") not in maps or not (is_num(mk.get("x")) and is_num(mk.get("y"))):
+                    err(f"{name} sources[{n}] markers[{k}]: bad marker")
+                check_variants(f"{name} sources[{n}] markers[{k}]", mk.get("variants"))
+
+
 STRING_LANGS = ("en", "it", "fr", "de", "es", "ja")
 FIELD_SECTIONS = ("milestones", "stats", "achievements")
 MAP_SECTIONS = ("categories", "tiles", "maps", "groups")
@@ -344,6 +383,7 @@ def main():
         if a.get("icon"):
             check_asset(root, f"achievement {a['id']}", a["icon"])
     check_challenges(pack.get("challenges"), ms, maps)
+    check_equipment(root, pack.get("equipment"), maps)
     for mp in pack.get("maps", []):
         check_map(root, mp, maps)
     check_strings(root, pack, cats, ms, st, ac, maps)
