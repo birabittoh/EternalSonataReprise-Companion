@@ -59,6 +59,7 @@ ICONS = {
     "stats": (103, (64, 64)),
     "community": (240, (64, 64)),
     "settings": (109, (64, 64)),
+    "equipment": (264, (64, 64)),
 }
 # Face textures (96x96, framed) in the game's character order; ids match the
 # companion's party answer. Written to assets/portraits/<id>.webp.

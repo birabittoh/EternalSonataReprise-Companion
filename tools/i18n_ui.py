@@ -34,6 +34,7 @@ TILES = {
     "map": ("Mappe", "Cartes", "Karten", "Mapas", "マップ"),
     "challenges": ("Sessioni di brani musicali", "Sessions de partitions", "Partitur-Sessions",
                    "Sesiones de fragmentos de partitura", "スコアピースセッション"),
+    "equipment": ("Equipaggiamento", "Équipement", "Ausrüstung", "Equipo", "装備"),
     "goals:scorepieces": CATEGORIES["scorepieces"],
     "goals:music": ("Musica", "Musique", "Musik", "Música", "ミュージック"),
     "goals:battle": CATEGORIES["battle"],
@@ -53,7 +54,7 @@ TEXT = {
     "Score piece sessions": TILES["challenges"],
     "Score Pieces": CATEGORIES["scorepieces"],
     # The equipment list (tools/gen_maps_pack.py equipment()).
-    "Equipment": ("Equipaggiamento", "Équipement", "Ausrüstung", "Equipo", "装備"),
+    "Equipment": TILES["equipment"],
     "Weapons": ("Armi", "Armes", "Waffen", "Armas", "武器"),
     "Armor": ("Armature", "Armures", "Rüstungen", "Armaduras", "防具"),
     "Accessories": ("Accessori", "Accessoires", "Accessoires", "Accesorios", "アクセサリー"),
