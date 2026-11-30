@@ -75,7 +75,9 @@ They are the three score pieces in the Mysterious Unison chest table.
 script carries the same tables:
 
 * the chest table (`img+0x6078` in `uns01.e`): 30 records of 16 bytes
-  `{room key, flag, item, text id}`, room key `floor * 1000 + room`;
+  `{room key, flag, item, text id}`, room key `floor * 1000 + room`; the PS3
+  has 34 (`img+0x6F64`, its lookup loop counts to 34), the last four holding
+  items 406, 407, 413 and 423;
 * a pointer per floor (filled by init code, so read through the simulator's
   stores) to 52 byte room records, `+4` room key and `+8` layout index;
 * the layout names, 76 byte records from `NIS03.e` (index 0), `Uns01.e` ...

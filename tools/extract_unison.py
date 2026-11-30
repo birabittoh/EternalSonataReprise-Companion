@@ -17,11 +17,12 @@ four (neighbour, destination door) pairs, (stair node, stair id)}. Door hit
 volumes are 0x9001..0x9004 and the source stair is the first stair hit
 (0x9015); the hit volume's key in the NCLS model is its low byte.
 
-The 30 chest records are 16 byte {node, flag, item, text} tables. They are
-identified by scanning for the longest run of records whose node is in the
-graph and whose layout is a Unison dead end, then anchoring on the three
-score piece rows (flag == 1080 + item) so the ps3 table's adjacent rows are
-not swallowed. See docs/score-pieces-notes.md and the map README.
+The chest records are 16 byte {node, flag, item, text} rows: 30 on the 360,
+34 on the PS3 (Power Staff, Mirror Shield and two more). The table and its
+row count come from the lookup loop over it (`i < N`, `table + i * 16`); if
+that is not found, from the longest run of rows whose node is in the graph
+and whose layout is a Unison dead end, anchored on the three score piece
+rows (flag == 1080 + item). See docs/score-pieces-notes.md and the map README.
 """
 import argparse
 import json
@@ -85,8 +86,20 @@ def layout_names(d):
     return out
 
 
-def chest_table(d, rooms, layouts):
-    """{node: (item, flag, text)} for the 30 Unison chests."""
+def chest_loop(sc):
+    """(table, rows) of the loop `for i < N: table + i * 16`, every (table, N)."""
+    ins, out = sc.insns, []
+    for k in range(2, len(ins) - 5):
+        if ins[k][1:] == (0x01, 16) and ins[k - 4][1] == 0x07 and ins[k - 4][2][0] in ("p", "b"):
+            # acc=N; acc=pop<acc; jz end, just before the row address
+            j = k - 7
+            if j >= 0 and ins[j][1] == 0x01 and 0x5d <= ins[j + 1][1] <= 0x72 and 0x74 <= ins[j + 2][1] <= 0x79:
+                out.append((ins[k - 4][2][1], ins[j][2]))
+    return out
+
+
+def chest_table(d, rooms, layouts, sc=None):
+    """{node: (item, flag, text)} for the Unison chests."""
     def rec(o):
         key, flag, item, txt = struct.unpack_from(">4I", d, o)
         if key not in rooms or not (1000 <= flag <= 2100):
@@ -96,6 +109,11 @@ def chest_table(d, rooms, layouts):
         if layouts.get(rooms[key]["layout"]) not in DEAD_ENDS:
             return None
         return (key, flag, item, txt)
+
+    for table, n in chest_loop(sc) if sc else []:
+        run = [rec(table + 16 * i) if table + 16 * (i + 1) <= len(d) else None for i in range(n)]
+        if n >= CHEST_COUNT and None not in run:
+            return {r[0]: (r[2], r[1], r[3]) for r in run}
 
     best, o = (0, 0), 0
     while o + 16 <= len(d):
@@ -190,7 +208,7 @@ def build(args):
         raise SystemExit("uns01.e not found in %s" % tree)
     rooms, counts = room_graph(X.Area("uns01", d, None, None, release == "ps3"), d)
     layouts = layout_names(d)
-    chests = chest_table(d, rooms, layouts)
+    chests = chest_table(d, rooms, layouts, X.Script(d, release == "ps3"))
     names = item_names(btx, d, chests)
 
     cache = {}

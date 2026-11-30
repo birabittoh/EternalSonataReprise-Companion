@@ -6,8 +6,11 @@ exits and field enemies for every field area of your own Eternal Sonata copy.
                                           [--scripts-dir DIR] [--extracted DIR]
                                           [--eboot FILE] [--out FILE]
 
-Writes pack/maps/<release>/entities.json (gitignored: it is game-derived); run
-it once per release. The release is detected from --game-dir when not given.
+Writes pack/maps/<release>/entities.json and, next to it, events.json: per
+area, `battles` (every encounter its script can start, field enemies and
+story battles alike, for the enemy drops) and `gives` (constant item gives no
+entity carries, such as a party member joining with gear). Both are
+gitignored, being game derived. Run it once per release. The release is detected from --game-dir when not given.
 The PS3 scripts use the same lib.e exports and natives for everything read
 here, and its enemy table and names come from the decrypted EBOOT.elf
 (--eboot) instead of default.xex. Positions are
@@ -56,6 +59,8 @@ SYM_POS = 15                  # (obj, x, y, z)
 CREATE = {20049, 20050, 20051, 20052, 20053}  # (obj, model[, flag])
 CREATE_ENEMY = 20050          # field enemy; touching it starts a battle
 BATTLE = 20072                # (obj, encounter, ...)
+BOSS = 20073                  # (encounter, battle map, ...): story battles
+BOSS_TABLE = 20019            # story battle from a 36 byte record table, encounter at +0
 NAT_RAND = 114                # (n) -> rand() % n, picks from an encounter table
 SESSION = 20085               # score piece session
 # Party members also speak in NPC handlers; never use them as an NPC's name.
@@ -84,13 +89,17 @@ CHEST_HANDLER = 151           # record fn; args[0] = map callback
 SAVE_HANDLER = 169            # record fn; args (obj, -1, save location)
 SAVE_NEAR = 168
 SPARKLE = 143                 # type 9 record; args (loc, radius, 0, flag)
+SPARKLES = {SPARKLE, 144}     # 144 is 143 with sparkle style 2
 EXAMINE = 155                 # args (hit, loc, angle, 0, callback)
+EXAMINES = {EXAMINE, 156}     # 156 also checks the leader's distance
+EXAMINE_HIT = 153             # args (callback, hit): examine with the hit second
 FIXED = 64.0  # NCLS and NLC2 positions are i16 in 1/64 units, like the walk mesh
 WARPS = {121,122, 123, 124, 20093, 20100}  # take an "XXX00.e" destination
 NAT_TEXT = 219                # (btx, id) -> string
 NAT_SHOP = 5012               # (shop id)
 NAT_TABLE = 1008              # (records, count, 0)
 NAT_SETPOS = 1036
+NAT_ADD_ITEM = 5003           # (item, count): what 20081 does without the message
 
 # (mnemonic width, operand kind) per opcode; kinds: p pointer, u/s ints,
 # j relative jump, d f64. Mirrors scripts/e_disasm.py.
@@ -509,6 +518,79 @@ class Area:
                 break
         return []
 
+    def _local_const(self, i, slot):
+        """The constant last stored into local `slot` (acc=&L; push; acc=K;
+        store) in the function holding instruction index i."""
+        ins, val = self.sc.insns, None
+        k = i
+        while k > 0 and ins[k][1] not in (0x7f, 0x80):
+            k -= 1
+        for j in range(k, i - 3):
+            if (ins[j][1] in (0x08, 0x09) and ins[j][2] == slot and ins[j + 1][1] == 0x81
+                    and ins[j + 2][1] in (0x01, 0x02, 0x03) and ins[j + 3][1] in (0x22, 0x23, 0x24, 0x25)):
+                val = ins[j + 2][2]
+        return val
+
+    def _indexed_table(self, i, stride):
+        """(table, local slot) of the last `table + L[slot] * stride` read
+        before instruction index i in its function, or None."""
+        ins = self.sc.insns
+        for k in range(i - 1, 0, -1):
+            o, op, arg = ins[k]
+            if op in (0x7f, 0x80):
+                return None
+            if (op == 0x07 and arg[0] in ('p', 'b') and k + 4 < len(ins)
+                    and 0x10 <= ins[k + 2][1] <= 0x1b and ins[k + 4][1:] == (0x01, stride)):
+                return arg[1], ins[k + 2][2]
+        return None
+
+    def battles(self):
+        """Every encounter the area script can start: field enemy touches
+        (20072), story battles (20073, or 20019 reading a 36 byte table at a
+        constant index) and Mysterious Unison enemies, made by 20050 from a
+        32 byte table {u32 encounter, ...} whose row 0 is empty."""
+        out = []
+        for site, (tgt, args) in sorted(self.calls.items()):
+            if tgt == ('s', BATTLE):
+                out += self.encounters(site)
+            elif tgt == ('s', BOSS) and args and self.const(args[0]):
+                out.append(self.const(args[0]))
+            elif tgt == ('s', BOSS_TABLE):
+                i = self.sc.at[site]
+                t = self._indexed_table(i, 36)
+                idx = self._local_const(i, t[1]) if t else None
+                if idx is not None and t[0] + 36 * idx + 4 <= len(self.d):
+                    out.append(struct.unpack_from('>I', self.d, t[0] + 36 * idx)[0])
+            elif tgt == ('s', CREATE_ENEMY) and len(args) >= 2 and not (args[1] and args[1][0] == 'b'):
+                t = self._indexed_table(self.sc.at[site], 32)
+                k = 1
+                while t and t[0] + 32 * (k + 1) <= len(self.d):
+                    n = struct.unpack_from('>I', self.d, t[0] + 32 * k)[0]
+                    if not 0 < n < 0x1000:
+                        break
+                    out.append(n)
+                    k += 1
+        return [n for n in dict.fromkeys(out) if 0 < n < 0x10000]
+
+    def loose_gives(self, ents):
+        """[{item, flag}] of the constant gives (20081, native 5003) of items
+        no entity of `ents` carries. By item: a sparkle's flag is often not
+        the one its give sets."""
+        held = {e['item'] for e in ents if isinstance(e.get('item'), int)}
+        held.update(g['item'] for e in ents for g in e.get('gives', []))
+        out = []
+        for _site, (tgt, args) in sorted(self.calls.items()):
+            if tgt == ('s', GIVE_ITEM) and len(args) >= 3:
+                g = (self.const(args[0]), self.const(args[2]) or 0)
+            elif tgt == ('n', NAT_ADD_ITEM) and args:
+                g = (self.const(args[0]), 0)
+            else:
+                continue
+            if g[0] and g[0] not in held:
+                held.add(g[0])
+                out.append({'item': g[0], 'flag': g[1]})
+        return out
+
     def summarize(self, start):
         """What a handler at image offset `start` reaches."""
         s = {'warps': [], 'chest': [], 'give': [], 'gold': False, 'shop': [],
@@ -607,6 +689,17 @@ class Enemies:
             d[va - base:va - base + fsz] = elf[off:off + fsz]
         return cls.parse(bytes(d), base, btx_mod)
 
+    @staticmethod
+    def find_table(d, base):
+        """Offset in d of the 80 byte record table, found by shape, or None."""
+        for o in range(0, len(d) - 80 * 32, 4):
+            if d[o:o + 2] == b'\0\1' and all(
+                    struct.unpack_from('>H', d, o + 80 * k)[0] == k + 1 and
+                    0 <= struct.unpack_from('>I', d, o + 80 * k + 4)[0] - base < len(d)
+                    for k in range(32)):
+                return o
+        return None
+
     @classmethod
     def parse(cls, d, base, btx_mod):
         def string(addr):
@@ -616,14 +709,7 @@ class Enemies:
             end = d.find(b'\0', o, o + 64)
             return d[o:end].decode('latin1') if end >= 0 else None
 
-        table = None
-        for o in range(0, len(d) - 80 * 32, 4):
-            if d[o:o + 2] == b'\0\1' and all(
-                    struct.unpack_from('>H', d, o + 80 * k)[0] == k + 1 and
-                    0 <= struct.unpack_from('>I', d, o + 80 * k + 4)[0] - base < len(d)
-                    for k in range(32)):
-                table = o
-                break
+        table = cls.find_table(d, base)
         if table is None:
             print("enemy names unavailable: no enemy table in default.xex", file=sys.stderr)
             return None
@@ -737,9 +823,9 @@ def analyse(area, names, enemies=None):
             flag, gold = area.const(args[1]), area.const(args[0])
             if flag and gold:
                 gives.setdefault(flag, (None, '%d G' % gold))
-    sparkle_hits = set()
+    sparkle_hits, unnamed = set(), {}
     for rec in records:
-        if rec['fn'] == ('s', SPARKLE) and 0x9000 < rec['lo'] <= 0x90ff:
+        if rec['fn'] and rec['fn'][0] == 's' and rec['fn'][1] in SPARKLES and 0x9000 < rec['lo'] <= 0x90ff:
             flag = area.const(rec['args'][3])
             if not flag:
                 continue
@@ -751,6 +837,8 @@ def analyse(area, names, enemies=None):
             if p:
                 out.append(entity('chest', p, label, origin, flag=flag,
                                   item=item[0] if item else None, detail='sparkle'))
+                if not item:
+                    unnamed[num] = len(out) - 1
             else:
                 unplaced.append('sparkle hit %d' % num)
 
@@ -771,13 +859,17 @@ def analyse(area, names, enemies=None):
     talkers, hit_info = {}, {}
     for rec in records:
         fn = rec['fn']
-        if fn in (('s', CHEST_HANDLER), ('s', SAVE_HANDLER), ('s', SAVE_NEAR), ('s', SPARKLE)):
+        if fn and fn[0] == 's' and fn[1] in {CHEST_HANDLER, SAVE_HANDLER, SAVE_NEAR} | SPARKLES:
             continue
         hit = None
         if 0x9000 < rec['lo'] <= 0x90ff:
             hit = rec['lo'] & 0xff
-        elif fn == ('s', EXAMINE):
+        elif fn and fn[0] == 's' and fn[1] in EXAMINES:
             v = area.const(rec['args'][0])
+            if v and 0x9000 < v <= 0x90ff:
+                hit = v & 0xff
+        elif fn == ('s', EXAMINE_HIT):
+            v = area.const(rec['args'][1])
             if v and 0x9000 < v <= 0x90ff:
                 hit = v & 0xff
         summ = None
@@ -832,6 +924,14 @@ def analyse(area, names, enemies=None):
             out.append(entity(kind, p, label, detail=detail, object_id=oid,
                               shop=s['shop'][0] if s['shop'] else None,
                               shops=shops or None, gives=gives_of(s['give']) or None))
+
+    # A sparkle whose flag no give shares: the item its spot's examine gives.
+    for num, k in unnamed.items():
+        item = next((g for g in hit_info.get(num, {}).get('give', []) if isinstance(g[0], int) and g[0] > 0), None)
+        if item:
+            out[k] = entity('chest', (out[k]['x'], out[k]['y'], out[k]['z']),
+                            l10n.fmt('hidden_named', item[1]) if item[1] else 'Hidden item',
+                            flag=out[k]['flag'], item=item[0], detail='sparkle')
 
     for num, info in sorted(hit_info.items()):
         p = hit_pos(num)
@@ -1021,7 +1121,7 @@ def main():
 
     titles = l10n.Titles(names, lambda f: read_area(tree, temporary, unpack_e, toc, f), btx)
 
-    result, report = {}, {}
+    result, report, events = {}, {}, {}
     try:
         for area_id in areas:
             data = read_area(tree, temporary, unpack_e, toc, f"{area_id}.e")
@@ -1035,12 +1135,16 @@ def main():
                 continue
             result[area_id] = ents
             report[area_id] = unplaced
+            ev = {'battles': area.battles(), 'gives': area.loose_gives(ents)}
+            if ev['battles'] or ev['gives']:
+                events[area_id] = {k: v for k, v in ev.items() if v}
     finally:
         if temporary:
             shutil.rmtree(tree, ignore_errors=True)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (args.out.parent / "events.json").write_text(json.dumps(events, indent=1) + "\n", encoding="utf-8")
 
     totals = {}
     for ents in result.values():

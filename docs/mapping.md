@@ -308,19 +308,49 @@ whose flag bit allows it), its `sources` and `variants` for release only items
 | `unison` | Mysterious Unison chests in `unison.json` | the chest flag | the room map |
 | `session` | `sessions.json` rewards (and their `instead` item) | the reward flag, plus `challenge` | the session NPC |
 | `shop` | the shop stock tables, matched to NPCs by their `shops` ids | none | the NPC |
-| `give` | NPC and examine gives (export 20081), `gives` on the entity | the give flag (0 left out) | the NPC |
+| `give` | NPC and examine gives (export 20081), `gives` on the entity; area gives no entity carries (`events.json`) | the give flag (0 left out) | the NPC; none for an area give |
+| `drop` | enemy drops (`equipment.json` `encounters`) in each area that can start the encounter (`events.json` `battles`) | none | the field enemies starting it; none for a story battle |
 | `start` | the party template's starting gear | none | none |
 
 Gives that repeat a chest or session flag are dropped. Markers use the same
 transform and rounding as the map markers, so `map?map=<id>&at=<x>,<y>` lands
-on them. Enemy drops are not covered yet: `tools/gen_pack.py --with-maps`
-prints the equipment ids with no source per release, for triage.
+on them. `tools/gen_pack.py --with-maps` prints the equipment ids with no
+source per release, for triage.
 
 The tables come from `pack/maps/<release>/equipment.json`
-(`tools/extract_equipment.py`, reads only the executable): the item master
-table at 360 `0x17630` / PS3 `0x45D2E8`, the shop stock at 360 `0x15CE0` (68
-byte records) / PS3 `0x47A0F8` (74 byte records), and the party template at 360
-`0x16150` / PS3 `0x479A98` (136 byte rows, starting gear is `u16[4]` at +0x10).
+(`tools/extract_equipment.py`, reads the executable and the start of each
+`btldata/enemy/ep*.bop`): the item master table at 360 `0x17630` / PS3
+`0x45D2E8`, the shop stock at 360 `0x15CE0` (68 byte records) / PS3
+`0x47A0F8` (74 byte records), the party template at 360 `0x16150` / PS3
+`0x479A98` (136 byte rows, starting gear is `u16[4]` at +0x10) and the drops.
+
+**Drops.** A battle rolls up to three items (`sub_8218BA70`): two from the
+encounter record and two per enemy from its stat block, each against its
+percent chance. Encounter n is the 80 byte record n - 1 at 360 `0x24100` / PS3
+`0x51052C`: three enemy slots of two forms as u16 name ids at +28 (the second
+form is the light or shadow change; an empty slot ends the list), the i16
+`btldata/enemy/ep%03d.bop` number at +40, drop items at +46/+48 and chances at
++50/+51. The battle (`sub_821A0628`, `sub_821A1230`) loads that `.bop` and, for
+each name id, copies the part whose stat block carries that id: the `.bop` at
++8 points at {u32 count, u32 part header offsets}, of which the first six are
+searched, and a part header holds the name string at +0 and the 168 byte stat
+block at +8 (`docs/enemies.md` in the game repo; drops at +52/+54, chances
++56/+57). An encounter whose `.bop` or enemy is missing never loads, so its
+drops are left out (on the 360: 17 to 126 and most of 127 to 153). A source is
+titled by the dropping enemy (all of the encounter's enemies for a record
+drop) and the area.
+
+`events.json` (`tools/extract_map_entities.py`) lists per area what the
+script starts: field enemy battles (export 20072), story battles (20073 with a
+constant encounter, or 20019 reading a 36 byte table at a constant index, the
+encounter at +0) and the Mysterious Unison enemies (20050 fed from a 32 byte
+table). Its `gives` are constant gives (20081, native 5003) of items no entity
+of the area carries, such as Claves joining with Seraphic Touch and Styx's Veil
+at the Mysterious Unison entrance (`uns22`).
+
+Items 253, 261 and 330 are left out: accessories whose name in the item table
+is "None" (rows 252, 260 and 329), dummy rows with the equipment bit set. No
+script, shop, chest, session or drop gives them.
 
 `state.inventory` comes from `EternalSonataGetOwnedItems` (loose items with
 counts, score pieces left out) and `EternalSonataGetEquippedItem(c, slot)` (four

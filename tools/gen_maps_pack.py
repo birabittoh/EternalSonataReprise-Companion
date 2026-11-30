@@ -297,6 +297,44 @@ def entity_name(e):
     return l10n.L(e["label"], {c: t["label"] for c, t in e.get("tr", {}).items() if t.get("label")})
 
 
+def enemy_drops(eq, ents, events, have, add, pin):
+    """`drop` sources: each encounter's drops (equipment.json) in every area
+    that can start it, pinned on the field enemies that do (entities.json)
+    and unpinned where only a story battle does (events.json). A drop no
+    area reaches keeps just the enemy name."""
+    names = {int(k): entity_name(v) for k, v in eq.get("enemies", {}).items()}
+    where = {}          # encounter -> {area: [field enemy]}
+    for area_id, items in ents.items():
+        if area_id in have:
+            for e in items:
+                if e["kind"] == "enemy":
+                    for n in e.get("encounters") or []:
+                        where.setdefault(n, {}).setdefault(area_id, []).append(e)
+    for area_id, ev in events.items():
+        if area_id in have:
+            for n in ev.get("battles", []):
+                where.setdefault(n, {}).setdefault(area_id, [])
+    placed, loose = set(), []
+    for n, enc in eq.get("encounters", {}).items():
+        areas = where.get(int(n), {})
+        for dr in enc["drops"]:
+            who = [dr["enemy"]] if dr.get("enemy") else enc["enemies"]
+            who = [names[i] for i in dict.fromkeys(who) if i in names]
+            if not who:
+                continue
+            name = l10n.join(who)
+            if not areas:
+                loose.append((dr["item"], name))
+            for area_id, foes in areas.items():
+                title = l10n.join([name, area_title(have[area_id])])
+                placed.add((dr["item"], str(name)))
+                for e in foes or [None]:
+                    add(dr["item"], "drop", title, marker=e and pin(area_id, e))
+    for item, name in loose:
+        if (item, str(name)) not in placed:
+            add(item, "drop", name)
+
+
 def equipment_sources(d):
     """(equipment.json, {item id: [source]}) of one release, with L titles."""
     eq = json.loads((d / "equipment.json").read_text(encoding="utf-8"))
@@ -367,6 +405,14 @@ def equipment_sources(d):
                 title = (l10n.join([entity_name(e), area_title(have[area_id])]) if e["kind"] in ("npc", "shop")
                          else area_title(have[area_id]))
                 add(g["item"], "give", title, g["flag"], marker=pin(area_id, e))
+    f = d / "events.json"
+    events = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+    enemy_drops(eq, ents, events, have, add, pin)
+    for area_id, ev in events.items():
+        if area_id in have:
+            for g in ev.get("gives", []):
+                if not (g["flag"] and (g["item"], g["flag"]) in listed):
+                    add(g["item"], "give", area_title(have[area_id]), g["flag"])
     for row in eq["start"]:
         for it in row["items"]:
             add(it, "start", l10n.fmt("start_gear", char_name(row["name"])))
@@ -387,6 +433,8 @@ def equipment(maps_dir, texts=None):
         eq, found = equipment_sources(d)
         names = item_names(rel)
         srcs[rel] = found
+        # Rows named "None" are dummies with the equipment bit set; nothing gives them.
+        eq["items"] = [r for r in eq["items"] if str(names.get(r["id"])) != "None"]
         for row in eq["items"]:
             e = {"id": str(row["id"]), "title": names.get(row["id"]) or f"Item {row['id']}",
                  "group": EQUIP_GROUPS[row["category"] - 1][0], "order": row["id"]}

@@ -190,7 +190,7 @@ def check_challenges(ch, ms, maps):
             check_variants(f"{name} rewards[{n}]", r.get("variants"))
 
 
-SOURCE_KINDS = {"chest", "hidden", "unison", "session", "shop", "give", "start"}
+SOURCE_KINDS = {"chest", "hidden", "unison", "session", "shop", "give", "start", "drop"}
 
 
 def check_equipment(root, eq, maps):
