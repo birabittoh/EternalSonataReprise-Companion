@@ -20,6 +20,9 @@ import gen_maps_pack
 import i18n_ui
 import l10n
 
+# The Windows console code page cannot print Japanese names.
+sys.stdout.reconfigure(encoding="utf-8")
+
 ROOT = Path(__file__).resolve().parent.parent
 GAME = ROOT.parent / "EternalSonataReprise"
 AREA_HEADER = GAME / "src" / "area_names.generated.h"
