@@ -32,6 +32,8 @@ TILES = {
     "goals:story": CATEGORIES["story"],
     "party": CATEGORIES["party"],
     "map": ("Mappe", "Cartes", "Karten", "Mapas", "マップ"),
+    "challenges": ("Sessioni di brani musicali", "Sessions de partitions", "Partitur-Sessions",
+                   "Sesiones de fragmentos de partitura", "スコアピースセッション"),
     "goals:scorepieces": CATEGORIES["scorepieces"],
     "goals:music": ("Musica", "Musique", "Musik", "Música", "ミュージック"),
     "goals:battle": CATEGORIES["battle"],
@@ -47,6 +49,21 @@ TILES = {
 TEXT = {
     "First play": ("Prima partita", "Première partie", "Erster Durchgang", "Primera partida", "1周目"),
     "Encore": ("Encore", "Encore", "Encore", "Encore", "アンコール"),
+    # The session list (tools/gen_maps_pack.py challenges()).
+    "Score piece sessions": TILES["challenges"],
+    "Score Pieces": CATEGORIES["scorepieces"],
+    "Pick a score piece to play along with these NPCs. Each result gives its own reward once, "
+    "and you can play again as often as you like.": (
+        "Scegli un brano musicale da suonare con questi personaggi. Ogni risultato dà il suo premio una "
+        "sola volta, e puoi suonare di nuovo quante volte vuoi.",
+        "Choisissez une partition à jouer avec ces personnages. Chaque résultat donne sa propre récompense "
+        "une seule fois, et vous pouvez rejouer autant de fois que vous le voulez.",
+        "Wähle eine Partitur, um mit diesen Personen zu spielen. Jedes Ergebnis bringt seine eigene "
+        "Belohnung einmal, und du kannst so oft spielen, wie du willst.",
+        "Elige un fragmento de partitura para tocar con estos personajes. Cada resultado da su propia "
+        "recompensa una sola vez, y puedes volver a tocar cuantas veces quieras.",
+        "スコアピースを選んで、この人たちとセッションしよう。結果ごとの報酬は一度だけもらえ、"
+        "何度でも挑戦できる。"),
 }
 
 CHARACTERS = {  # official names; Beat, Viola, Falsetto and March change per language

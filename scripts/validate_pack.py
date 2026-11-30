@@ -13,7 +13,8 @@ from pathlib import Path
 ID_RE = re.compile(r"^[a-z0-9_.:-]{1,64}$")
 UNITS = {"count", "seconds", "currency", "percent", "distance", "raw"}
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
-VIEWS = {"overview", "goals", "stats", "trophies", "photos", "map", "community", "party", "settings", "timeline"}
+VIEWS = {"overview", "goals", "stats", "trophies", "photos", "map", "community", "party", "settings", "timeline",
+         "challenges"}
 STYLES = {"light", "dark"}
 VARIANT_RE = re.compile(r"^[a-z0-9_-]{1,16}$")
 errors = []
@@ -139,6 +140,54 @@ def check_map(root, mp, map_ids):
         check_variants(f"{name} marker {n}", mk.get("variants"))
         if "dest" in mk and mk["dest"] not in map_ids:
             err(f"{name} marker {n}: dest {mk['dest']!r} is not a map")
+        flags = mk.get("flags")
+        if flags is not None and not (isinstance(flags, list) and flags and all(is_flag(f) for f in flags)):
+            err(f"{name} marker {n}: flags must be a non empty list of flag numbers")
+        if "icon" in mk:
+            check_asset(root, f"{name} marker {n}", mk["icon"])
+        if "challenge" in mk and mk["challenge"] not in CHALLENGE_IDS:
+            err(f"{name} marker {n}: challenge {mk['challenge']!r} is not a challenges entry")
+
+
+CHALLENGE_IDS = set()
+
+
+def is_flag(v):
+    return isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 1000000
+
+
+def check_challenges(ch, ms, maps):
+    """The score piece session list (spec 4.3 of recomp-companion)."""
+    if ch is None:
+        return
+    if not isinstance(ch, dict) or not isinstance(ch.get("entries"), list):
+        return err("challenges: entries must be a list")
+    for k, v in (ch.get("held") or {}).items():
+        if k not in ms or not is_flag(v):
+            err(f"challenges.held: {k!r} must be a milestone mapped to a flag")
+    for k in ch.get("labels") or {}:
+        if k not in ms:
+            err(f"challenges.labels: {k!r} is not a milestone")
+    for e in ch["entries"]:
+        name = f"challenge {e.get('id')}"
+        if not ID_RE.match(e.get("id", "")) or not e.get("title"):
+            err(f"{name}: id and title required")
+        CHALLENGE_IDS.add(e.get("id"))
+        check_variants(name, e.get("variants"))
+        for n, mk in enumerate(e.get("markers", [])):
+            if mk.get("map_id") not in maps or not (is_num(mk.get("x")) and is_num(mk.get("y"))):
+                err(f"{name} markers[{n}]: bad marker")
+            check_variants(f"{name} markers[{n}]", mk.get("variants"))
+        for n, r in enumerate(e.get("rewards", [])):
+            if not (r.get("title") or r.get("milestone") in ms):
+                err(f"{name} rewards[{n}]: title or a known milestone required")
+            if not isinstance(r.get("tier"), int) or r["tier"] < 1:
+                err(f"{name} rewards[{n}]: tier must be a positive integer")
+            if "flag" in r and not is_flag(r["flag"]):
+                err(f"{name} rewards[{n}]: bad flag")
+            if not all(i in ms for i in r.get("items", [])):
+                err(f"{name} rewards[{n}]: items must be milestones")
+            check_variants(f"{name} rewards[{n}]", r.get("variants"))
 
 
 STRING_LANGS = ("en", "it", "fr", "de", "es", "ja")
@@ -294,6 +343,7 @@ def main():
             err(f"achievement {a['id']}: gamerscore not an int")
         if a.get("icon"):
             check_asset(root, f"achievement {a['id']}", a["icon"])
+    check_challenges(pack.get("challenges"), ms, maps)
     for mp in pack.get("maps", []):
         check_map(root, mp, maps)
     check_strings(root, pack, cats, ms, st, ac, maps)

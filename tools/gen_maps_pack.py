@@ -57,9 +57,44 @@ def write_hashed(maps_dir, area_id, data, ext, keep):
     return name
 
 
-def markers_of(area_id, a, entities, have):
+# --- score piece sessions ---------------------------------------------------
+
+HELD_FIRST = 2048           # flag 2048 + n: the loaded save holds score piece n
+PIECE_ITEMS = range(350, 382)
+
+
+def piece_id(n):
+    return f"score_piece_{n:02d}"
+
+
+def load_sessions(rel_dir):
+    f = rel_dir / "sessions.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+
+
+def session_name(s):
+    return l10n.L(s["name"], s.get("name_tr")) if s.get("name") else l10n.L(f"Session {s['session']}")
+
+
+def session_label(s):
+    return l10n.fmt("session_named", session_name(s)) if s.get("name") else "Score piece session"
+
+
+def session_flags(s):
+    return sorted({r["flag"] for r in s["rewards"] if r.get("flag")})
+
+
+def session_spots(sessions, area_id):
+    """[(session, marker)] of the sessions held in an area."""
+    return [(s, m) for s in sessions.values() for m in s["markers"] if m["map"] == area_id and "px" in m]
+
+
+def markers_of(area_id, a, entities, have, sessions=None, rel="360"):
     t = a["transform"]
     out = []
+    spots = session_spots(sessions or {}, area_id)
+    by_obj = {m.get("obj"): s for s, m in spots if m.get("obj") is not None}
+    tagged = set()
     for e in entities.get(area_id, []):
         m = {"x": round(t["sx"] * e["x"] + t["ox"]), "y": round(t["sz"] * e["z"] + t["oz"]),
              "kind": e["kind"], "title": e["label"]}
@@ -70,10 +105,179 @@ def markers_of(area_id, a, entities, have):
             m["dest"] = e["dest"]
         if e.get("flag"):
             m["flag"] = e["flag"]
+        icon = item_icon(rel, e.get("item")) if e["kind"] == "chest" else None
+        if icon:
+            m["icon"] = icon
         if e.get("object_id") is not None:
             m["object_id"] = e["object_id"]
+        s = by_obj.get(e.get("object_id")) if e["kind"] == "npc" else None
+        if s and session_flags(s):
+            m["flags"] = session_flags(s)
+            m["challenge"] = f"session_{s['session']:02d}"
+            tagged.add(s["session"])
         out.append(m)
+    # Sessions held across a counter are examine spots, not NPC markers.
+    for s, sm in spots:
+        if s["session"] in tagged or not session_flags(s):
+            continue
+        out.append({"x": round(sm["px"]), "y": round(sm["py"]), "kind": "npc", "title": str(session_label(s)),
+                    "flags": session_flags(s), "challenge": f"session_{s['session']:02d}"})
     return out
+
+
+# The game's item names, as its menus show them, keyed by item id - 1 (the
+# game repo's guest data; the PS3 release has its own table).
+GAME = Path(__file__).resolve().parent.parent.parent / "EternalSonataReprise"
+ITEM_TABLES = {"360": GAME / "src" / "guest_data" / "text" / "items.txt",
+               "ps3": GAME / "src" / "guest_data" / "ps3" / "text" / "items.txt"}
+ITEM_LANGS = {"USA": "en", "ITA": "it", "FRA": "fr", "DEU": "de", "ESP": "es", "JPN": "ja"}
+_item_cache = {}
+
+
+def item_names(rel):
+    """{item id: L name} for a release, from the game's own item table. The
+    scripts' text does not always match it (some chests and sessions name
+    item 212 differently in Italian), so this wins wherever an id is known."""
+    if rel in _item_cache:
+        return _item_cache[rel]
+    f = ITEM_TABLES.get(rel)
+    by_lang = {}
+    if f and f.is_file():
+        lang = None
+        for line in f.read_text(encoding="utf-8").splitlines():
+            head = re.fullmatch(r"\[(\w+)\]", line)
+            if head:
+                lang = ITEM_LANGS.get(head.group(1))
+                continue
+            idx, sep, name = line.partition("\t")
+            if lang and sep and idx.isdigit() and name.strip():
+                name = re.sub(r"<#(\d+)>", lambda m: chr(int(m.group(1))), name).strip()
+                by_lang.setdefault(lang, {})[int(idx) + 1] = name
+    en = by_lang.get("en", {})
+    out = {i: l10n.L(n, {c: t[i] for c, t in by_lang.items() if c != "en" and i in t}) for i, n in en.items()}
+    _item_cache[rel] = out
+    return out
+
+
+def rename_items(ents, names):
+    """Chest and hidden item labels with the game's item name, in place."""
+    for items in ents.values():
+        for e in items:
+            name = names.get(e.get("item")) if isinstance(e.get("item"), int) else None
+            if not name:
+                continue
+            for tpl in ("chest_named", "hidden_named"):
+                if unwrap(l10n.TPL[tpl]["en"], e["label"]):
+                    label = l10n.fmt(tpl, name)
+                    e["label"] = str(label)
+                    e["tr"] = {**e.get("tr", {}), **{c: {**e.get("tr", {}).get(c, {}), "label": v["label"]}
+                                                      for c, v in l10n.tr_of(label).items()}}
+                    break
+    return ents
+
+
+ICONS = Path(__file__).resolve().parent.parent / "pack" / "assets" / "items"
+_icon_cache = {}
+
+
+def item_icon(rel, item):
+    """Pack relative icon of an item in a release (tools/extract_assets.py), or None."""
+    if rel not in _icon_cache:
+        f = ICONS / "icons.json"
+        _icon_cache[rel] = json.loads(f.read_text(encoding="utf-8")).get(rel, {}) if f.is_file() else {}
+    icon = _icon_cache[rel].get(str(item))
+    return f"assets/items/{icon}.png" if icon and (ICONS / f"{icon}.png").is_file() else None
+
+
+def unwrap(tpl, text):
+    """The {0} of a one placeholder template, or None when text does not fit it."""
+    pre, post = tpl.split("{0}")
+    if text.startswith(pre) and text.endswith(post) and len(text) > len(pre) + len(post):
+        return text[len(pre):len(text) - len(post)]
+    return None
+
+
+def reward_name(g, names):
+    """A reward's item name: the game's name for that item, else the session's own text."""
+    if g.get("item") in names:
+        return names[g["item"]]
+    if g.get("name"):
+        return l10n.L(g["name"], g.get("tr"))
+    return None
+
+
+def session_entry(s, have, names=None, rel="360"):
+    """One challenges entry for a release's session record."""
+    names = names or {}
+    rewards = []
+    for r in s["rewards"]:
+        if not r.get("item") and not r.get("gold"):
+            continue
+        out = {"tier": r["grade"], "items": [piece_id(n) for n in r["pieces"]]}
+        if r.get("item") in PIECE_ITEMS:
+            out["milestone"] = piece_id(r["item"] - 349)
+        else:
+            name = reward_name(r, names)
+            out["title"] = str(name) if name else (f"{r['gold']} G" if r.get("gold") else f"Item {r.get('item')}")
+        instead = reward_name(r.get("instead") or {}, names)
+        if instead:
+            out["instead"] = str(instead)
+        if r.get("flag"):
+            out["flag"] = r["flag"]
+        icon = item_icon(rel, r.get("item"))
+        if icon:
+            out["icon"] = icon
+        rewards.append(out)
+    markers = [{"map_id": m["map"], "x": round(m["px"]), "y": round(m["py"])}
+               for m in s["markers"] if "px" in m and m["map"] in have]
+    e = {"id": f"session_{s['session']:02d}", "title": str(session_name(s))}
+    if s["markers"]:
+        e["subtitle"] = s["markers"][0]["title"]
+    if markers:
+        e["markers"] = markers
+    e["rewards"] = rewards
+    return e
+
+
+def challenges(maps_dir):
+    """The pack's `challenges` block from each release's sessions.json, or None.
+    Markers and rewards one release lacks carry their own `variants`."""
+    per = {}
+    for rel in RELEASES:
+        d = maps_dir / rel
+        if not (d / "areas.json").is_file():
+            continue
+        have = {i for i in json.loads((d / "areas.json").read_text(encoding="utf-8")) if (d / f"{i}.webp").is_file()}
+        for s in load_sessions(d).values():
+            e = session_entry(s, have, item_names(rel), rel)
+            per.setdefault(e["id"], {})[rel] = e
+    if not per:
+        return None
+    rels = [r for r in RELEASES if any(r in v for v in per.values())]
+    entries = []
+    for sid in sorted(per):
+        by_rel = per[sid]
+        first = by_rel[next(r for r in rels if r in by_rel)]
+        e = {k: v for k, v in first.items() if k not in ("markers", "rewards")}
+        mk = merge_markers({r: by_rel[r].get("markers", []) for r in rels if r in by_rel})
+        if mk:
+            e["markers"] = mk
+        e["rewards"] = merge_markers({r: by_rel[r]["rewards"] for r in rels if r in by_rel})
+        if len(by_rel) < len(rels):
+            e["variants"] = [r for r in rels if r in by_rel]
+        entries.append(e)
+    return {
+        "title": "Score piece sessions",
+        "description": SESSIONS_TEXT,
+        "items_title": "Score Pieces",
+        "labels": {piece_id(n): str(n) for n in range(1, 33)},
+        "held": {piece_id(n): HELD_FIRST + n for n in range(1, 33)},
+        "entries": entries,
+    }
+
+
+SESSIONS_TEXT = ("Pick a score piece to play along with these NPCs. Each result gives its own "
+                 "reward once, and you can play again as often as you like.")
 
 
 def unison_specs(d):
@@ -143,23 +347,23 @@ def build(maps_dir):
             continue
         areas = merged_areas(d, json.loads((d / "areas.json").read_text(encoding="utf-8")))
         ents_file = d / "entities.json"
-        ents = merged_entities(d, json.loads(ents_file.read_text(encoding="utf-8"))
-                               if ents_file.is_file() else {})
+        ents = rename_items(merged_entities(d, json.loads(ents_file.read_text(encoding="utf-8"))
+                                            if ents_file.is_file() else {}), item_names(rel))
         have = {i for i in areas if (d / f"{image_name(areas, i)}.webp").is_file()}
-        data[rel] = (d, {i: areas[i] for i in have}, ents, have)
+        data[rel] = (d, {i: areas[i] for i in have}, ents, have, load_sessions(d))
     if not data:
         return None
     rels = list(data)
-    ids = sorted({i for _d, a, _e, _h in data.values() for i in a})
+    ids = sorted({i for _d, a, _e, _h, _s in data.values() for i in a})
 
     out, keep = [], set()
     for area_id in ids:
         present = [r for r in rels if area_id in data[r][1]]
-        markers = {r: markers_of(area_id, data[r][1][area_id], data[r][2], data[r][3]) for r in present}
+        markers = {r: markers_of(area_id, data[r][1][area_id], data[r][2], data[r][3], data[r][4], r) for r in present}
         # Group the releases that can share one image and transform.
         groups = []
         for r in present:
-            d, areas, _e, _h = data[r]
+            d, areas, _e, _h, _s = data[r]
             a = areas[area_id]
             for g in groups:
                 gd, ga = g[0]
@@ -272,7 +476,7 @@ def strings(maps_dir):
                         v["prefix"][head[0]] += 1
         ents = d / "entities.json"
         raw_ents = json.loads(ents.read_text(encoding="utf-8")) if ents.is_file() else {}
-        for area_id, items in merged_entities(d, raw_ents).items():
+        for area_id, items in rename_items(merged_entities(d, raw_ents), item_names(rel)).items():
             if area_id not in have:
                 continue
             for e in items:
@@ -280,6 +484,21 @@ def strings(maps_dir):
                     put(c, e["label"], t.get("label"))
                     if e.get("detail") and not RAW_ITEM.match(e["detail"]):
                         put(c, e["detail"], t.get("detail"))
+        for s in load_sessions(d).values():
+            name, label = session_name(s), session_label(s)
+            for c in l10n.CODES:
+                put(c, str(name), name.in_lang(c))
+                if isinstance(label, l10n.L):
+                    put(c, str(label), label.in_lang(c))
+            for m in s["markers"]:
+                for c, t in m.get("tr", {}).items():
+                    put(c, m["title"], t.get("label"))
+            for r in s["rewards"]:
+                for g in (r, r.get("instead") or {}):
+                    name = reward_name(g, item_names(rel))
+                    if isinstance(name, l10n.L):
+                        for c in l10n.CODES:
+                            put(c, str(name), name.in_lang(c))
         for _mid, p in located_items(d):
             for mk in p.get("markers", []):
                 for c, t in mk.get("tr", {}).items():

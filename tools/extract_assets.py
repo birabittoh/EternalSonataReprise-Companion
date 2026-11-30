@@ -18,10 +18,18 @@ Sources (texture ordinals are positions of NTEX chunks in file order):
                #259 costume on a stand (PS3_ICONS)
   src/images/icon_trophies.png  the game repo's trophy icon (trophies tile and
                the default achievement icon)
+  AppKeep.bmd  item icons: an item's record in default.xex (100 bytes, u8 icon
+               id at +2, 1 based) picks an entry of the 68 word icon table, a
+               slot whose texture is AppKeep entry slot - 1 (sub_821E8F58 reads
+               the entry array one word early). Written to assets/items/<icon
+               id>.png, with items/icons.json mapping item ids to icon ids per
+               release (PS3 from EBOOT.elf; its own items, 402 and up, point at
+               a reordered AppKeep and get none).
 """
 import argparse
 import importlib.util
 import io
+import json
 import re
 import struct
 import sys
@@ -33,6 +41,7 @@ except ImportError:
     sys.exit("Pillow is required: pip install pillow")
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 # Icon key -> (AppKeep.bmd NTEX ordinal, expected size).
 ICONS = {
@@ -92,7 +101,7 @@ def find_data_root(game_dir):
          "pass --game-dir pointing at the Xbox 360 data (EternalSonataReprise/assets)")
 
 
-def decode_textures(unpack_e, data_root, name):
+def decode_file(unpack_e, data_root, name):
     src = data_root / name
     if not src.is_file():
         fail(f"{src} missing")
@@ -101,6 +110,12 @@ def decode_textures(unpack_e, data_root, name):
     if key not in toc:
         fail(f"{name} is not in index.vmtoc")
     data, _, _ = unpack_e.unpack_file(name, str(data_root), toc)
+    return data
+
+
+def decode_textures(unpack_e, data_root, name, data=None):
+    if data is None:
+        data = decode_file(unpack_e, data_root, name)
     out = []
     for m in re.finditer(b"NTEX", data):
         o = m.start()
@@ -189,6 +204,74 @@ def make_icon(im):
     return canvas
 
 
+ITEM_STRIDE = 100
+ICON_COUNT = 68
+# The icon table's first slots on the PAL 360; found by content, not address.
+ICON_TABLE_HEAD = bytes.fromhex("008100830082009b00b6009c")
+PS3_FIRST_OWN_ITEM = 402
+
+
+def item_table(d):
+    """Offset of the item records: 100 byte records whose u16 +0 counts 1, 2, ..."""
+    o = d.find(b"\x00\x01")
+    while o >= 0:
+        if o % 2 == 0 and all(struct.unpack_from(">H", d, o + ITEM_STRIDE * k)[0] == k + 1 for k in range(400)):
+            return o
+        o = d.find(b"\x00\x01", o + 1)
+    return None
+
+
+def item_icon_ids(d):
+    """{item id: icon id} from an executable image, or {}."""
+    o = item_table(d)
+    if o is None:
+        return {}
+    out, n = {}, 0
+    while o + ITEM_STRIDE * (n + 1) <= len(d) and struct.unpack_from(">H", d, o + ITEM_STRIDE * n)[0] == n + 1:
+        icon = d[o + ITEM_STRIDE * n + 2]
+        if icon:
+            out[n + 1] = icon
+        n += 1
+    return out
+
+
+def item_icons(keep_bmd, args, out):
+    """assets/items/<icon id>.png and items/icons.json."""
+    import extract_sessions as E
+    xex = args.xex or next((c / "default.xex" for c in (args.game_dir, args.game_dir.parent)
+                            if (c / "default.xex").is_file()), None)
+    if not xex or not xex.is_file():
+        print("no default.xex (--xex); skipping item icons")
+        return
+    x = E.xex_data(xex, args.scripts_dir.resolve())
+    t = x.find(ICON_TABLE_HEAD)
+    if t < 0:
+        print(f"no item icon table in {xex}; skipping item icons")
+        return
+    table = struct.unpack_from(">%dH" % ICON_COUNT, x, t)
+    count = struct.unpack_from(">I", keep_bmd, 8)[0]
+    entries = struct.unpack_from(">%dI" % count, keep_bmd, 12)
+    have = set()
+    for icon, slot in enumerate(table, 1):
+        o = entries[slot - 1] if 0 < slot <= count else 0
+        if keep_bmd[o:o + 4] != b"NTEX":
+            continue      # two slots hold an effect and a nested container
+        size = struct.unpack_from(">I", keep_bmd, o + 4)[0]
+        try:
+            im = Image.open(io.BytesIO(keep_bmd[o + 8:o + size]))
+            im.load()
+        except OSError:
+            continue
+        save_png(im.convert("RGBA"), out / "items" / f"{icon}.png")
+        have.add(icon)
+    maps = {"360": {i: c for i, c in item_icon_ids(x).items() if c in have}}
+    if args.eboot.is_file():
+        ps3 = item_icon_ids(E.flat_elf(args.eboot))
+        maps["ps3"] = {i: c for i, c in ps3.items() if c in have and i < PS3_FIRST_OWN_ITEM}
+    (out / "items" / "icons.json").write_text(json.dumps(maps, separators=(",", ":")), encoding="utf-8")
+    print(f"item icons: {len(have)} images, " + ", ".join(f"{r} {len(m)} items" for r, m in maps.items()))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--game-dir", type=Path, default=ROOT.parent / "EternalSonataReprise" / "assets")
@@ -196,6 +279,9 @@ def main():
     ap.add_argument("--ps3-dir", type=Path, default=ROOT.parent / "EternalSonataReprise" / "assets" / "ps3-usa",
                     help="PS3 data folder (optional) for the Crescendo and Serenade portraits")
     ap.add_argument("--out", type=Path, default=ROOT / "pack" / "assets")
+    ap.add_argument("--xex", type=Path, help="360 default.xex for item icons (default: next to the game data)")
+    ap.add_argument("--eboot", type=Path, default=ROOT.parent / "EternalSonataReprise-Assets" / "EBOOT.elf",
+                    help="decrypted PS3 EBOOT.elf, for the PS3 item icon ids")
     args = ap.parse_args()
 
     unpack_e = load_unpacker(args.scripts_dir.resolve())
@@ -209,7 +295,8 @@ def main():
     del title
 
     print("decoding AppKeep.bmd ...")
-    keep = decode_textures(unpack_e, data_root, "AppKeep.bmd")
+    keep_bmd = decode_file(unpack_e, data_root, "AppKeep.bmd")
+    keep = decode_textures(unpack_e, data_root, "AppKeep.bmd", keep_bmd)
 
     out.mkdir(parents=True, exist_ok=True)
     (out / "home_bg.webp").write_bytes(make_background(sky))
@@ -239,6 +326,8 @@ def main():
             save_png(make_icon(tex(keep3, "PS3 appkeep.bmd", idx, size)), out / "icons" / f"{key}.png")
     else:
         print(f"no PS3 data at {ps3}; skipping Crescendo and Serenade portraits")
+
+    item_icons(keep_bmd, args, out)
 
     trophy = args.scripts_dir.resolve().parent / TROPHY_SRC
     if not trophy.is_file():

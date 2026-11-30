@@ -248,6 +248,7 @@ home = {
         tile("goals", "Story", "goals", "light", "story"),
         tile("party", "Party", "party", "light"),
         tile("map", "Maps", "map", "light"),
+        tile("challenges", "Score piece sessions", "scorepieces", "light"),
         tile("goals", "Score Pieces", "scorepieces", "light", "scorepieces"),
         tile("goals", "Music", "music", "light", "music"),
         tile("goals", "Battle", "battle", "light", "battle"),
@@ -287,6 +288,9 @@ if ARGS.with_maps:
     else:
         pack["maps"] = game_maps
         # Piece locations are game derived too: only the deploy form has them.
+        sessions = gen_maps_pack.challenges(ROOT / "pack" / "maps")
+        if sessions:
+            pack["challenges"] = sessions
         located = gen_maps_pack.piece_markers(ROOT / "pack" / "maps")
         for mile in pack["milestones"]:
             if mile["id"] in located:

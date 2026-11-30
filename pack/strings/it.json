@@ -475,6 +475,7 @@
    "goals:story": "Storia",
    "party": "Gruppo",
    "map": "Mappe",
+   "challenges": "Sessioni di brani musicali",
    "goals:scorepieces": "Brani musicali",
    "goals:music": "Musica",
    "goals:battle": "Battaglia",
@@ -492,6 +493,9 @@
  "text": {
   "First play": "Prima partita",
   "Encore": "Encore",
+  "Score piece sessions": "Sessioni di brani musicali",
+  "Score Pieces": "Brani musicali",
+  "Pick a score piece to play along with these NPCs. Each result gives its own reward once, and you can play again as often as you like.": "Scegli un brano musicale da suonare con questi personaggi. Ogni risultato dà il suo premio una sola volta, e puoi suonare di nuovo quante volte vuoi.",
   "Chest": "Forziere",
   "Hidden item": "Oggetto nascosto",
   "Save point": "Punto di salvataggio",

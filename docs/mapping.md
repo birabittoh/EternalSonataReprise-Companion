@@ -280,6 +280,20 @@ Residence` groups under `Tenuto Village`, unnamed areas under `Other`),
 pixel coordinates. `dest` is kept only when that map exists. Chest titles carry
 the item name already, so the raw `item N` detail is dropped.
 
+### Flags and score piece sessions
+
+`rcomp_set_flags(512, bits, 197)` on every poll: bits 512..2047 are the loaded
+save's flag bank (`EternalSonataCopyFlags`), which ticks chests (marker `flag`)
+and session NPCs (marker `flags`, every reward flag of that session). Bits
+2049..2080 are not game flags: bit `2048 + n` is
+`EternalSonataIsScorePieceUnlocked(n) == 1`, so the app knows which pieces the
+loaded save holds right now (the `score_piece_NN` milestones are latched).
+
+`pack.challenges` (recomp-companion spec 4.3) lists the score piece sessions,
+built by `tools/gen_pack.py --with-maps` from `pack/maps/<release>/sessions.json`
+(`tools/extract_sessions.py`, see `docs/sessions-notes.md`). Its `held` maps
+`score_piece_NN` to flag `2048 + NN`.
+
 ## 5. Auto screenshots
 
 Server budget: 12 auto shots per player per game (oldest evicted), at most 1

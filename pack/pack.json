@@ -1531,6 +1531,12 @@
         "style": "light"
       },
       {
+        "view": "challenges",
+        "title": "Score piece sessions",
+        "icon": "assets/icons/scorepieces.png",
+        "style": "light"
+      },
+      {
         "view": "goals",
         "title": "Score Pieces",
         "icon": "assets/icons/scorepieces.png",

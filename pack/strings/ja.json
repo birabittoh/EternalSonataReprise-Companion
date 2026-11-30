@@ -475,6 +475,7 @@
    "goals:story": "ストーリー",
    "party": "パーティ",
    "map": "マップ",
+   "challenges": "スコアピースセッション",
    "goals:scorepieces": "スコアピース",
    "goals:music": "ミュージック",
    "goals:battle": "バトル",
@@ -492,6 +493,9 @@
  "text": {
   "First play": "1周目",
   "Encore": "アンコール",
+  "Score piece sessions": "スコアピースセッション",
+  "Score Pieces": "スコアピース",
+  "Pick a score piece to play along with these NPCs. Each result gives its own reward once, and you can play again as often as you like.": "スコアピースを選んで、この人たちとセッションしよう。結果ごとの報酬は一度だけもらえ、何度でも挑戦できる。",
   "Chest": "宝箱",
   "Hidden item": "隠しアイテム",
   "Save point": "セーブポイント",

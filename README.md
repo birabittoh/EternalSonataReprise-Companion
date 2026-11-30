@@ -90,6 +90,9 @@ python3 tools/extract_map_entities.py --game-dir ../EternalSonataReprise/assets-
 # PS3 (installed folder with index.vmtoc; EBOOT.elf supplies enemy names)
 python3 tools/extract_maps.py --game-dir ../EternalSonataReprise/assets/ps3-usa
 python3 tools/extract_map_entities.py --game-dir ../EternalSonataReprise/assets/ps3-usa     --eboot ../EternalSonataReprise-Assets/EBOOT.elf
+# Score piece sessions, per release (the grade table comes from default.xex or EBOOT.elf)
+python3 tools/extract_sessions.py --game-dir ../EternalSonataReprise/assets-build
+python3 tools/extract_sessions.py --game-dir ../EternalSonataReprise/assets/ps3-usa
 python3 tools/gen_pack.py --with-maps      # marker files and the maps list
 python3 scripts/validate_pack.py
 ```
@@ -109,7 +112,10 @@ without the flag). Copy the whole `pack/` folder to the server as usual. With
 no `areas.json` the flag prints a warning and emits no maps.
 
 The game's XDBF resource keeps no per-achievement icons, so achievements have
-none.
+none. `tools/extract_assets.py` also writes the game's item icons to
+`pack/assets/items/` (with the item to icon table, read from `default.xex` and
+`EBOOT.elf`); `gen_pack.py --with-maps` puts them on chest markers and session
+rewards, so run it first.
 
 ## Translations
 

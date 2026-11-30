@@ -475,6 +475,7 @@
    "goals:story": "Historia",
    "party": "Grupo",
    "map": "Mapas",
+   "challenges": "Sesiones de fragmentos de partitura",
    "goals:scorepieces": "Fragmentos de partitura",
    "goals:music": "Música",
    "goals:battle": "Batalla",
@@ -492,6 +493,9 @@
  "text": {
   "First play": "Primera partida",
   "Encore": "Encore",
+  "Score piece sessions": "Sesiones de fragmentos de partitura",
+  "Score Pieces": "Fragmentos de partitura",
+  "Pick a score piece to play along with these NPCs. Each result gives its own reward once, and you can play again as often as you like.": "Elige un fragmento de partitura para tocar con estos personajes. Cada resultado da su propia recompensa una sola vez, y puedes volver a tocar cuantas veces quieras.",
   "Chest": "Cofre",
   "Hidden item": "Objeto oculto",
   "Save point": "Punto de guardado",
