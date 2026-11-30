@@ -86,7 +86,7 @@ PIANO = [  # by flag id 80..86
 categories = [
     ("story", "Story", 0), ("party", "Party", 1), ("scorepieces", "Score Pieces", 2),
     ("music", "Music and Piano", 3), ("photos", "Photography", 4), ("battle", "Battle", 5),
-    ("encore", "Encore", 6), ("general", "Journey", 7),
+    ("encore", "Encore", 6), ("general", "Journey", 7), ("costumes", "Costumes", 8),
 ]
 
 ms = []
@@ -115,6 +115,16 @@ m("party_roster_ps3", "The full ensemble", "Recruit all twelve playable characte
 m("score_pieces", "Score Piece collection", "Find every Score Piece hidden in the world.", "scorepieces", 32)
 for n in range(1, 33):
     m(f"score_piece_{n:02d}", f"Score Piece {n}", f"Find Score Piece number {n} of 32.", "scorepieces")
+
+# PS3 only: the four costumes (no 360 release has any). Where each is found
+# comes from pack/maps/ps3/costumes.json at --with-maps time.
+for mid, title, desc in [
+    ("costume_allegretto_2", "Allegretto's New Costume", "Found in a chest in To Coda Ruins."),
+    ("costume_polka_2", "Polka's New Costume", "Found in a chest in Lament."),
+    ("costume_polka_3", "Polka's New Costume 2", "Found in Polka's house in Tenuto Village."),
+    ("costume_beat_2", "Beat's New Costume", "Found in a chest in Ritardando Sewers."),
+]:
+    m(mid, title, desc, "costumes", variants=["ps3"])
 
 for pid, name in PIANO:
     m(f"piano_{pid}", f"Piano: {name}", f"Unlock {name} in the Piano Music menu.", "music")
@@ -216,8 +226,10 @@ for a in json.load(open(ROOT / "tools" / "achievements.json")):
 ach.sort(key=lambda a: int(a["id"]))
 
 # Art comes from tools/extract_assets.py into pack/assets/ (gitignored).
-def tile(view, title, icon, style, category=None):
+def tile(view, title, icon, style, category=None, variants=None):
     t = {"view": view, "title": title, "icon": f"assets/icons/{icon}.png", "style": style}
+    if variants:
+        t["variants"] = variants
     if category:
         t["params"] = {"category": category}
     return t
@@ -236,6 +248,7 @@ home = {
         tile("goals", "Score Pieces", "scorepieces", "dark", "scorepieces"),
         tile("goals", "Music", "music", "light", "music"),
         tile("goals", "Battle", "battle", "light", "battle"),
+        tile("goals", "Costumes", "party", "dark", "costumes", ["ps3"]),
         tile("photos", "Photos", "photos", "light"),
         tile("trophies", "Trophies", "trophies", "dark"),
         tile("stats", "Stats", "stats", "light"),

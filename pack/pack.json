@@ -58,6 +58,11 @@
       "id": "general",
       "title": "Journey",
       "order": 7
+    },
+    {
+      "id": "costumes",
+      "title": "Costumes",
+      "order": 8
     }
   ],
   "labels": {
@@ -639,13 +644,61 @@
       "order": 560
     },
     {
+      "id": "costume_allegretto_2",
+      "title": "Allegretto's New Costume",
+      "description": "Found in a chest in To Coda Ruins.",
+      "category": "costumes",
+      "total": 0,
+      "secret": false,
+      "order": 570,
+      "variants": [
+        "ps3"
+      ]
+    },
+    {
+      "id": "costume_polka_2",
+      "title": "Polka's New Costume",
+      "description": "Found in a chest in Lament.",
+      "category": "costumes",
+      "total": 0,
+      "secret": false,
+      "order": 580,
+      "variants": [
+        "ps3"
+      ]
+    },
+    {
+      "id": "costume_polka_3",
+      "title": "Polka's New Costume 2",
+      "description": "Found in Polka's house in Tenuto Village.",
+      "category": "costumes",
+      "total": 0,
+      "secret": false,
+      "order": 590,
+      "variants": [
+        "ps3"
+      ]
+    },
+    {
+      "id": "costume_beat_2",
+      "title": "Beat's New Costume",
+      "description": "Found in a chest in Ritardando Sewers.",
+      "category": "costumes",
+      "total": 0,
+      "secret": false,
+      "order": 600,
+      "variants": [
+        "ps3"
+      ]
+    },
+    {
       "id": "piano_raindrops",
       "title": "Piano: Raindrops",
       "description": "Unlock Raindrops in the Piano Music menu.",
       "category": "music",
       "total": 0,
       "secret": false,
-      "order": 570
+      "order": 610
     },
     {
       "id": "piano_revolution",
@@ -654,7 +707,7 @@
       "category": "music",
       "total": 0,
       "secret": false,
-      "order": 580
+      "order": 620
     },
     {
       "id": "piano_fantaisie_impromptu",
@@ -663,7 +716,7 @@
       "category": "music",
       "total": 0,
       "secret": false,
-      "order": 590
+      "order": 630
     },
     {
       "id": "piano_grande_valse_brillante",
@@ -672,7 +725,7 @@
       "category": "music",
       "total": 0,
       "secret": false,
-      "order": 600
+      "order": 640
     },
     {
       "id": "piano_nocturne",
@@ -681,7 +734,7 @@
       "category": "music",
       "total": 0,
       "secret": false,
-      "order": 610
+      "order": 650
     },
     {
       "id": "piano_tristesse",
@@ -690,7 +743,7 @@
       "category": "music",
       "total": 0,
       "secret": false,
-      "order": 620
+      "order": 660
     },
     {
       "id": "piano_heroic",
@@ -699,7 +752,7 @@
       "category": "music",
       "total": 0,
       "secret": false,
-      "order": 630
+      "order": 670
     },
     {
       "id": "piano_all",
@@ -708,7 +761,7 @@
       "category": "music",
       "total": 7,
       "secret": false,
-      "order": 640
+      "order": 680
     },
     {
       "id": "music_event",
@@ -717,7 +770,7 @@
       "category": "music",
       "total": 22,
       "secret": false,
-      "order": 650
+      "order": 690
     },
     {
       "id": "music_field",
@@ -726,7 +779,7 @@
       "category": "music",
       "total": 31,
       "secret": false,
-      "order": 660
+      "order": 700
     },
     {
       "id": "music_battle",
@@ -735,7 +788,7 @@
       "category": "music",
       "total": 9,
       "secret": false,
-      "order": 670
+      "order": 710
     },
     {
       "id": "first_battle",
@@ -744,7 +797,7 @@
       "category": "battle",
       "total": 0,
       "secret": false,
-      "order": 680
+      "order": 720
     },
     {
       "id": "first_victory",
@@ -753,7 +806,7 @@
       "category": "battle",
       "total": 0,
       "secret": false,
-      "order": 690
+      "order": 730
     },
     {
       "id": "battles_won_100",
@@ -762,7 +815,7 @@
       "category": "battle",
       "total": 100,
       "secret": false,
-      "order": 700
+      "order": 740
     },
     {
       "id": "first_harmony_chain",
@@ -771,7 +824,7 @@
       "category": "battle",
       "total": 0,
       "secret": false,
-      "order": 710
+      "order": 750
     },
     {
       "id": "first_parry",
@@ -780,7 +833,7 @@
       "category": "battle",
       "total": 0,
       "secret": false,
-      "order": 720
+      "order": 760
     },
     {
       "id": "first_critical",
@@ -789,7 +842,7 @@
       "category": "battle",
       "total": 0,
       "secret": false,
-      "order": 730
+      "order": 770
     },
     {
       "id": "first_counterattack",
@@ -798,7 +851,7 @@
       "category": "battle",
       "total": 0,
       "secret": false,
-      "order": 740
+      "order": 780
     },
     {
       "id": "photo_best",
@@ -807,7 +860,7 @@
       "category": "battle",
       "total": 0,
       "secret": false,
-      "order": 750
+      "order": 790
     },
     {
       "id": "encore_1",
@@ -816,7 +869,7 @@
       "category": "encore",
       "total": 0,
       "secret": true,
-      "order": 760
+      "order": 800
     },
     {
       "id": "encore_3",
@@ -825,7 +878,7 @@
       "category": "encore",
       "total": 0,
       "secret": true,
-      "order": 770
+      "order": 810
     }
   ],
   "stats": [
@@ -1502,6 +1555,18 @@
         "style": "light",
         "params": {
           "category": "battle"
+        }
+      },
+      {
+        "view": "goals",
+        "title": "Costumes",
+        "icon": "assets/icons/party.png",
+        "style": "dark",
+        "variants": [
+          "ps3"
+        ],
+        "params": {
+          "category": "costumes"
         }
       },
       {

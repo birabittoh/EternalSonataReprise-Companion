@@ -20,6 +20,7 @@ CATEGORIES = {
     "music": ("Musica e piano", "Musique et piano", "Musik und Klavier", "Música y piano", "ミュージックとピアノ"),
     "photos": ("Fotografia", "Photographie", "Fotografie", "Fotografía", "写真撮影"),
     "battle": ("Battaglia", "Combat", "Kampf", "Batalla", "バトル"),
+    "costumes": ("Costumi", "Costumes", "Kostüme", "Trajes", "衣装"),
     "encore": ("Encore", "Encore", "Encore", "Encore", "アンコール"),
     "general": ("Viaggio", "Voyage", "Reise", "Viaje", "冒険"),
 }
@@ -34,6 +35,7 @@ TILES = {
     "goals:scorepieces": CATEGORIES["scorepieces"],
     "goals:music": ("Musica", "Musique", "Musik", "Música", "ミュージック"),
     "goals:battle": CATEGORIES["battle"],
+    "goals:costumes": ("Costumi", "Costumes", "Kostüme", "Trajes", "衣装"),
     "photos": ("Foto", "Photos", "Fotos", "Fotos", "写真"),
     "trophies": ("Trofei", "Trophées", "Trophäen", "Trofeos", "トロフィー"),
     "stats": ("Statistiche", "Statistiques", "Statistiken", "Estadísticas", "統計"),
@@ -267,6 +269,33 @@ STATS = {  # stat id -> it, fr, de, es, ja ("level_<character>" uses W[lang]["le
     "encore_count": ("Numero di Encore", "Nombre d'Encore", "Encore-Zähler", "Número de Encore", "アンコール回数"),
 }
 
+PLACES = {  # where the costumes are found
+    "coda": ("Alle Rovine di Coda", "Ruines de Coda", "Coda-Ruinen", "Ruinas de Coda", "トゥコーダ遺跡"),
+    "lament": ("Lament", "Lament", "Lament", "Lament", "ラメント"),
+    "sewers": ("Fogne di Ritardando", "Égouts de Ritardando", "Kanalisation, Ritardando",
+               "Cloacas de Ritardando", "リタルダント用水路"),
+    "tenuto": ("Villaggio di Tenuto", "Village de Tenuto", "Tenuto", "Aldea Tenuto", "テヌート村"),
+}
+
+# Costume milestones: id -> (character, title index, place, found in a chest).
+COSTUMES = {
+    "costume_allegretto_2": ("allegretto", 0, "coda", True),
+    "costume_polka_2": ("polka", 0, "lament", True),
+    "costume_polka_3": ("polka", 1, "tenuto", False),
+    "costume_beat_2": ("beat", 0, "sewers", True),
+}
+COSTUME_W = {  # (title, second title, found in a chest, found in Polka's house)
+    "it": ("Nuovo costume di {name}", "Secondo nuovo costume di {name}",
+           "Si trova in uno scrigno. Luogo: {place}.", "Si trova nella casa di Polka. Luogo: {place}."),
+    "fr": ("Nouveau costume : {name}", "Nouveau costume 2 : {name}",
+           "Dans un coffre. Lieu : {place}.", "Dans la maison de Polka. Lieu : {place}."),
+    "de": ("Neues Kostüm von {name}", "Zweites neues Kostüm von {name}",
+           "In einer Truhe zu finden. Ort: {place}.", "Im Haus von Polka zu finden. Ort: {place}."),
+    "es": ("Traje nuevo de {name}", "Segundo traje nuevo de {name}",
+           "Está en un cofre. Lugar: {place}.", "Está en la casa de Polka. Lugar: {place}."),
+    "ja": ("{name}の新衣装", "{name}の新衣装2", "宝箱にある。場所: {place}", "ポルカの家にある。場所: {place}"),
+}
+
 SIMPLE = ("game_clear", "level_99", "score_pieces", "piano_all", "music_event", "music_field", "music_battle",
           "first_battle", "first_victory", "battles_won_100", "first_harmony_chain", "first_parry",
           "first_critical", "first_counterattack", "photo_best", "encore_1", "encore_3")
@@ -294,6 +323,11 @@ def milestone_text(code, mid, pieces, characters, roster_count=None):
     if mid in ("party_roster", "party_roster_ps3"):
         count = w["counts"][12 if mid.endswith("ps3") else 10]
         return w["roster"][0], w["roster"][1].format(count=count)
+    if mid in COSTUMES:
+        who, nth, place, chest = COSTUMES[mid]
+        t = COSTUME_W[code]
+        return (t[nth].format(name=pick(CHARACTERS[who], code)),
+                t[2 if chest else 3].format(place=pick(PLACES[place], code)))
     if mid.startswith("score_piece_") and mid[12:].isdigit():
         n = int(mid[12:])
         return w["score_piece"][0].format(n=n), w["score_piece"][1].format(n=n)

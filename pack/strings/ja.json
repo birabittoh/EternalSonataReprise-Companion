@@ -229,6 +229,22 @@
     "title": "スコアピース32",
     "description": "全32個のうち32番のスコアピースを見つける。"
    },
+   "costume_allegretto_2": {
+    "title": "アレグレットの新衣装",
+    "description": "宝箱にある。場所: トゥコーダ遺跡"
+   },
+   "costume_polka_2": {
+    "title": "ポルカの新衣装",
+    "description": "宝箱にある。場所: ラメント"
+   },
+   "costume_polka_3": {
+    "title": "ポルカの新衣装2",
+    "description": "ポルカの家にある。場所: テヌート村"
+   },
+   "costume_beat_2": {
+    "title": "ビートの新衣装",
+    "description": "宝箱にある。場所: リタルダント用水路"
+   },
    "piano_raindrops": {
     "title": "ピアノ曲：雨だれ",
     "description": "ピアノ曲メニューで「雨だれ」を解放する。"
@@ -450,7 +466,8 @@
    "photos": "写真撮影",
    "battle": "バトル",
    "encore": "アンコール",
-   "general": "冒険"
+   "general": "冒険",
+   "costumes": "衣装"
   },
   "tiles": {
    "overview": "概要",
@@ -461,6 +478,7 @@
    "goals:scorepieces": "スコアピース",
    "goals:music": "ミュージック",
    "goals:battle": "バトル",
+   "goals:costumes": "衣装",
    "photos": "写真",
    "trophies": "トロフィー",
    "stats": "統計",

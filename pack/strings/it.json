@@ -229,6 +229,22 @@
     "title": "Brano musicale 32",
     "description": "Trova il brano musicale numero 32 su 32."
    },
+   "costume_allegretto_2": {
+    "title": "Nuovo costume di Allegretto",
+    "description": "Si trova in uno scrigno. Luogo: Alle Rovine di Coda."
+   },
+   "costume_polka_2": {
+    "title": "Nuovo costume di Polka",
+    "description": "Si trova in uno scrigno. Luogo: Lament."
+   },
+   "costume_polka_3": {
+    "title": "Secondo nuovo costume di Polka",
+    "description": "Si trova nella casa di Polka. Luogo: Villaggio di Tenuto."
+   },
+   "costume_beat_2": {
+    "title": "Nuovo costume di Beat",
+    "description": "Si trova in uno scrigno. Luogo: Fogne di Ritardando."
+   },
    "piano_raindrops": {
     "title": "Piano: La Goccia d'acqua",
     "description": "Sblocca La Goccia d'acqua nel menu Musica per piano."
@@ -450,7 +466,8 @@
    "photos": "Fotografia",
    "battle": "Battaglia",
    "encore": "Encore",
-   "general": "Viaggio"
+   "general": "Viaggio",
+   "costumes": "Costumi"
   },
   "tiles": {
    "overview": "Panoramica",
@@ -461,6 +478,7 @@
    "goals:scorepieces": "Brani musicali",
    "goals:music": "Musica",
    "goals:battle": "Battaglia",
+   "goals:costumes": "Costumi",
    "photos": "Foto",
    "trophies": "Trofei",
    "stats": "Statistiche",

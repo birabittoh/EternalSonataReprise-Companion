@@ -229,6 +229,22 @@
     "title": "Partition 32",
     "description": "Trouver la partition numéro 32 sur 32."
    },
+   "costume_allegretto_2": {
+    "title": "Nouveau costume : Allegretto",
+    "description": "Dans un coffre. Lieu : Ruines de Coda."
+   },
+   "costume_polka_2": {
+    "title": "Nouveau costume : Polka",
+    "description": "Dans un coffre. Lieu : Lament."
+   },
+   "costume_polka_3": {
+    "title": "Nouveau costume 2 : Polka",
+    "description": "Dans la maison de Polka. Lieu : Village de Tenuto."
+   },
+   "costume_beat_2": {
+    "title": "Nouveau costume : Piccolo",
+    "description": "Dans un coffre. Lieu : Égouts de Ritardando."
+   },
    "piano_raindrops": {
     "title": "Piano : Gouttes de pluie",
     "description": "Débloquer Gouttes de pluie dans le menu Piano."
@@ -450,7 +466,8 @@
    "photos": "Photographie",
    "battle": "Combat",
    "encore": "Encore",
-   "general": "Voyage"
+   "general": "Voyage",
+   "costumes": "Costumes"
   },
   "tiles": {
    "overview": "Aperçu",
@@ -461,6 +478,7 @@
    "goals:scorepieces": "Partitions",
    "goals:music": "Musique",
    "goals:battle": "Combat",
+   "goals:costumes": "Costumes",
    "photos": "Photos",
    "trophies": "Trophées",
    "stats": "Statistiques",

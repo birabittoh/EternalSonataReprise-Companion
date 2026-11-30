@@ -229,6 +229,22 @@
     "title": "Partitur 32",
     "description": "Finde Partitur Nummer 32 von 32."
    },
+   "costume_allegretto_2": {
+    "title": "Neues Kostüm von Allegretto",
+    "description": "In einer Truhe zu finden. Ort: Coda-Ruinen."
+   },
+   "costume_polka_2": {
+    "title": "Neues Kostüm von Polka",
+    "description": "In einer Truhe zu finden. Ort: Lament."
+   },
+   "costume_polka_3": {
+    "title": "Zweites neues Kostüm von Polka",
+    "description": "Im Haus von Polka zu finden. Ort: Tenuto."
+   },
+   "costume_beat_2": {
+    "title": "Neues Kostüm von Beat",
+    "description": "In einer Truhe zu finden. Ort: Kanalisation, Ritardando."
+   },
    "piano_raindrops": {
     "title": "Klavier: Regentropfen",
     "description": "Schalte Regentropfen im Menü Klaviermusik frei."
@@ -450,7 +466,8 @@
    "photos": "Fotografie",
    "battle": "Kampf",
    "encore": "Encore",
-   "general": "Reise"
+   "general": "Reise",
+   "costumes": "Kostüme"
   },
   "tiles": {
    "overview": "Übersicht",
@@ -461,6 +478,7 @@
    "goals:scorepieces": "Partituren",
    "goals:music": "Musik",
    "goals:battle": "Kampf",
+   "goals:costumes": "Kostüme",
    "photos": "Fotos",
    "trophies": "Trophäen",
    "stats": "Statistiken",

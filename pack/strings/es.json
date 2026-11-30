@@ -229,6 +229,22 @@
     "title": "Fragmento de partitura 32",
     "description": "Encuentra el fragmento de partitura número 32 de 32."
    },
+   "costume_allegretto_2": {
+    "title": "Traje nuevo de Allegretto",
+    "description": "Está en un cofre. Lugar: Ruinas de Coda."
+   },
+   "costume_polka_2": {
+    "title": "Traje nuevo de Polka",
+    "description": "Está en un cofre. Lugar: Lament."
+   },
+   "costume_polka_3": {
+    "title": "Segundo traje nuevo de Polka",
+    "description": "Está en la casa de Polka. Lugar: Aldea Tenuto."
+   },
+   "costume_beat_2": {
+    "title": "Traje nuevo de Beat",
+    "description": "Está en un cofre. Lugar: Cloacas de Ritardando."
+   },
    "piano_raindrops": {
     "title": "Piano: Gotas de lluvia",
     "description": "Desbloquea Gotas de lluvia en el menú Música piano."
@@ -450,7 +466,8 @@
    "photos": "Fotografía",
    "battle": "Batalla",
    "encore": "Encore",
-   "general": "Viaje"
+   "general": "Viaje",
+   "costumes": "Trajes"
   },
   "tiles": {
    "overview": "Resumen",
@@ -461,6 +478,7 @@
    "goals:scorepieces": "Fragmentos de partitura",
    "goals:music": "Música",
    "goals:battle": "Batalla",
+   "goals:costumes": "Trajes",
    "photos": "Fotos",
    "trophies": "Trofeos",
    "stats": "Estadísticas",

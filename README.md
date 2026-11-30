@@ -21,9 +21,9 @@ repository (see Assets).
 | `tools/` | Generators for `pack.json` and the icons, and `extract_assets.py` (home screen art) |
 | `ext/recomp-companion` | Submodule: the server, PWA and client library |
 
-The catalogue has 22 native achievements, 78 milestones (story chapters,
+The catalogue has 22 native achievements, 82 milestones (story chapters,
 party, Score Pieces, piano music and OST, photography, battle firsts,
-Encore) and 40 stats. Everything is backed by the game's mod API; see
+Encore, and the four PS3 costumes) and 40 stats. Everything is backed by the game's mod API; see
 `docs/mapping.md`.
 
 ## Self-hosting

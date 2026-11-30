@@ -99,6 +99,24 @@ chapter, `docs/flags.md` 4).
 | `score_pieces` (total 32) | `EternalSonataGetScorePieceCount()` (poll), event `eternalsonata.item.gained` for fast refresh | `progress = max(latched, count)`; done at 32 |
 | `score_piece_01` .. `score_piece_32` | `EternalSonataIsScorePieceUnlocked(n)` | returns 1 (latched) |
 
+### Costumes (PS3 only)
+
+The category, its home tile and its four milestones carry `variants: ["ps3"]`,
+so 360 shows no Costumes tile or goals. Each costume is a plain item give that
+never reaches the inventory, so the game latches on the flag the give sets
+(`docs/costumes-notes.md`). The game reports them only when it runs PS3 data.
+
+| Id | API | Done when |
+|---|---|---|
+| `costume_allegretto_2` | `EternalSonataGetFlag(1973)` | returns 1 (latched) |
+| `costume_polka_2` | `EternalSonataGetFlag(1974)` | returns 1 (latched) |
+| `costume_polka_3` | `EternalSonataGetFlag(1975)` | returns 1 (latched) |
+| `costume_beat_2` | `EternalSonataGetFlag(1976)` | returns 1 (latched) |
+
+With `--with-maps` each carries `markers` from `pack/maps/ps3/costumes.json`
+(`tools/extract_costumes.py`), the same way as score pieces, so the Goals list
+shows a Map chip. `costume_polka_3` has one marker on `tnt40` and one on `tnt45`.
+
 ### Music and Piano
 
 | Id | API | Done when |
@@ -286,8 +304,8 @@ host's own bind, with trigger `manual`.
 * **Individual flags** (`EternalSonataGetFlag`): the game ships no flag name
   table (`docs/flags.md` 6), so no flag is documented as meaningful on its own.
   Only the scenario counter and Encore count are used.
-* **Costumes**: Xbox 360 data ships none; they only exist from mods or PS3
-  data, so a pack catalogue would be empty.
+* **Costumes**: Xbox 360 data ships none, so only the four PS3 costumes are
+  in the pack (see Costumes above); mod costumes are not catalogued.
 * **Enemy API** (`eternalsonata_enemy_api.h`): rebalance overrides only, no
   observation. A per-enemy bestiary could be built at run time from
   `EternalSonataGetBattleEnemyName` plus `battle.down`, but the total is not

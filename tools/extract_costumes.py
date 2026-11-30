@@ -161,9 +161,10 @@ def main():
                     anc = [{'source': 'event', 'pos': [], 'origin': (0, 0, 0)}]
                 for a in anc:
                     found.append(dict(a, item=item, flag=flag, area=area.id, item_name=name))
-    finally:
+    except BaseException:
         if temporary:
             shutil.rmtree(tree, ignore_errors=True)
+        raise
 
     result = {}
     for item, (char, api_char, ps3_char, variant, flag) in COSTUMES.items():
@@ -210,6 +211,8 @@ def main():
                     entry['markers'].append(m)
         result[mid] = entry
 
+    if temporary:  # titles above still read the decoded tree
+        shutil.rmtree(tree, ignore_errors=True)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     missing = [k for k, v in result.items() if not v['markers']]

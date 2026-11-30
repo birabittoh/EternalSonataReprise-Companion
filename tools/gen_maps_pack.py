@@ -159,19 +159,26 @@ def build(maps_dir):
     return out
 
 
+def located_items(rel_dir):
+    """(milestone id, entry) from a release's score_pieces.json and costumes.json."""
+    for name in ("score_pieces.json", "costumes.json"):
+        f = rel_dir / name
+        if f.is_file():
+            yield from json.loads(f.read_text(encoding="utf-8")).items()
+
+
 def piece_markers(maps_dir):
-    """{milestone id: [marker]} from each release's score_pieces.json. x and y
+    """{milestone id: [marker]} from each release's score_pieces.json and costumes.json. x and y
     are pixels of the map entry that release sees (the transform it was
     extracted with); a marker one release lacks, or places elsewhere, carries
     its own `variants`. Empty when no release has the file."""
     per = {}
     for rel in RELEASES:
-        f = maps_dir / rel / "score_pieces.json"
         areas = maps_dir / rel / "areas.json"
-        if not f.is_file() or not areas.is_file():
+        if not areas.is_file():
             continue
         have = {i for i in json.loads(areas.read_text(encoding="utf-8")) if (maps_dir / rel / f"{i}.webp").is_file()}
-        for mid, p in json.loads(f.read_text(encoding="utf-8")).items():
+        for mid, p in located_items(maps_dir / rel):
             for mk in p.get("markers", []):
                 if mk["map"] not in have:
                     continue
@@ -236,8 +243,7 @@ def strings(maps_dir):
                     put(c, e["label"], t.get("label"))
                     if e.get("detail") and not RAW_ITEM.match(e["detail"]):
                         put(c, e["detail"], t.get("detail"))
-        pieces = d / "score_pieces.json"
-        for p in (json.loads(pieces.read_text(encoding="utf-8")) if pieces.is_file() else {}).values():
+        for _mid, p in located_items(d):
             for mk in p.get("markers", []):
                 for c, t in mk.get("tr", {}).items():
                     if mk.get("detail"):
