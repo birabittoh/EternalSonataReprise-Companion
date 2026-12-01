@@ -474,8 +474,8 @@
    "goals:music": "ミュージック",
    "goals:battle": "バトル",
    "goals:costumes": "衣装",
-   "photos": "写真",
-   "album": "ビートの写真",
+   "photos": "スクリーンショット",
+   "album": "写真",
    "trophies": "トロフィー",
    "stats": "統計",
    "community": "コミュニティ",
@@ -486,7 +486,7 @@
   }
  },
  "text": {
-  "Beat's photos": "ビートの写真",
+  "Photos": "写真",
   "First play": "1周目",
   "Encore": "アンコール",
   "Score piece sessions": "スコアピースセッション",

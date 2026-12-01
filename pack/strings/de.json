@@ -474,8 +474,8 @@
    "goals:music": "Musik",
    "goals:battle": "Kampf",
    "goals:costumes": "Kostüme",
-   "photos": "Fotos",
-   "album": "Beats Fotos",
+   "photos": "Screenshots",
+   "album": "Fotos",
    "trophies": "Trophäen",
    "stats": "Statistiken",
    "community": "Community",
@@ -486,7 +486,7 @@
   }
  },
  "text": {
-  "Beat's photos": "Beats Fotos",
+  "Photos": "Fotos",
   "First play": "Erster Durchgang",
   "Encore": "Encore",
   "Score piece sessions": "Partitur-Sessions",

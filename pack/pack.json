@@ -1477,7 +1477,7 @@
   ],
   "maps": [],
   "album": {
-    "title": "Beat's photos",
+    "title": "Photos",
     "grades": [
       {
         "id": 0,
@@ -1587,13 +1587,13 @@
       },
       {
         "view": "photos",
-        "title": "Photos",
+        "title": "Screenshots",
         "icon": "assets/icons/photos.png",
         "style": "light"
       },
       {
         "view": "album",
-        "title": "Beat's photos",
+        "title": "Photos",
         "icon": "assets/icons/album.png",
         "style": "light"
       },

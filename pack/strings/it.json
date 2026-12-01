@@ -474,8 +474,8 @@
    "goals:music": "Musica",
    "goals:battle": "Battaglia",
    "goals:costumes": "Costumi",
-   "photos": "Foto",
-   "album": "Foto di Beat",
+   "photos": "Screenshot",
+   "album": "Foto",
    "trophies": "Trofei",
    "stats": "Statistiche",
    "community": "Comunità",
@@ -486,7 +486,7 @@
   }
  },
  "text": {
-  "Beat's photos": "Foto di Beat",
+  "Photos": "Foto",
   "First play": "Prima partita",
   "Encore": "Encore",
   "Score piece sessions": "Sessioni di brani musicali",

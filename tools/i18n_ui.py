@@ -39,8 +39,8 @@ TILES = {
     "goals:music": ("Musica", "Musique", "Musik", "Música", "ミュージック"),
     "goals:battle": CATEGORIES["battle"],
     "goals:costumes": ("Costumi", "Costumes", "Kostüme", "Trajes", "衣装"),
-    "photos": ("Foto", "Photos", "Fotos", "Fotos", "写真"),
-    "album": ("Foto di Beat", "Photos de Piccolo", "Beats Fotos", "Fotos de Beat", "ビートの写真"),
+    "photos": ("Screenshot", "Captures d'écran", "Screenshots", "Capturas de pantalla", "スクリーンショット"),
+    "album": ("Foto", "Photos", "Fotos", "Fotos", "写真"),
     "trophies": ("Trofei", "Trophées", "Trophäen", "Trofeos", "トロフィー"),
     "stats": ("Statistiche", "Statistiques", "Statistiken", "Estadísticas", "統計"),
     "community": ("Comunità", "Communauté", "Community", "Comunidad", "コミュニティ"),
@@ -50,7 +50,7 @@ TILES = {
 # Plain strings the PWA shows from the pack's English text (breakdown groups).
 TEXT = {
     # The in-game photo album (pack "album" block in tools/gen_pack.py).
-    "Beat's photos": TILES["album"],
+    "Photos": TILES["album"],
     "First play": ("Prima partita", "Première partie", "Erster Durchgang", "Primera partida", "1周目"),
     "Encore": ("Encore", "Encore", "Encore", "Encore", "アンコール"),
     # The session list (tools/gen_maps_pack.py challenges()).

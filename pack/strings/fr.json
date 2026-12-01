@@ -474,8 +474,8 @@
    "goals:music": "Musique",
    "goals:battle": "Combat",
    "goals:costumes": "Costumes",
-   "photos": "Photos",
-   "album": "Photos de Piccolo",
+   "photos": "Captures d'écran",
+   "album": "Photos",
    "trophies": "Trophées",
    "stats": "Statistiques",
    "community": "Communauté",
@@ -486,7 +486,7 @@
   }
  },
  "text": {
-  "Beat's photos": "Photos de Piccolo",
+  "Photos": "Photos",
   "First play": "Première partie",
   "Encore": "Encore",
   "Score piece sessions": "Sessions de partitions",
