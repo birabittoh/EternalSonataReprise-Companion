@@ -112,6 +112,22 @@ def is_num(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
+def check_overview(root, ov, map_ids):
+    if ov is None:
+        return
+    for n, e in enumerate(ov):
+        src = e.get("src", "")
+        if not (root / src).is_file():
+            err(f"overview[{n}]: {src!r} missing")
+            continue
+        body = json.loads((root / src).read_text(encoding="utf-8"))
+        for m in body.get("maps", []):
+            if m.get("id") not in map_ids:
+                err(f"overview[{n}]: {m.get('id')} is not a map of pack.json")
+            if not (root / m.get("thumb", "")).is_file():
+                err(f"overview[{n}]: thumbnail of {m.get('id')} missing")
+
+
 def check_map(root, mp, map_ids):
     name = f"map {mp.get('id')}"
     if not (root / mp.get("image", "")).is_file():
@@ -441,6 +457,7 @@ def main():
     check_party(root, pack.get("party"))
     for mp in pack.get("maps", []):
         check_map(root, mp, maps)
+    check_overview(root, pack.get("overview"), maps)
     check_strings(root, pack, cats, ms, st, ac, maps)
 
     if "home" in pack:

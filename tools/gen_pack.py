@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_maps_pack
 import i18n_ui
 import l10n
+import overview
 
 # The Windows console code page cannot print Japanese names.
 sys.stdout.reconfigure(encoding="utf-8")
@@ -287,6 +288,9 @@ if ARGS.with_maps:
         print("warning: pack/maps/<release>/areas.json missing, no maps (run tools/extract_maps.py per release)")
     else:
         pack["maps"] = game_maps
+        world = overview.build(ROOT / "pack" / "maps", gen_maps_pack.RELEASES)
+        if world:
+            pack["overview"] = world
         # Piece locations are game derived too: only the deploy form has them.
         sessions = gen_maps_pack.challenges(ROOT / "pack" / "maps")
         if sessions:

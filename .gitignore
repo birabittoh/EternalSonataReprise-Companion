@@ -18,3 +18,5 @@ pack/maps/360/
 pack/maps/ps3/
 # Deploy form of pack.json (gen_pack.py --with-maps), game derived
 pack/pack.deploy.json
+# World overview layout and thumbnails (tools/overview.py)
+pack/maps/overview/

@@ -150,6 +150,23 @@ the transform; `map_id` is the area id, or `<layout>_<node>` inside Mysterious
 Unison. Run `python scripts/validate_pack.py`; it checks the images, the
 marker files and that every `dest` is a defined map.
 
+## World overview
+
+`gen_pack.py --with-maps` also runs `tools/overview.py`, which lays every map
+of a release out on one plane and writes `pack/maps/overview/`: a layout file
+per release (`<release>.<hash>.json`, the pack's `overview` entries) and a
+thumbnail per map at 2 px per world unit, cropped to the drawn area. The PWA
+opens it when you zoom out past a whole map.
+
+Areas have no shared coordinates, so the layout comes from the passages. A
+passage within 7 units of the drawn edge puts its destination beside that edge,
+aligned on the passage (an `edge` link); a passage further in (a door, stairs)
+is a `door` link and its destination takes the nearest free spot. Maps the
+passages do not connect (other chapters, event stages) sit next to the maps
+sharing their three letter prefix. Mysterious Unison rooms are placed one by
+one, sharing their layout's thumbnail. The
+script prints the map, link and group counts per release.
+
 ## Skipped
 
 `zzz01` and `zzz02` are debug rooms. Cutscene files (`e*.e`) and `lib.e`
