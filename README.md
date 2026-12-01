@@ -1,12 +1,10 @@
-# Eternal Sonata Companion
+# Eternal Sonata: Reprise Companion
 
-An unofficial, fan-made companion for the
-Eternal Sonata recompilation.
+The companion app for the Eternal Sonata recompilation.
 It is the game pack, branding and deployment for the generic
 [recomp-companion](https://github.com/birabittoh/recomp-companion) system: the
 game reports your progress, a small server stores it per Discord user, and a
-phone app shows what you have done and what is left. Not affiliated with or
-endorsed by the game's creators or publisher; no game art is included in the
+phone app shows what you have done and what is left. No game art is included in the
 repository (see Assets).
 
 ## What is here
