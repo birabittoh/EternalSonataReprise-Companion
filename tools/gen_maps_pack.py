@@ -38,6 +38,18 @@ def group_of(area_id, title):
     return title.split(":")[0].strip() or OTHER
 
 
+def load_areas(d):
+    """A release's areas.json without the stages only cutscenes enter: outside
+    Mysterious Unison, a map with no passage cannot be walked to."""
+    areas = json.loads((d / "areas.json").read_text(encoding="utf-8"))
+    ents_f = d / "entities.json"
+    if not ents_f.is_file():
+        return areas
+    ents = json.loads(ents_f.read_text(encoding="utf-8"))
+    return {i: a for i, a in areas.items()
+            if i.startswith("uns") or any(e.get("kind") == "passage" for e in ents.get(i, []))}
+
+
 def same_image(a, b):
     if a.read_bytes() == b.read_bytes():
         return True
@@ -248,7 +260,7 @@ def challenges(maps_dir):
         d = maps_dir / rel
         if not (d / "areas.json").is_file():
             continue
-        have = {i for i in json.loads((d / "areas.json").read_text(encoding="utf-8")) if (d / f"{i}.webp").is_file()}
+        have = {i for i in load_areas(d) if (d / f"{i}.webp").is_file()}
         for s in load_sessions(d).values():
             e = session_entry(s, have, item_names(rel), rel)
             per.setdefault(e["id"], {})[rel] = e
@@ -344,7 +356,7 @@ def enemy_drops(eq, ents, events, have, add, pin):
 def equipment_sources(d):
     """(equipment.json, {item id: [source]}) of one release, with L titles."""
     eq = json.loads((d / "equipment.json").read_text(encoding="utf-8"))
-    areas = merged_areas(d, json.loads((d / "areas.json").read_text(encoding="utf-8")))
+    areas = merged_areas(d, load_areas(d))
     have = {i: a for i, a in areas.items() if (d / f"{image_name(areas, i)}.webp").is_file()}
     ents_file = d / "entities.json"
     ents = merged_entities(d, json.loads(ents_file.read_text(encoding="utf-8")) if ents_file.is_file() else {})
@@ -641,7 +653,7 @@ def build(maps_dir):
         d = maps_dir / rel
         if not (d / "areas.json").is_file():
             continue
-        areas = merged_areas(d, json.loads((d / "areas.json").read_text(encoding="utf-8")))
+        areas = merged_areas(d, load_areas(d))
         ents_file = d / "entities.json"
         ents = rename_items(merged_entities(d, json.loads(ents_file.read_text(encoding="utf-8"))
                                             if ents_file.is_file() else {}), item_names(rel))
@@ -742,7 +754,7 @@ def piece_markers(maps_dir):
         areas = maps_dir / rel / "areas.json"
         if not areas.is_file():
             continue
-        have = {i for i in json.loads(areas.read_text(encoding="utf-8")) if (maps_dir / rel / f"{i}.webp").is_file()}
+        have = {i for i in load_areas(maps_dir / rel) if (maps_dir / rel / f"{i}.webp").is_file()}
         for mid, p in located_items(maps_dir / rel):
             for mk in p.get("markers", []):
                 if mk["map"] not in have:
@@ -783,6 +795,7 @@ def strings(maps_dir):
         d = maps_dir / rel
         if not (d / "areas.json").is_file():
             continue
+        # Every area votes on the group names, cutscene stages included.
         areas = merged_areas(d, json.loads((d / "areas.json").read_text(encoding="utf-8")))
         have = {i for i in areas if (d / f"{image_name(areas, i)}.webp").is_file()}
         for i in sorted(have):

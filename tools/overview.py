@@ -18,6 +18,8 @@ import re
 import numpy as np
 from PIL import Image
 
+from gen_maps_pack import load_areas
+
 EDGE = 7.0       # world units from the walkable edge that still count as on it
 GAP = 3.0        # world units between maps
 MARGIN = 4.0     # world units around the whole overview; the app adds screen space
@@ -53,7 +55,7 @@ class Packer:
 
 
 def load_maps(d):
-    areas = json.loads((d / "areas.json").read_text(encoding="utf-8"))
+    areas = load_areas(d)
     ents_f = d / "entities.json"
     ents = json.loads(ents_f.read_text(encoding="utf-8")) if ents_f.is_file() else {}
     uns_f = d / "unison.json"
