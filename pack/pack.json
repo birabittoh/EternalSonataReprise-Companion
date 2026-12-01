@@ -29,6 +29,11 @@
       "order": 1
     },
     {
+      "id": "magic",
+      "title": "Magic",
+      "order": 5
+    },
+    {
       "id": "scorepieces",
       "title": "Score Pieces",
       "order": 2

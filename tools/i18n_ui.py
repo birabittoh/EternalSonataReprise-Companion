@@ -15,6 +15,7 @@ def pick(row, code):
 
 CATEGORIES = {
     "party": ("Gruppo", "Groupe", "Gruppe", "Grupo", "パーティ"),
+    "magic": ("Magie", "Magies", "Magie", "Magia", "魔法"),
     "scorepieces": ("Brani musicali", "Partitions", "Partituren", "Fragmentos de partitura", "スコアピース"),
     "music": ("Musica e piano", "Musique et piano", "Musik und Klavier", "Música y piano", "ミュージックとピアノ"),
     "photos": ("Foto", "Photos", "Fotos", "Fotos", "写真"),
@@ -102,6 +103,10 @@ CHARACTERS = {  # official names; Beat, Viola, Falsetto and March change per lan
     "crescendo": ("Crescendo", "Crescendo", "Crescendo", "Crescendo", "クレッシェンド"),
     "serenade": ("Serenata", "Sérénade", "Serenade", "Serenata", "セレナーデ"),
 }
+
+# Description of a magic goal; the title is the magic's own name from the game.
+MAGIC_LEARNED = {"en": "Learned by {name}.", "it": "Appresa da {name}.", "fr": "Apprise par {name}.",
+                 "de": "Erlernt von {name}.", "es": "La aprende {name}.", "ja": "{name}が習得する。"}
 
 # Per language wording. {n}, {name}, {nth} are filled by milestone_text().
 W = {
