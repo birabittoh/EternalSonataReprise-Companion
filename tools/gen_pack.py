@@ -396,15 +396,17 @@ if ARGS.with_maps:
     achievements = xlast_achievements()
     have_ids = {a["id"] for a in ach}
     place = {label for label in AREAS.values()}
+    # Areas left out of the pack (cutscene only stages) take their titles with them.
+    pack_ids = {m["id"] for m in pack["maps"]}
     for code in l10n.CODES:
         g = game_maps[code]
         # Place names are map groups and the labels of the area time stat.
         g["text"].update({p: g["groups"][p] for p in place if p in g["groups"] and g["groups"][p] != p})
         catalogue = {"achievements": {i: e[code] for i, e in sorted(achievements.items(), key=lambda kv: int(kv[0]))
                                       if code in e and i in have_ids},
-                     "maps": g["maps"], "groups": g["groups"]}
+                     "maps": {i: t for i, t in g["maps"].items() if i in pack_ids}, "groups": g["groups"]}
         dump(STRINGS / f"{code}.game.json", {"catalogue": catalogue, "text": g["text"]}, sort_keys=True)
-        counts[code][2:5] = [len(catalogue["achievements"]), len(g["maps"]), len(g["text"])]
+        counts[code][2:5] = [len(catalogue["achievements"]), len(catalogue["maps"]), len(g["text"])]
     for c, en, old, new in conflicts[:5]:
         print(f"note: {c} has two translations of {en!r}: {old!r} kept, {new!r} dropped")
     if conflicts:

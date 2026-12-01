@@ -167,6 +167,47 @@ sharing their three letter prefix. Mysterious Unison rooms are placed one by
 one, sharing their layout's thumbnail. The
 script prints the map, link and group counts per release.
 
+## Day and night
+
+Several areas exist twice or three times with the same title and walk mesh,
+differing in lighting (`tnt02`/`tnt03`, `ktm01`/`ktm06`, ...).
+`tools/time_of_day.py` (per release, run after `extract_maps.py`, which also
+writes it for the areas it renders) reads each area's `NLIT` light records and
+`NFOG` fog colour and writes `"time": "day" | "evening" | "night"` into
+`areas.json` without re-rendering. With luminance 0.2126 r + 0.7152 g + 0.0722 b
+and "blue" meaning b > r, an area is:
+
+* night when the ambient light is blue and darker than 0.45; or the fog is blue,
+  darker than 0.25, and the ambient is blue; or the fog is blue, darker than 0.45
+  and most point lights are blue;
+* else evening when a light is named `yuugata*` or a directional light is
+  orange (r >= 0xE0, g <= 0x80, b <= 0x40);
+* else day.
+
+`gen_maps_pack.py` treats maps of one release as alternates of one place when
+they share the English title, their world rectangles (from width, height and
+transform) overlap with IoU >= 0.9 and every member has a different `time`. If
+a set repeats a time, the member of each time that best matches the others is
+kept and the rest stay plain maps. Groups need at least two members. Each
+member's pack entry gets
+
+```json
+"alt": { "group": "tnt02", "label": "Day", "icon": "sun", "order": 0 }
+```
+
+`group` is the id of the day member (else the first by `order`), `label` and
+`icon` are Day/sun (0), Evening/sunset (1), Night/moon (2). Members keep their
+own image, transform, markers and passages. `alt` is computed per release; if it
+differs between releases the entry splits into `variants` as for any other
+difference. The labels are translated in `tools/i18n_ui.py` (`TEXT`).
+
+In the overview an alt group is one node: `overview.py` lays out the primary
+(the `group` member; a passage to any member counts as one to the primary) and
+gives every other member the same rectangle, its own thumbnail cut from the same
+world rectangle and its own `k`, `ox`, `oy`, so a world point lands on the same
+spot in each. Links and markers are emitted for every member; the PWA shows one
+member per group.
+
 ## Skipped
 
 `zzz01` and `zzz02` are debug rooms. Cutscene files (`e*.e`) and `lib.e`

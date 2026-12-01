@@ -56,6 +56,7 @@ except ImportError:
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import l10n  # noqa: E402
+import time_of_day  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -649,6 +650,7 @@ def work(job):
     try:
         d = Decoder(data_root, scripts_dir, decoded).read(area)
         title_tr = l10n.area_title_tr(d, title, l10n.load_btx(scripts_dir))
+        tod = time_of_day.classify(d)
         loaded = load_area(d, area)
         if not loaded:
             return area, None, "no map model named after the area"
@@ -661,7 +663,7 @@ def work(job):
             return area, None, "no walk mesh"
         img, transform, indoor = render(walk, shapes)
         img.save(out / f"{area}.webp", format="WEBP", quality=WEBP_QUALITY, method=4)
-        return area, {"width": img.width, "height": img.height, "transform": transform,
+        return area, {"width": img.width, "height": img.height, "transform": transform, "time": tod,
                       **({"title_tr": title_tr} if title_tr else {})}, f"{time.time() - t0:.1f}s{' indoor' if indoor else ''}"
     except Exception as e:  # noqa: BLE001  report and keep going
         return area, None, f"failed: {e!r}"

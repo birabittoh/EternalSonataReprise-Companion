@@ -625,6 +625,58 @@ def key(m):
     return json.dumps(m, sort_keys=True)
 
 
+ALT = {"day": ("Day", "sun", 0), "evening": ("Evening", "sunset", 1), "night": ("Night", "moon", 2)}
+ALT_IOU = 0.9
+
+
+def world_rect(a):
+    t = a["transform"]
+    return (-t["ox"] / t["sx"], -t["oz"] / t["sz"],
+            (a["width"] - t["ox"]) / t["sx"], (a["height"] - t["oz"]) / t["sz"])
+
+
+def iou(a, b):
+    w = min(a[2], b[2]) - max(a[0], b[0])
+    h = min(a[3], b[3]) - max(a[1], b[1])
+    if w <= 0 or h <= 0:
+        return 0.0
+    i = w * h
+    return i / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i)
+
+
+def alt_groups(areas):
+    """{map id: alt entry} for the day, evening and night versions of one place:
+    same English title, world rectangles overlapping by IoU >= 0.9, a different
+    `time` each. Where a set repeats a time, the member of each time that best
+    matches the others is kept (the rest stay plain maps)."""
+    cand = {i: a for i, a in areas.items()
+            if a.get("time") in ALT and "image_of" not in a and not i.startswith("uns") and a.get("title")}
+    rect = {i: world_rect(a) for i, a in cand.items()}
+    by_title = {}
+    for i in sorted(cand):
+        by_title.setdefault(cand[i]["title"], []).append(i)
+    out = {}
+    for ids in by_title.values():
+        left = list(ids)
+        while left:
+            seed = left.pop(0)
+            comp = [seed] + [i for i in left if iou(rect[seed], rect[i]) >= ALT_IOU]
+            left = [i for i in left if i not in comp]
+            score = lambda i: sum(iou(rect[i], rect[j]) for j in comp if cand[j]["time"] != cand[i]["time"])
+            best = {}
+            for i in comp:
+                t = cand[i]["time"]
+                if t not in best or score(i) > score(best[t]):
+                    best[t] = i
+            mem = sorted(best.values(), key=lambda i: ALT[cand[i]["time"]][2])
+            if len(mem) < 2:
+                continue
+            for i in mem:
+                label, icon, order = ALT[cand[i]["time"]]
+                out[i] = {"group": mem[0], "label": label, "icon": icon, "order": order}
+    return out
+
+
 def merge_markers(per_release):
     """per_release: {release: [marker]}. Markers every given release has stay as
     they are; the others get the variants that have them. Identical markers
@@ -661,6 +713,7 @@ def build(maps_dir):
         data[rel] = (d, {i: areas[i] for i in have}, ents, have, load_sessions(d))
     if not data:
         return None
+    alts = {r: alt_groups(data[r][1]) for r in data}
     rels = list(data)
     ids = sorted({i for _d, a, _e, _h, _s in data.values() for i in a})
 
@@ -674,17 +727,18 @@ def build(maps_dir):
             d, areas, _e, _h, _s = data[r]
             a = areas[area_id]
             for g in groups:
-                gd, ga = g[0]
+                gd, ga, gr = g[0]
                 if (ga["transform"] == a["transform"] and ga["title"] == a["title"]
+                        and alts[gr].get(area_id) == alts[r].get(area_id)
                         and same_image(gd / f"{image_name(data[r][1], area_id)}.webp",
                                        d / f"{image_name(areas, area_id)}.webp")):
-                    g.append((d, a))
+                    g.append((d, a, r))
                     break
             else:
-                groups.append([(d, a)])
+                groups.append([(d, a, r)])
         for g in groups:
-            d0, a0 = g[0]
-            members = [r for r in present if data[r][0] in [x[0] for x in g]]
+            d0, a0, _r0 = g[0]
+            members = [r for r in present if r in [x[2] for x in g]]
             mk = merge_markers({r: markers[r] for r in members})
             img = a0.get("image_of", area_id)
             entry = {"id": area_id, "title": a0["title"] or area_id.upper(),
@@ -692,6 +746,8 @@ def build(maps_dir):
                                                      "webp", keep),
                      "width": a0["width"], "height": a0["height"],
                      "group": group_of(area_id, a0["title"]), "transform": a0["transform"]}
+            if alts[members[0]].get(area_id):
+                entry["alt"] = alts[members[0]][area_id]
             if len(present) < len(rels) or len(groups) > 1:
                 entry["variants"] = members
             if mk:

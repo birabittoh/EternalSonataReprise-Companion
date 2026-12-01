@@ -57,6 +57,10 @@ TEXT = {
     "Equipment": TILES["equipment"],
     "Weapons": ("Armi", "Armes", "Waffen", "Armas", "武器"),
     "Armor": ("Armature", "Armures", "Rüstungen", "Armaduras", "防具"),
+    # Day and night versions of a map (tools/gen_maps_pack.py alt_groups()).
+    "Day": ("Giorno", "Jour", "Tag", "Día", "昼"),
+    "Evening": ("Sera", "Soir", "Abend", "Tarde", "夕方"),
+    "Night": ("Notte", "Nuit", "Nacht", "Noche", "夜"),
     "Accessories": ("Accessori", "Accessoires", "Accessoires", "Accesorios", "アクセサリー"),
     "Pick a score piece to play along with these NPCs. Each result gives its own reward once, "
     "and you can play again as often as you like.": (

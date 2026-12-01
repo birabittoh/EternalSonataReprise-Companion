@@ -276,7 +276,9 @@ Residence` groups under `Tenuto Village`, unnamed areas under `Other`),
 `image` is `maps/<id>.webp`, `transform` is as above and `markers_src` is
 `maps/<id>.json`, a list of `{ x, y, kind, title, detail?, dest?, flag? }` with
 pixel coordinates. `dest` is kept only when that map exists. Chest titles carry
-the item name already, so the raw `item N` detail is dropped.
+the item name already, so the raw `item N` detail is dropped. Day, evening and
+night versions of one place carry `alt` (`{ group, label, icon, order }`); see
+`pack/maps/README.md`, Day and night.
 
 ### Flags and score piece sessions
 

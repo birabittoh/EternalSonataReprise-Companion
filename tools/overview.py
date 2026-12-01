@@ -7,7 +7,11 @@ A passage near a map's edge puts its destination beside that edge, aligned on
 the passage; a passage away from every edge (a door, stairs) is a `door` link
 and its destination goes in the nearest free spot instead. Groups of maps the
 passages do not connect sit beside the maps that share their id prefix.
-Mysterious Unison rooms are left out: they have their own maps."""
+Mysterious Unison rooms are left out: they have their own maps.
+
+Day and night versions of a place (`alt` groups) are one node: the group's
+primary is laid out, and the other members share its rectangle with their own
+thumbnail and transform so the same world point lands on the same spot."""
 import collections
 import hashlib
 import io
@@ -18,7 +22,7 @@ import re
 import numpy as np
 from PIL import Image
 
-from gen_maps_pack import load_areas
+from gen_maps_pack import alt_groups, load_areas
 
 EDGE = 7.0       # world units from the walkable edge that still count as on it
 GAP = 3.0        # world units between maps
@@ -77,8 +81,26 @@ def load_maps(d):
         t = ar["transform"]
         s = t["sx"]
         x0, y0, x1, y1 = boxes[lid]
-        m = dict(img=img, stem=lid, s=s, t=t, marks=marks, crop=(x0, y0, x1, y1), w=(x1 - x0) / s, h=(y1 - y0) / s, ps=[])
-        for e in marks:
+        maps[aid] = dict(img=img, stem=lid, s=s, t=t, marks=marks, crop=(x0, y0, x1, y1), w=(x1 - x0) / s, h=(y1 - y0) / s)
+    # Alternates take the primary's world rectangle, cut from their own image.
+    alts = alt_groups({i: areas[i] for i in maps if i in areas})
+    for i, alt in alts.items():
+        p = maps[alt["group"]]
+        if i == alt["group"]:
+            continue
+        m, tp = maps[i], p["t"]
+        cx0, cy0, cx1, cy1 = p["crop"]
+        wx = [(cx0 - tp["ox"]) / tp["sx"], (cx1 - tp["ox"]) / tp["sx"]]
+        wz = [(cy0 - tp["oz"]) / tp["sz"], (cy1 - tp["oz"]) / tp["sz"]]
+        t = m["t"]
+        m["crop"] = (round(t["sx"] * wx[0] + t["ox"]), round(t["sz"] * wz[0] + t["oz"]),
+                     round(t["sx"] * wx[1] + t["ox"]), round(t["sz"] * wz[1] + t["oz"]))
+        m["w"], m["h"] = p["w"], p["h"]
+    for aid, m in maps.items():
+        m["ps"] = []
+        m["alt"] = alts.get(aid, {}).get("group", aid)
+        t, s, (x0, y0, _x1, _y1) = m["t"], m["s"], m["crop"]
+        for e in m["marks"]:
             if e.get("kind") != "passage" or not e.get("dest"):
                 continue
             px = (t["sx"] * e["x"] + t["ox"] - x0) / s
@@ -86,7 +108,6 @@ def load_maps(d):
             dist = dict(W=px, E=m["w"] - px, N=py, S=m["h"] - py)
             side = min(dist, key=dist.get)
             m["ps"].append(dict(dest=e["dest"], x=px, y=py, side=side, du=dist[side]))
-        maps[aid] = m
     return maps
 
 
@@ -273,7 +294,7 @@ def layout(maps, floors=False):
 
 
 def thumb(m):
-    im = Image.open(m["img"]).convert("RGBA").crop(m["crop"])
+    im = Image.open(m["img"]).convert("RGBA").crop(m["crop"])  # may reach past the image: transparent
     w, h = max(1, round(m["w"] * THUMB)), max(1, round(m["h"] * THUMB))
     buf = io.BytesIO()
     im.resize((w, h), Image.LANCZOS).save(buf, "WEBP", quality=70, method=4)
@@ -309,8 +330,39 @@ def unison_marks(i, m, e):
     return out
 
 
+def full_links(maps, world, placed):
+    """Links of every map, alternates included, as (a, b, kind, points). `placed`
+    holds the kinds the layout settled on for the primaries."""
+    def port(a, b):
+        ps = [p for p in maps[a]["ps"] if p["dest"] == b]
+        return min(ps, key=lambda p: p["du"]) if ps else None
+
+    out = []
+    for k in sorted({tuple(sorted((a, p["dest"]))) for a in maps for p in maps[a]["ps"]
+                     if p["dest"] in maps and p["dest"] != a}):
+        a, b = k
+        ra, rb = maps[a]["alt"], maps[b]["alt"]
+        if ra == rb:
+            continue
+        kind = placed.get(tuple(sorted((ra, rb))))
+        if kind is None:
+            continue
+        pts = []
+        for x, y in ((a, b), (b, a)):
+            p = port(x, y)
+            px, py = (p["x"], p["y"]) if p else (maps[x]["w"] / 2, maps[x]["h"] / 2)
+            pts += [world[x][0] + px, world[x][1] + py]
+        out.append((a, b, kind, pts))
+    return out
+
+
 def write_part(out_dir, stem, title, icon, maps, floors, keep, thumbs):
-    world, links, comps = layout(maps, floors)
+    prim = {i: dict(m, ps=[dict(p, dest=maps[p["dest"]]["alt"] if p["dest"] in maps else p["dest"])
+                           for p in m["ps"]]) for i, m in maps.items() if m["alt"] == i}
+    world, links, comps = layout(prim, floors)
+    placed = {(a, b): kind for a, b, kind, _p in links}
+    world.update({i: world[m["alt"]] for i, m in maps.items() if m["alt"] != i})
+    links = full_links(maps, world, placed)
     x0 = min(p[0] for p in world.values()) - MARGIN
     y0 = min(p[1] for p in world.values()) - MARGIN
     body = {"title": title, "icon": icon, "width": 0, "height": 0, "maps": [], "links": []}
@@ -334,7 +386,8 @@ def write_part(out_dir, stem, title, icon, maps, floors, keep, thumbs):
     body["width"] = round(max(e["x"] + e["w"] for e in body["maps"]) + MARGIN, 1)
     body["height"] = round(max(e["y"] + e["h"] for e in body["maps"]) + MARGIN, 1)
     kinds = collections.Counter(k for _a, _b, k, _p in links)
-    print(f"overview {stem}: {len(world)} maps, {kinds['edge']} edge and {kinds['door']} door links, "
+    alts = len({m["alt"] for i, m in maps.items() if m["alt"] != i})
+    print(f"overview {stem}: {len(world)} maps, {alts} alt groups, {kinds['edge']} edge and {kinds['door']} door links, "
           f"{len(comps)} groups, {sum(len(c) == 1 for c in comps)} maps with no link")
     data = json.dumps(body, separators=(",", ":")).encode()
     return "maps/overview/" + write_hashed(out_dir, stem, data, "json", keep)

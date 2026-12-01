@@ -128,6 +128,42 @@ def check_overview(root, ov, map_ids):
                 err(f"overview[{n}]: thumbnail of {m.get('id')} missing")
 
 
+ALT_LABELS = {"Day": "sun", "Evening": "sunset", "Night": "moon"}
+
+
+def check_alts(maps):
+    """`alt`: day and night versions of one place. Per variant, every group has
+    at least two members, one of them the group id, with distinct labels."""
+    rels = {v for m in maps for v in (m.get("variants") or [])} or {None}
+    for m in maps:
+        a = m.get("alt")
+        if a is None:
+            continue
+        name = f"map {m.get('id')} alt"
+        if not isinstance(a, dict) or not isinstance(a.get("group"), str):
+            err(f"{name}: needs a group id")
+        elif ALT_LABELS.get(a.get("label")) != a.get("icon"):
+            err(f"{name}: label {a.get('label')!r} and icon {a.get('icon')!r} do not match "
+                "(Day sun, Evening sunset, Night moon)")
+        if not isinstance(a.get("order"), int) or isinstance(a.get("order"), bool):
+            err(f"{name}: order must be an integer")
+    for v in rels:
+        groups = {}
+        for m in maps:
+            if m.get("alt") and (v is None or not m.get("variants") or v in m["variants"]):
+                groups.setdefault(m["alt"].get("group"), []).append(m)
+        for g, ms in groups.items():
+            where = f"alt group {g}" + (f" ({v})" if v else "")
+            ids = [m["id"] for m in ms]
+            if len(ms) < 2:
+                err(f"{where}: needs at least 2 members, has {ids}")
+            if g not in ids:
+                err(f"{where}: group id is not one of its members {ids}")
+            labels = [m["alt"].get("label") for m in ms]
+            if len(set(labels)) != len(labels):
+                err(f"{where}: labels repeat in {ids}")
+
+
 def check_map(root, mp, map_ids):
     name = f"map {mp.get('id')}"
     if not (root / mp.get("image", "")).is_file():
@@ -457,6 +493,7 @@ def main():
     check_party(root, pack.get("party"))
     for mp in pack.get("maps", []):
         check_map(root, mp, maps)
+    check_alts(pack.get("maps", []))
     check_overview(root, pack.get("overview"), maps)
     check_strings(root, pack, cats, ms, st, ac, maps)
 

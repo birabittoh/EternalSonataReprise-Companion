@@ -88,9 +88,12 @@ pip install numpy pillow
 # Xbox 360 (360-pal is found inside the folder)
 python3 tools/extract_maps.py --game-dir ../EternalSonataReprise/assets-build
 python3 tools/extract_map_entities.py --game-dir ../EternalSonataReprise/assets-build
+# Day, evening or night of each area (writes "time" into areas.json, no re-render)
+python3 tools/time_of_day.py --game-dir ../EternalSonataReprise/assets-build
 # PS3 (installed folder with index.vmtoc; EBOOT.elf supplies enemy names)
 python3 tools/extract_maps.py --game-dir ../EternalSonataReprise/assets/ps3-usa
 python3 tools/extract_map_entities.py --game-dir ../EternalSonataReprise/assets/ps3-usa     --eboot ../EternalSonataReprise-Assets/EBOOT.elf
+python3 tools/time_of_day.py --game-dir ../EternalSonataReprise/assets/ps3-usa
 # Score piece sessions, per release (the grade table comes from default.xex or EBOOT.elf)
 python3 tools/extract_sessions.py --game-dir ../EternalSonataReprise/assets-build
 python3 tools/extract_sessions.py --game-dir ../EternalSonataReprise/assets/ps3-usa
