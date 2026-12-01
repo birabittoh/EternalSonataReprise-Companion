@@ -1476,6 +1476,23 @@
     }
   ],
   "maps": [],
+  "album": {
+    "title": "Beat's photos",
+    "grades": [
+      {
+        "id": 0,
+        "name": "Excellent"
+      },
+      {
+        "id": 1,
+        "name": "Good"
+      },
+      {
+        "id": 2,
+        "name": "Poor"
+      }
+    ]
+  },
   "home": {
     "background": "assets/home_bg.webp",
     "logo": "assets/logo.png",
@@ -1571,6 +1588,12 @@
       {
         "view": "photos",
         "title": "Photos",
+        "icon": "assets/icons/photos.png",
+        "style": "light"
+      },
+      {
+        "view": "album",
+        "title": "Beat's photos",
         "icon": "assets/icons/photos.png",
         "style": "light"
       },

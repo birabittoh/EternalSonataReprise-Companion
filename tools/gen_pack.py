@@ -254,6 +254,7 @@ home = {
         tile("goals", "Battle", "battle", "light", "battle"),
         tile("goals", "Costumes", "costumes", "light", "costumes", ["ps3"]),
         tile("photos", "Photos", "photos", "light"),
+        tile("album", "Beat's photos", "photos", "light"),
         tile("trophies", "Trophies", "trophies", "light"),
         tile("stats", "Stats", "stats", "light"),
         tile("community", "Community", "community", "light"),
@@ -279,6 +280,9 @@ pack = {
     "stats": stats,
     "achievements": ach,
     "maps": [],
+    "album": {"title": "Beat's photos",
+              "grades": [{"id": 0, "name": "Excellent"}, {"id": 1, "name": "Good"},
+                         {"id": 2, "name": "Poor"}]},
     "home": home,
 }
 PLACES = {}

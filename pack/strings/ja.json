@@ -475,6 +475,7 @@
    "goals:battle": "バトル",
    "goals:costumes": "衣装",
    "photos": "写真",
+   "album": "ビートの写真",
    "trophies": "トロフィー",
    "stats": "統計",
    "community": "コミュニティ",
@@ -485,6 +486,10 @@
   }
  },
  "text": {
+  "Beat's photos": "ビートの写真",
+  "Excellent": "素晴らしい",
+  "Good": "良い",
+  "Poor": "いまいち",
   "First play": "1周目",
   "Encore": "アンコール",
   "Score piece sessions": "スコアピースセッション",

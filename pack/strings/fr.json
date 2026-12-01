@@ -475,6 +475,7 @@
    "goals:battle": "Combat",
    "goals:costumes": "Costumes",
    "photos": "Photos",
+   "album": "Photos de Piccolo",
    "trophies": "Trophées",
    "stats": "Statistiques",
    "community": "Communauté",
@@ -485,6 +486,10 @@
   }
  },
  "text": {
+  "Beat's photos": "Photos de Piccolo",
+  "Excellent": "Excellente",
+  "Good": "Bonne",
+  "Poor": "Médiocre",
   "First play": "Première partie",
   "Encore": "Encore",
   "Score piece sessions": "Sessions de partitions",
