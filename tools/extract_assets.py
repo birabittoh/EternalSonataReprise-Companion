@@ -53,9 +53,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 # Icon key -> (AppKeep.bmd NTEX ordinal, expected size).
 ICONS = {
     "overview": (274, (128, 64)),
-    "goals": (8, (128, 128)),
     "scorepieces": (105, (64, 64)),
-    "music": (107, (64, 64)),
     "sessions": (108, (64, 64)),
     "party": (104, (64, 64)),
     "daily": (88, (48, 48)),
@@ -63,7 +61,6 @@ ICONS = {
     "photos": (237, (64, 64)),
     "album": (106, (64, 64)),
     "stats": (103, (64, 64)),
-    "community": (240, (64, 64)),
     "settings": (109, (64, 64)),
     "equipment": (264, (64, 64)),
 }

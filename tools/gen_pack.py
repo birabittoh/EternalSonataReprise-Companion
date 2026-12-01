@@ -65,12 +65,6 @@ _ap.add_argument("--with-maps", action="store_true",
 ARGS = _ap.parse_args()
 AREAS = load_areas(ARGS.area_header)
 
-CHAPTERS = [
-    ("Raindrops", False), ("Revolution", False), ("Fantaisie-Impromptu", False),
-    ("Grande Valse Brillante", True), ("Nocturne", True), ("Tristesse", True),
-    ("Heroic", True), ("Heaven's Mirror", True),
-]
-
 CHARACTERS = [  # (id, name, secret)
     ("allegretto", "Allegretto", False), ("polka", "Polka", False), ("beat", "Beat", False),
     ("frederic", "Frederic", False), ("viola", "Viola", False), ("salsa", "Salsa", False),
@@ -81,14 +75,8 @@ PS3_CHARACTERS = [  # only on PS3 data, hidden for the 360 release
     ("crescendo", "Crescendo", True), ("serenade", "Serenade", True),
 ]
 
-PIANO = [  # by flag id 80..86
-    ("raindrops", "Raindrops"), ("revolution", "Revolution"),
-    ("fantaisie_impromptu", "Fantaisie-Impromptu"), ("grande_valse_brillante", "Grande Valse Brillante"),
-    ("nocturne", "Nocturne"), ("tristesse", "Tristesse"), ("heroic", "Heroic"),
-]
-
 categories = [
-    ("story", "Story", 0), ("party", "Party", 1), ("scorepieces", "Score Pieces", 2),
+    ("party", "Party", 1), ("scorepieces", "Score Pieces", 2),
     ("music", "Music and Piano", 3), ("photos", "Photography", 4), ("battle", "Battle", 5),
     ("encore", "Encore", 6), ("general", "Journey", 7), ("costumes", "Costumes", 8),
 ]
@@ -101,11 +89,6 @@ def m(id, title, desc, cat, total=0, secret=False, variants=None):
                "total": total, "secret": secret, "order": len(ms) * 10,
                **({"variants": variants} if variants else {})})
 
-
-for i, (name, sec) in enumerate(CHAPTERS, 1):
-    label = "Final Chapter" if i == 8 else f"Chapter {i}"
-    m(f"chapter_{i}", f"{label}: {name}", f"Reach {label} ({name}) in the story.", "story", 0, sec)
-m("game_clear", "The Curtain Falls", "See the story through to its ending.", "story", 0, True)
 
 for cid, name, sec in CHARACTERS:
     m(f"joined_{cid}", f"{name} joins the party", f"Recruit {name} into the party.", "party", 0, sec)
@@ -128,13 +111,6 @@ for mid, title, desc in [
     ("costume_beat_2", "Beat's New Costume", "Found in a chest in Ritardando Sewers."),
 ]:
     m(mid, title, desc, "costumes", variants=["ps3"])
-
-for pid, name in PIANO:
-    m(f"piano_{pid}", f"Piano: {name}", f"Unlock {name} in the Piano Music menu.", "music")
-m("piano_all", "Recital hall", "Unlock all seven Piano Music pieces.", "music", 7)
-m("music_event", "OST: Event themes", "Unlock every track on the Event tab of the Music menu.", "music", 22)
-m("music_field", "OST: Field themes", "Unlock every track on the Field tab of the Music menu.", "music", 31)
-m("music_battle", "OST: Battle themes", "Unlock every track on the Battle tab of the Music menu.", "music", 9)
 
 m("first_battle", "First encounter", "Start a battle.", "battle")
 m("first_victory", "First victory", "Win a battle.", "battle")
@@ -244,20 +220,17 @@ home = {
     "tiles": [
         tile("overview", "Overview", "overview", "light"),
         tile("timeline", "Daily progress", "daily", "light"),
-        tile("goals", "Story", "goals", "light", "story"),
         tile("party", "Party", "party", "light"),
         tile("map", "Maps", "map", "light"),
         tile("challenges", "Score piece sessions", "sessions", "light"),
         tile("equipment", "Equipment", "equipment", "light"),
         tile("goals", "Score Pieces", "scorepieces", "light", "scorepieces"),
-        tile("goals", "Music", "music", "light", "music"),
         tile("goals", "Battle", "battle", "light", "battle"),
         tile("goals", "Costumes", "costumes", "light", "costumes", ["ps3"]),
         tile("photos", "Screenshots", "photos", "light"),
         tile("album", "Photos", "album", "light"),
         tile("trophies", "Trophies", "trophies", "light"),
         tile("stats", "Stats", "stats", "light"),
-        tile("community", "Community", "community", "light"),
         tile("settings", "Settings", "settings", "light"),
     ],
 }
@@ -322,11 +295,10 @@ print(len(pack["maps"]), "maps,", len(ms), "milestones,", len(stats), "stats,", 
 def authored_strings(code):
     """The committed translation of the catalogue, from tools/i18n_ui.py."""
     cats = {i: i18n_ui.pick(i18n_ui.CATEGORIES[i], code) for i, _t, _o in categories}
-    known_pieces = {pid for pid, _n in PIANO}
     known_chars = {cid for cid, _n, _s in CHARACTERS + PS3_CHARACTERS}
     mil = {}
     for mile in ms:
-        t = i18n_ui.milestone_text(code, mile["id"], known_pieces, known_chars)
+        t = i18n_ui.milestone_text(code, mile["id"], known_chars)
         if t is None:
             raise SystemExit(f"gen_pack: no {code} text for milestone {mile['id']} (tools/i18n_ui.py)")
         mil[mile["id"]] = {"title": t[0], "description": t[1]}

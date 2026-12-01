@@ -13,7 +13,7 @@ from pathlib import Path
 ID_RE = re.compile(r"^[a-z0-9_.:-]{1,64}$")
 UNITS = {"count", "seconds", "currency", "percent", "distance", "raw"}
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
-VIEWS = {"overview", "goals", "stats", "trophies", "photos", "map", "community", "party", "settings", "timeline",
+VIEWS = {"overview", "goals", "stats", "trophies", "photos", "map", "party", "settings", "timeline",
          "challenges", "equipment", "album"}
 STYLES = {"light", "dark"}
 VARIANT_RE = re.compile(r"^[a-z0-9_-]{1,16}$")

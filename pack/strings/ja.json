@@ -1,42 +1,6 @@
 {
  "catalogue": {
   "milestones": {
-   "chapter_1": {
-    "title": "第1章：雨だれ",
-    "description": "ストーリーで第1章「雨だれ」に到達する。"
-   },
-   "chapter_2": {
-    "title": "第2章：革命",
-    "description": "ストーリーで第2章「革命」に到達する。"
-   },
-   "chapter_3": {
-    "title": "第3章：幻想即興曲",
-    "description": "ストーリーで第3章「幻想即興曲」に到達する。"
-   },
-   "chapter_4": {
-    "title": "第4章：華麗なる大円舞曲",
-    "description": "ストーリーで第4章「華麗なる大円舞曲」に到達する。"
-   },
-   "chapter_5": {
-    "title": "第5章：夜想曲",
-    "description": "ストーリーで第5章「夜想曲」に到達する。"
-   },
-   "chapter_6": {
-    "title": "第6章：別れの曲",
-    "description": "ストーリーで第6章「別れの曲」に到達する。"
-   },
-   "chapter_7": {
-    "title": "第7章：英雄",
-    "description": "ストーリーで第7章「英雄」に到達する。"
-   },
-   "chapter_8": {
-    "title": "最終章：鏡天花",
-    "description": "ストーリーで最終章「鏡天花」に到達する。"
-   },
-   "game_clear": {
-    "title": "幕が下りる",
-    "description": "ストーリーを最後まで見届ける。"
-   },
    "joined_allegretto": {
     "title": "アレグレットが仲間になる",
     "description": "アレグレットをパーティに加える。"
@@ -99,131 +63,131 @@
    },
    "score_piece_01": {
     "title": "スコアピース1",
-    "description": "アゴゴの村"
+    "description": "全32個のうち1番のスコアピースを見つける。"
    },
    "score_piece_02": {
     "title": "スコアピース2",
-    "description": "アンダンテの町・倉庫"
+    "description": "全32個のうち2番のスコアピースを見つける。"
    },
    "score_piece_03": {
     "title": "スコアピース3",
-    "description": "寝室"
+    "description": "全32個のうち3番のスコアピースを見つける。"
    },
    "score_piece_04": {
     "title": "スコアピース4",
-    "description": "海賊船ドルチェ・地下４階・船室"
+    "description": "全32個のうち4番のスコアピースを見つける。"
    },
    "score_piece_05": {
     "title": "スコアピース5",
-    "description": "フェルマータの砦・中央道北"
+    "description": "全32個のうち5番のスコアピースを見つける。"
    },
    "score_piece_06": {
     "title": "スコアピース6",
-    "description": "リタルダント・パン屋"
+    "description": "全32個のうち6番のスコアピースを見つける。"
    },
    "score_piece_07": {
     "title": "スコアピース7",
-    "description": "アンダンテの町"
+    "description": "全32個のうち7番のスコアピースを見つける。"
    },
    "score_piece_08": {
     "title": "スコアピース8",
-    "description": "リタルダント・パン屋"
+    "description": "全32個のうち8番のスコアピースを見つける。"
    },
    "score_piece_09": {
     "title": "スコアピース9",
-    "description": "バロック城・執務室"
+    "description": "全32個のうち9番のスコアピースを見つける。"
    },
    "score_piece_10": {
     "title": "スコアピース10",
-    "description": "↑ フォルテ城下町"
+    "description": "全32個のうち10番のスコアピースを見つける。"
    },
    "score_piece_11": {
     "title": "スコアピース11",
-    "description": "ユニゾン・地下1、2、6、9、10、11、12階"
+    "description": "全32個のうち11番のスコアピースを見つける。"
    },
    "score_piece_12": {
     "title": "スコアピース12",
-    "description": "バロック城下町・入口"
+    "description": "全32個のうち12番のスコアピースを見つける。"
    },
    "score_piece_13": {
     "title": "スコアピース13",
-    "description": "↑ フォルテ城下町・フォルテ城下町・城門前"
+    "description": "全32個のうち13番のスコアピースを見つける。"
    },
    "score_piece_14": {
     "title": "スコアピース14",
-    "description": "← テヌート村"
+    "description": "全32個のうち14番のスコアピースを見つける。"
    },
    "score_piece_15": {
     "title": "スコアピース15",
-    "description": "↑ フォルテ城下町・酒場"
+    "description": "全32個のうち15番のスコアピースを見つける。"
    },
    "score_piece_16": {
     "title": "スコアピース16",
-    "description": "シャープ大雪山・山小屋"
+    "description": "全32個のうち16番のスコアピースを見つける。"
    },
    "score_piece_17": {
     "title": "スコアピース17",
-    "description": "バロック城下町・民家"
+    "description": "全32個のうち17番のスコアピースを見つける。"
    },
    "score_piece_18": {
     "title": "スコアピース18",
-    "description": "ユニゾン・地下2、3、4、5、9、10、11、12階"
+    "description": "全32個のうち18番のスコアピースを見つける。"
    },
    "score_piece_19": {
     "title": "スコアピース19",
-    "description": "バロック城下町・ワイン倉庫"
+    "description": "全32個のうち19番のスコアピースを見つける。"
    },
    "score_piece_20": {
     "title": "スコアピース20",
-    "description": "宿屋カンタービレ・宿屋前"
+    "description": "全32個のうち20番のスコアピースを見つける。"
    },
    "score_piece_21": {
     "title": "スコアピース21",
-    "description": "バロック城・居室"
+    "description": "全32個のうち21番のスコアピースを見つける。"
    },
    "score_piece_22": {
     "title": "スコアピース22",
-    "description": "甲板"
+    "description": "全32個のうち22番のスコアピースを見つける。"
    },
    "score_piece_23": {
     "title": "スコアピース23",
-    "description": "ワウ溶岩洞"
+    "description": "全32個のうち23番のスコアピースを見つける。"
    },
    "score_piece_24": {
     "title": "スコアピース24",
-    "description": "マンドリン教会・地下道東"
+    "description": "全32個のうち24番のスコアピースを見つける。"
    },
    "score_piece_25": {
     "title": "スコアピース25",
-    "description": "シャープ大雪山・２合目"
+    "description": "全32個のうち25番のスコアピースを見つける。"
    },
    "score_piece_26": {
     "title": "スコアピース26",
-    "description": "チェレスタの森・入口"
+    "description": "全32個のうち26番のスコアピースを見つける。"
    },
    "score_piece_27": {
     "title": "スコアピース27",
-    "description": "チェロの木"
+    "description": "全32個のうち27番のスコアピースを見つける。"
    },
    "score_piece_28": {
     "title": "スコアピース28",
-    "description": "ウッドブロックの林・北中央"
+    "description": "全32個のうち28番のスコアピースを見つける。"
    },
    "score_piece_29": {
     "title": "スコアピース29",
-    "description": "鏡天花の草原"
+    "description": "全32個のうち29番のスコアピースを見つける。"
    },
    "score_piece_30": {
     "title": "スコアピース30",
-    "description": "バロック城下町・客室"
+    "description": "全32個のうち30番のスコアピースを見つける。"
    },
    "score_piece_31": {
     "title": "スコアピース31",
-    "description": "カバサ大橋"
+    "description": "全32個のうち31番のスコアピースを見つける。"
    },
    "score_piece_32": {
     "title": "スコアピース32",
-    "description": "ユニゾン・地下2、3、4、5、9、10、11、12階"
+    "description": "全32個のうち32番のスコアピースを見つける。"
    },
    "costume_allegretto_2": {
     "title": "アレグレットの新衣装",
@@ -240,50 +204,6 @@
    "costume_beat_2": {
     "title": "ビートの新衣装",
     "description": "宝箱にある。場所: リタルダント用水路"
-   },
-   "piano_raindrops": {
-    "title": "ピアノ曲：雨だれ",
-    "description": "ピアノ曲メニューで「雨だれ」を解放する。"
-   },
-   "piano_revolution": {
-    "title": "ピアノ曲：革命",
-    "description": "ピアノ曲メニューで「革命」を解放する。"
-   },
-   "piano_fantaisie_impromptu": {
-    "title": "ピアノ曲：幻想即興曲",
-    "description": "ピアノ曲メニューで「幻想即興曲」を解放する。"
-   },
-   "piano_grande_valse_brillante": {
-    "title": "ピアノ曲：華麗なる大円舞曲",
-    "description": "ピアノ曲メニューで「華麗なる大円舞曲」を解放する。"
-   },
-   "piano_nocturne": {
-    "title": "ピアノ曲：夜想曲",
-    "description": "ピアノ曲メニューで「夜想曲」を解放する。"
-   },
-   "piano_tristesse": {
-    "title": "ピアノ曲：別れの曲",
-    "description": "ピアノ曲メニューで「別れの曲」を解放する。"
-   },
-   "piano_heroic": {
-    "title": "ピアノ曲：英雄ポロネーズ",
-    "description": "ピアノ曲メニューで「英雄ポロネーズ」を解放する。"
-   },
-   "piano_all": {
-    "title": "リサイタルホール",
-    "description": "ピアノ曲7曲をすべて解放する。"
-   },
-   "music_event": {
-    "title": "OST：イベントテーマ",
-    "description": "ミュージックメニューのイベントタブの全曲を解放する。"
-   },
-   "music_field": {
-    "title": "OST：フィールドテーマ",
-    "description": "ミュージックメニューのフィールドタブの全曲を解放する。"
-   },
-   "music_battle": {
-    "title": "OST：バトルテーマ",
-    "description": "ミュージックメニューのバトルタブの全曲を解放する。"
    },
    "first_battle": {
     "title": "初めての遭遇",
@@ -452,7 +372,6 @@
    }
   },
   "categories": {
-   "story": "ストーリー",
    "party": "パーティ",
    "scorepieces": "スコアピース",
    "music": "ミュージックとピアノ",
@@ -465,20 +384,17 @@
   "tiles": {
    "overview": "概要",
    "timeline": "日ごとの進捗",
-   "goals:story": "ストーリー",
    "party": "パーティ",
    "map": "マップ",
    "challenges": "スコアピースセッション",
    "equipment": "装備",
    "goals:scorepieces": "スコアピース",
-   "goals:music": "ミュージック",
    "goals:battle": "バトル",
    "goals:costumes": "衣装",
    "photos": "スクリーンショット",
    "album": "写真",
    "trophies": "トロフィー",
    "stats": "統計",
-   "community": "コミュニティ",
    "settings": "設定"
   },
   "groups": {

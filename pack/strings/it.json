@@ -1,42 +1,6 @@
 {
  "catalogue": {
   "milestones": {
-   "chapter_1": {
-    "title": "Capitolo 1: La Goccia d'acqua",
-    "description": "Raggiungi il capitolo 1 (La Goccia d'acqua) nella storia."
-   },
-   "chapter_2": {
-    "title": "Capitolo 2: Rivoluzione",
-    "description": "Raggiungi il capitolo 2 (Rivoluzione) nella storia."
-   },
-   "chapter_3": {
-    "title": "Capitolo 3: Fantaisie-Impromptu",
-    "description": "Raggiungi il capitolo 3 (Fantaisie-Impromptu) nella storia."
-   },
-   "chapter_4": {
-    "title": "Capitolo 4: Grande Valse Brillante",
-    "description": "Raggiungi il capitolo 4 (Grande Valse Brillante) nella storia."
-   },
-   "chapter_5": {
-    "title": "Capitolo 5: Notturno",
-    "description": "Raggiungi il capitolo 5 (Notturno) nella storia."
-   },
-   "chapter_6": {
-    "title": "Capitolo 6: Tristesse",
-    "description": "Raggiungi il capitolo 6 (Tristesse) nella storia."
-   },
-   "chapter_7": {
-    "title": "Capitolo 7: Eroica",
-    "description": "Raggiungi il capitolo 7 (Eroica) nella storia."
-   },
-   "chapter_8": {
-    "title": "Capitolo finale: Specchio del paradiso",
-    "description": "Raggiungi il capitolo finale (Specchio del paradiso) nella storia."
-   },
-   "game_clear": {
-    "title": "Il sipario cala",
-    "description": "Porta la storia fino al suo finale."
-   },
    "joined_allegretto": {
     "title": "Allegretto si unisce al gruppo",
     "description": "Recluta Allegretto nel gruppo."
@@ -99,131 +63,131 @@
    },
    "score_piece_01": {
     "title": "Brano musicale 1",
-    "description": "Villaggio di Agogo"
+    "description": "Trova il brano musicale numero 1 su 32."
    },
    "score_piece_02": {
     "title": "Brano musicale 2",
-    "description": "Andante: Magazzino"
+    "description": "Trova il brano musicale numero 2 su 32."
    },
    "score_piece_03": {
     "title": "Brano musicale 3",
-    "description": "Nave Barocco: Camera da letto"
+    "description": "Trova il brano musicale numero 3 su 32."
    },
    "score_piece_04": {
     "title": "Brano musicale 4",
-    "description": "Nave del pirata Dolce:  Livello 4 basamento - Cabina"
+    "description": "Trova il brano musicale numero 4 su 32."
    },
    "score_piece_05": {
     "title": "Brano musicale 5",
-    "description": "Forte Fermata: Strada centrale - Nord"
+    "description": "Trova il brano musicale numero 5 su 32."
    },
    "score_piece_06": {
     "title": "Brano musicale 6",
-    "description": "Ritardando: Panetteria"
+    "description": "Trova il brano musicale numero 6 su 32."
    },
    "score_piece_07": {
     "title": "Brano musicale 7",
-    "description": "Andante"
+    "description": "Trova il brano musicale numero 7 su 32."
    },
    "score_piece_08": {
     "title": "Brano musicale 8",
-    "description": "Ritardando: Panetteria"
+    "description": "Trova il brano musicale numero 8 su 32."
    },
    "score_piece_09": {
     "title": "Brano musicale 9",
-    "description": "Castello di Barocco: Ufficio"
+    "description": "Trova il brano musicale numero 9 su 32."
    },
    "score_piece_10": {
     "title": "Brano musicale 10",
-    "description": "Città di Forte"
+    "description": "Trova il brano musicale numero 10 su 32."
    },
    "score_piece_11": {
     "title": "Brano musicale 11",
-    "description": "Unisono misterioso: livello fondamenta 1, 2, 6, 9, 10, 11, 12"
+    "description": "Trova il brano musicale numero 11 su 32."
    },
    "score_piece_12": {
     "title": "Brano musicale 12",
-    "description": "Città di Barocco: Ingresso"
+    "description": "Trova il brano musicale numero 12 su 32."
    },
    "score_piece_13": {
     "title": "Brano musicale 13",
-    "description": "Città di Forte: Cancello del castello"
+    "description": "Trova il brano musicale numero 13 su 32."
    },
    "score_piece_14": {
     "title": "Brano musicale 14",
-    "description": "Villaggio di Tenuto"
+    "description": "Trova il brano musicale numero 14 su 32."
    },
    "score_piece_15": {
     "title": "Brano musicale 15",
-    "description": "Città di Forte: Taverna"
+    "description": "Trova il brano musicale numero 15 su 32."
    },
    "score_piece_16": {
     "title": "Brano musicale 16",
-    "description": "Montagne di Acuto: Chalet di montagna"
+    "description": "Trova il brano musicale numero 16 su 32."
    },
    "score_piece_17": {
     "title": "Brano musicale 17",
-    "description": "Città di Barocco: Abitazione"
+    "description": "Trova il brano musicale numero 17 su 32."
    },
    "score_piece_18": {
     "title": "Brano musicale 18",
-    "description": "Unisono misterioso: livello fondamenta 2, 3, 4, 5, 9, 10, 11, 12"
+    "description": "Trova il brano musicale numero 18 su 32."
    },
    "score_piece_19": {
     "title": "Brano musicale 19",
-    "description": "Città di Barocco: Cantina"
+    "description": "Trova il brano musicale numero 19 su 32."
    },
    "score_piece_20": {
     "title": "Brano musicale 20",
-    "description": "Locanda Cantabile: Facciata"
+    "description": "Trova il brano musicale numero 20 su 32."
    },
    "score_piece_21": {
     "title": "Brano musicale 21",
-    "description": "Castello di Barocco: Stanza degli ospiti"
+    "description": "Trova il brano musicale numero 21 su 32."
    },
    "score_piece_22": {
     "title": "Brano musicale 22",
-    "description": "Nave Barocco: ponte"
+    "description": "Trova il brano musicale numero 22 su 32."
    },
    "score_piece_23": {
     "title": "Brano musicale 23",
-    "description": "Grotte di lava Wah"
+    "description": "Trova il brano musicale numero 23 su 32."
    },
    "score_piece_24": {
     "title": "Brano musicale 24",
-    "description": "Catacombe della chiesa del mandolino: Settore est"
+    "description": "Trova il brano musicale numero 24 su 32."
    },
    "score_piece_25": {
     "title": "Brano musicale 25",
-    "description": "Montagne di Acuto: Secondo Punto"
+    "description": "Trova il brano musicale numero 25 su 32."
    },
    "score_piece_26": {
     "title": "Brano musicale 26",
-    "description": "Foresta di Celesta: Entrata"
+    "description": "Trova il brano musicale numero 26 su 32."
    },
    "score_piece_27": {
     "title": "Brano musicale 27",
-    "description": "Albero del violoncello"
+    "description": "Trova il brano musicale numero 27 su 32."
    },
    "score_piece_28": {
     "title": "Brano musicale 28",
-    "description": "Boschetti di Woodblock: centro-nord"
+    "description": "Trova il brano musicale numero 28 su 32."
    },
    "score_piece_29": {
     "title": "Brano musicale 29",
-    "description": "Campo dello Specchio del paradiso"
+    "description": "Trova il brano musicale numero 29 su 32."
    },
    "score_piece_30": {
     "title": "Brano musicale 30",
-    "description": "Città di Barocco: Camera degli ospiti"
+    "description": "Trova il brano musicale numero 30 su 32."
    },
    "score_piece_31": {
     "title": "Brano musicale 31",
-    "description": "Ponte di Cabasa"
+    "description": "Trova il brano musicale numero 31 su 32."
    },
    "score_piece_32": {
     "title": "Brano musicale 32",
-    "description": "Unisono misterioso: livello fondamenta 2, 3, 4, 5, 9, 10, 11, 12"
+    "description": "Trova il brano musicale numero 32 su 32."
    },
    "costume_allegretto_2": {
     "title": "Nuovo costume di Allegretto",
@@ -240,50 +204,6 @@
    "costume_beat_2": {
     "title": "Nuovo costume di Beat",
     "description": "Si trova in uno scrigno. Luogo: Fogne di Ritardando."
-   },
-   "piano_raindrops": {
-    "title": "Piano: La Goccia d'acqua",
-    "description": "Sblocca La Goccia d'acqua nel menu Musica per piano."
-   },
-   "piano_revolution": {
-    "title": "Piano: Rivoluzione",
-    "description": "Sblocca Rivoluzione nel menu Musica per piano."
-   },
-   "piano_fantaisie_impromptu": {
-    "title": "Piano: Fantaisie-Impromptu",
-    "description": "Sblocca Fantaisie-Impromptu nel menu Musica per piano."
-   },
-   "piano_grande_valse_brillante": {
-    "title": "Piano: Grande Valse Brillante",
-    "description": "Sblocca Grande Valse Brillante nel menu Musica per piano."
-   },
-   "piano_nocturne": {
-    "title": "Piano: Notturno",
-    "description": "Sblocca Notturno nel menu Musica per piano."
-   },
-   "piano_tristesse": {
-    "title": "Piano: Tristesse",
-    "description": "Sblocca Tristesse nel menu Musica per piano."
-   },
-   "piano_heroic": {
-    "title": "Piano: Eroica",
-    "description": "Sblocca Eroica nel menu Musica per piano."
-   },
-   "piano_all": {
-    "title": "Sala da concerto",
-    "description": "Sblocca tutti e sette i brani per piano."
-   },
-   "music_event": {
-    "title": "OST: temi degli eventi",
-    "description": "Sblocca ogni brano della scheda Eventi del menu Musica."
-   },
-   "music_field": {
-    "title": "OST: temi del campo",
-    "description": "Sblocca ogni brano della scheda Campo del menu Musica."
-   },
-   "music_battle": {
-    "title": "OST: temi di battaglia",
-    "description": "Sblocca ogni brano della scheda Battaglia del menu Musica."
    },
    "first_battle": {
     "title": "Primo scontro",
@@ -452,7 +372,6 @@
    }
   },
   "categories": {
-   "story": "Storia",
    "party": "Gruppo",
    "scorepieces": "Brani musicali",
    "music": "Musica e piano",
@@ -465,20 +384,17 @@
   "tiles": {
    "overview": "Panoramica",
    "timeline": "Progressi giornalieri",
-   "goals:story": "Storia",
    "party": "Gruppo",
    "map": "Mappe",
    "challenges": "Sessioni di brani musicali",
    "equipment": "Equipaggiamento",
    "goals:scorepieces": "Brani musicali",
-   "goals:music": "Musica",
    "goals:battle": "Battaglia",
    "goals:costumes": "Costumi",
    "photos": "Screenshot",
    "album": "Foto",
    "trophies": "Trofei",
    "stats": "Statistiche",
-   "community": "Comunità",
    "settings": "Impostazioni"
   },
   "groups": {

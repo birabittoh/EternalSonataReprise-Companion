@@ -1,6 +1,6 @@
 """UI copy of the pack in it, fr, de, es and ja (English lives in gen_pack.py).
 
-Character, chapter and piece names, "Score Piece", "Harmony Chain" and the
+Character names, "Score Piece", "Harmony Chain" and the
 other game terms are the game's own wording in each language, so the app reads
 like the game. Tuples are ordered it, fr, de, es, ja.
 """
@@ -14,7 +14,6 @@ def pick(row, code):
 
 
 CATEGORIES = {
-    "story": ("Storia", "Histoire", "Handlung", "Historia", "ストーリー"),
     "party": ("Gruppo", "Groupe", "Gruppe", "Grupo", "パーティ"),
     "scorepieces": ("Brani musicali", "Partitions", "Partituren", "Fragmentos de partitura", "スコアピース"),
     "music": ("Musica e piano", "Musique et piano", "Musik und Klavier", "Música y piano", "ミュージックとピアノ"),
@@ -29,21 +28,18 @@ CATEGORIES = {
 TILES = {
     "overview": ("Panoramica", "Aperçu", "Übersicht", "Resumen", "概要"),
     "timeline": ("Progressi giornalieri", "Progression du jour", "Tagesfortschritt", "Progreso diario", "日ごとの進捗"),
-    "goals:story": CATEGORIES["story"],
     "party": CATEGORIES["party"],
     "map": ("Mappe", "Cartes", "Karten", "Mapas", "マップ"),
     "challenges": ("Sessioni di brani musicali", "Sessions de partitions", "Partitur-Sessions",
                    "Sesiones de fragmentos de partitura", "スコアピースセッション"),
     "equipment": ("Equipaggiamento", "Équipement", "Ausrüstung", "Equipo", "装備"),
     "goals:scorepieces": CATEGORIES["scorepieces"],
-    "goals:music": ("Musica", "Musique", "Musik", "Música", "ミュージック"),
     "goals:battle": CATEGORIES["battle"],
     "goals:costumes": ("Costumi", "Costumes", "Kostüme", "Trajes", "衣装"),
     "photos": ("Screenshot", "Captures d'écran", "Screenshots", "Capturas de pantalla", "スクリーンショット"),
     "album": ("Foto", "Photos", "Fotos", "Fotos", "写真"),
     "trophies": ("Trofei", "Trophées", "Trophäen", "Trofeos", "トロフィー"),
     "stats": ("Statistiche", "Statistiques", "Statistiken", "Estadísticas", "統計"),
-    "community": ("Comunità", "Communauté", "Community", "Comunidad", "コミュニティ"),
     "settings": ("Impostazioni", "Réglages", "Einstellungen", "Ajustes", "設定"),
 }
 
@@ -107,40 +103,14 @@ CHARACTERS = {  # official names; Beat, Viola, Falsetto and March change per lan
     "serenade": ("Serenata", "Sérénade", "Serenade", "Serenata", "セレナーデ"),
 }
 
-PIECES = {  # chapters 1 to 7 are the piano pieces; the Piano Music menu names
-    "raindrops": ("La Goccia d'acqua", "Gouttes de pluie", "Regentropfen", "Gotas de lluvia", "雨だれ"),
-    "revolution": ("Rivoluzione", "Révolution", "Revolution", "Revolución", "革命"),
-    "fantaisie_impromptu": ("Fantaisie-Impromptu", "Fantaisie-Impromptu", "Fantaisie-Impromptu",
-                            "Fantasía-Impromptu", "幻想即興曲"),
-    "grande_valse_brillante": ("Grande Valse Brillante", "Grande valse brillante", "Grande Valse Brillante",
-                               "Gran Vals Brillante", "華麗なる大円舞曲"),
-    "nocturne": ("Notturno", "Nocturne", "Nocturne", "Nocturno", "夜想曲"),
-    "tristesse": ("Tristesse", "Tristesse", "Tristesse", "Tristeza", "別れの曲"),
-    "heroic": ("Eroica", "Héroïque", "Héroïque", "Heroica", "英雄ポロネーズ"),
-}
-CHAPTER_NAMES = [  # chapter 1..8 (the last is the final chapter)
-    *[PIECES[k] for k in ("raindrops", "revolution", "fantaisie_impromptu", "grande_valse_brillante",
-                          "nocturne", "tristesse")],
-    ("Eroica", "Héroïque", "Héroïque", "Heroica", "英雄"),
-    ("Specchio del paradiso", "Miroir du paradis", "Himmelsspiegel", "Espejo celestial", "鏡天花"),
-]
-
 # Per language wording. {n}, {name}, {nth} are filled by milestone_text().
 W = {
     "it": {
-        "chapter": ("Capitolo {n}", "capitolo {n}"), "final": ("Capitolo finale", "capitolo finale"),
-        "chapter_title": "{label}: {name}", "chapter_desc": "Raggiungi il {label} ({name}) nella storia.",
-        "game_clear": ("Il sipario cala", "Porta la storia fino al suo finale."),
         "joined": ("{name} si unisce al gruppo", "Recluta {name} nel gruppo."),
         "roster": ("L'ensemble al completo", "Recluta tutti i {count} personaggi giocabili."),
-        "counts": {10: "dieci", 12: "dodici", 7: "sette"},
+        "counts": {10: "dieci", 12: "dodici"},
         "score_pieces": ("Collezione di brani musicali", "Trova ogni brano musicale nascosto nel mondo."),
         "score_piece": ("Brano musicale {n}", "Trova il brano musicale numero {n} su 32."),
-        "piano": ("Piano: {name}", "Sblocca {name} nel menu Musica per piano."),
-        "piano_all": ("Sala da concerto", "Sblocca tutti e {count} i brani per piano."),
-        "music_event": ("OST: temi degli eventi", "Sblocca ogni brano della scheda Eventi del menu Musica."),
-        "music_field": ("OST: temi del campo", "Sblocca ogni brano della scheda Campo del menu Musica."),
-        "music_battle": ("OST: temi di battaglia", "Sblocca ogni brano della scheda Battaglia del menu Musica."),
         "first_battle": ("Primo scontro", "Inizia una battaglia."),
         "first_victory": ("Prima vittoria", "Vinci una battaglia."),
         "battles_won_100": ("Esecutore esperto", "Vinci 100 battaglie."),
@@ -154,19 +124,11 @@ W = {
         "level": "Livello di {name}",
     },
     "fr": {
-        "chapter": ("Chapitre {n}", "chapitre {n}"), "final": ("Dernier chapitre", "dernier chapitre"),
-        "chapter_title": "{label} : {name}", "chapter_desc": "Atteindre le {label} ({name}) dans l'histoire.",
-        "game_clear": ("Le rideau tombe", "Mener l'histoire jusqu'à sa conclusion."),
         "joined": ("{name} rejoint le groupe", "Recruter {name} dans le groupe."),
         "roster": ("L'ensemble au complet", "Recruter les {count} personnages jouables."),
-        "counts": {10: "dix", 12: "douze", 7: "sept"},
+        "counts": {10: "dix", 12: "douze"},
         "score_pieces": ("Collection de partitions", "Trouver toutes les partitions cachées dans le monde."),
         "score_piece": ("Partition {n}", "Trouver la partition numéro {n} sur 32."),
-        "piano": ("Piano : {name}", "Débloquer {name} dans le menu Piano."),
-        "piano_all": ("Salle de récital", "Débloquer les {count} morceaux au piano."),
-        "music_event": ("OST : thèmes des scènes", "Débloquer tous les morceaux de l'onglet Événements du menu Musique."),
-        "music_field": ("OST : thèmes du terrain", "Débloquer tous les morceaux de l'onglet Terrain du menu Musique."),
-        "music_battle": ("OST : thèmes de combat", "Débloquer tous les morceaux de l'onglet Combat du menu Musique."),
         "first_battle": ("Première rencontre", "Lancer un combat."),
         "first_victory": ("Première victoire", "Gagner un combat."),
         "battles_won_100": ("Artiste chevronné", "Gagner 100 combats."),
@@ -180,19 +142,11 @@ W = {
         "level": "{name} : niveau",
     },
     "de": {
-        "chapter": ("Kapitel {n}", "Kapitel {n}"), "final": ("Letztes Kapitel", "das letzte Kapitel"),
-        "chapter_title": "{label}: {name}", "chapter_desc": "Erreiche {label} ({name}) in der Handlung.",
-        "game_clear": ("Der Vorhang fällt", "Bring die Geschichte bis zu ihrem Ende."),
         "joined": ("{name} schließt sich der Gruppe an", "Rekrutiere {name} für die Gruppe."),
         "roster": ("Das ganze Ensemble", "Rekrutiere alle {count} spielbaren Charaktere."),
-        "counts": {10: "zehn", 12: "zwölf", 7: "sieben"},
+        "counts": {10: "zehn", 12: "zwölf"},
         "score_pieces": ("Partitursammlung", "Finde alle in der Welt versteckten Partiturteile."),
         "score_piece": ("Partitur {n}", "Finde Partitur Nummer {n} von 32."),
-        "piano": ("Klavier: {name}", "Schalte {name} im Menü Klaviermusik frei."),
-        "piano_all": ("Konzertsaal", "Schalte alle {count} Klavierstücke frei."),
-        "music_event": ("OST: Event-Themen", "Schalte jedes Stück auf dem Reiter Event im Musikmenü frei."),
-        "music_field": ("OST: Themen unterwegs", "Schalte jedes Stück auf dem Reiter Unterwegs im Musikmenü frei."),
-        "music_battle": ("OST: Kampfthemen", "Schalte jedes Stück auf dem Reiter Kampf im Musikmenü frei."),
         "first_battle": ("Erste Begegnung", "Beginne einen Kampf."),
         "first_victory": ("Erster Sieg", "Gewinne einen Kampf."),
         "battles_won_100": ("Erfahrener Künstler", "Gewinne 100 Kämpfe."),
@@ -206,19 +160,11 @@ W = {
         "level": "Level von {name}",
     },
     "es": {
-        "chapter": ("Capítulo {n}", "capítulo {n}"), "final": ("Capítulo final", "capítulo final"),
-        "chapter_title": "{label}: {name}", "chapter_desc": "Llega al {label} ({name}) de la historia.",
-        "game_clear": ("Cae el telón", "Lleva la historia hasta su final."),
         "joined": ("{name} se une al grupo", "Recluta a {name} para el grupo."),
         "roster": ("El conjunto completo", "Recluta a los {count} personajes jugables."),
-        "counts": {10: "diez", 12: "doce", 7: "siete"},
+        "counts": {10: "diez", 12: "doce"},
         "score_pieces": ("Colección de partituras", "Encuentra todos los fragmentos de partitura escondidos por el mundo."),
         "score_piece": ("Fragmento de partitura {n}", "Encuentra el fragmento de partitura número {n} de 32."),
-        "piano": ("Piano: {name}", "Desbloquea {name} en el menú Música piano."),
-        "piano_all": ("Sala de recitales", "Desbloquea las {count} piezas de piano."),
-        "music_event": ("OST: temas de eventos", "Desbloquea todas las pistas de la pestaña Eventos del menú Música."),
-        "music_field": ("OST: temas de campo", "Desbloquea todas las pistas de la pestaña Campo del menú Música."),
-        "music_battle": ("OST: temas de batalla", "Desbloquea todas las pistas de la pestaña Batalla del menú Música."),
         "first_battle": ("Primer encuentro", "Inicia una batalla."),
         "first_victory": ("Primera victoria", "Gana una batalla."),
         "battles_won_100": ("Intérprete experimentado", "Gana 100 batallas."),
@@ -232,19 +178,11 @@ W = {
         "level": "Nivel de {name}",
     },
     "ja": {
-        "chapter": ("第{n}章", "第{n}章"), "final": ("最終章", "最終章"),
-        "chapter_title": "{label}：{name}", "chapter_desc": "ストーリーで{label}「{name}」に到達する。",
-        "game_clear": ("幕が下りる", "ストーリーを最後まで見届ける。"),
         "joined": ("{name}が仲間になる", "{name}をパーティに加える。"),
         "roster": ("全員集合", "プレイアブルキャラクター{count}人全員を仲間にする。"),
-        "counts": {10: "10", 12: "12", 7: "7"},
+        "counts": {10: "10", 12: "12"},
         "score_pieces": ("スコアピースコレクション", "世界に隠されたスコアピースをすべて見つける。"),
         "score_piece": ("スコアピース{n}", "全32個のうち{n}番のスコアピースを見つける。"),
-        "piano": ("ピアノ曲：{name}", "ピアノ曲メニューで「{name}」を解放する。"),
-        "piano_all": ("リサイタルホール", "ピアノ曲{count}曲をすべて解放する。"),
-        "music_event": ("OST：イベントテーマ", "ミュージックメニューのイベントタブの全曲を解放する。"),
-        "music_field": ("OST：フィールドテーマ", "ミュージックメニューのフィールドタブの全曲を解放する。"),
-        "music_battle": ("OST：バトルテーマ", "ミュージックメニューのバトルタブの全曲を解放する。"),
         "first_battle": ("初めての遭遇", "バトルを開始する。"),
         "first_victory": ("初勝利", "バトルに勝利する。"),
         "battles_won_100": ("歴戦の演奏家", "バトルに100回勝利する。"),
@@ -332,27 +270,16 @@ COSTUME_W = {  # (title, second title, found in a chest, found in Polka's house)
     "ja": ("{name}の新衣装", "{name}の新衣装2", "宝箱にある。場所: {place}", "ポルカの家にある。場所: {place}"),
 }
 
-SIMPLE = ("game_clear", "score_pieces", "piano_all", "music_event", "music_field", "music_battle",
-          "first_battle", "first_victory", "battles_won_100", "first_harmony_chain", "first_parry",
+SIMPLE = ("score_pieces", "first_battle", "first_victory", "battles_won_100", "first_harmony_chain", "first_parry",
           "first_critical", "first_counterattack", "photo_best", "encore_1", "encore_3")
 
 
-def milestone_text(code, mid, pieces, characters, roster_count=None):
+def milestone_text(code, mid, characters, roster_count=None):
     """(title, description) of a milestone id in a language, or None if the id
-    has no translation. `pieces` and `characters` list the ids gen_pack knows."""
+    has no translation. `characters` lists the ids gen_pack knows."""
     w = W[code]
-    if mid.startswith("chapter_"):
-        n = int(mid[8:])
-        key = "final" if n == 8 else "chapter"
-        title_label, desc_label = (s.format(n=n) for s in w[key])
-        name = pick(CHAPTER_NAMES[n - 1], code)
-        return (w["chapter_title"].format(label=title_label, name=name),
-                w["chapter_desc"].format(label=desc_label, name=name))
     if mid in SIMPLE and mid in w:
-        t = w[mid]
-        if mid == "piano_all":
-            return t[0], t[1].format(count=w["counts"][7])
-        return t
+        return w[mid]
     if mid.startswith("joined_") and mid[7:] in characters:
         name = pick(CHARACTERS[mid[7:]], code)
         return w["joined"][0].format(name=name), w["joined"][1].format(name=name)
@@ -367,7 +294,4 @@ def milestone_text(code, mid, pieces, characters, roster_count=None):
     if mid.startswith("score_piece_") and mid[12:].isdigit():
         n = int(mid[12:])
         return w["score_piece"][0].format(n=n), w["score_piece"][1].format(n=n)
-    if mid.startswith("piano_") and mid[6:] in pieces:
-        name = pick(PIECES[mid[6:]], code)
-        return w["piano"][0].format(name=name), w["piano"][1].format(name=name)
     return None

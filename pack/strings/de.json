@@ -1,42 +1,6 @@
 {
  "catalogue": {
   "milestones": {
-   "chapter_1": {
-    "title": "Kapitel 1: Regentropfen",
-    "description": "Erreiche Kapitel 1 (Regentropfen) in der Handlung."
-   },
-   "chapter_2": {
-    "title": "Kapitel 2: Revolution",
-    "description": "Erreiche Kapitel 2 (Revolution) in der Handlung."
-   },
-   "chapter_3": {
-    "title": "Kapitel 3: Fantaisie-Impromptu",
-    "description": "Erreiche Kapitel 3 (Fantaisie-Impromptu) in der Handlung."
-   },
-   "chapter_4": {
-    "title": "Kapitel 4: Grande Valse Brillante",
-    "description": "Erreiche Kapitel 4 (Grande Valse Brillante) in der Handlung."
-   },
-   "chapter_5": {
-    "title": "Kapitel 5: Nocturne",
-    "description": "Erreiche Kapitel 5 (Nocturne) in der Handlung."
-   },
-   "chapter_6": {
-    "title": "Kapitel 6: Tristesse",
-    "description": "Erreiche Kapitel 6 (Tristesse) in der Handlung."
-   },
-   "chapter_7": {
-    "title": "Kapitel 7: Héroïque",
-    "description": "Erreiche Kapitel 7 (Héroïque) in der Handlung."
-   },
-   "chapter_8": {
-    "title": "Letztes Kapitel: Himmelsspiegel",
-    "description": "Erreiche das letzte Kapitel (Himmelsspiegel) in der Handlung."
-   },
-   "game_clear": {
-    "title": "Der Vorhang fällt",
-    "description": "Bring die Geschichte bis zu ihrem Ende."
-   },
    "joined_allegretto": {
     "title": "Allegretto schließt sich der Gruppe an",
     "description": "Rekrutiere Allegretto für die Gruppe."
@@ -99,131 +63,131 @@
    },
    "score_piece_01": {
     "title": "Partitur 1",
-    "description": "Dorf Agogo"
+    "description": "Finde Partitur Nummer 1 von 32."
    },
    "score_piece_02": {
     "title": "Partitur 2",
-    "description": "Andante: Lagerraum"
+    "description": "Finde Partitur Nummer 2 von 32."
    },
    "score_piece_03": {
     "title": "Partitur 3",
-    "description": "Barock-Schiff: Schlafzimmer"
+    "description": "Finde Partitur Nummer 3 von 32."
    },
    "score_piece_04": {
     "title": "Partitur 4",
-    "description": "Dolces Piratenschiff: 4. Unterdeck -- Kabine"
+    "description": "Finde Partitur Nummer 4 von 32."
    },
    "score_piece_05": {
     "title": "Partitur 5",
-    "description": "Fort Fermate: Hauptstraße -- Nord"
+    "description": "Finde Partitur Nummer 5 von 32."
    },
    "score_piece_06": {
     "title": "Partitur 6",
-    "description": "Ritardando: Bäckerei"
+    "description": "Finde Partitur Nummer 6 von 32."
    },
    "score_piece_07": {
     "title": "Partitur 7",
-    "description": "Andante"
+    "description": "Finde Partitur Nummer 7 von 32."
    },
    "score_piece_08": {
     "title": "Partitur 8",
-    "description": "Ritardando: Bäckerei"
+    "description": "Finde Partitur Nummer 8 von 32."
    },
    "score_piece_09": {
     "title": "Partitur 9",
-    "description": "Schloss Barock: Büro"
+    "description": "Finde Partitur Nummer 9 von 32."
    },
    "score_piece_10": {
     "title": "Partitur 10",
-    "description": "Stadt Forte"
+    "description": "Finde Partitur Nummer 10 von 32."
    },
    "score_piece_11": {
     "title": "Partitur 11",
-    "description": "Mysteriöses Unisono: Kellergeschoss 1, 2, 6, 9, 10, 11, 12"
+    "description": "Finde Partitur Nummer 11 von 32."
    },
    "score_piece_12": {
     "title": "Partitur 12",
-    "description": "Stadt Barock: Eingang"
+    "description": "Finde Partitur Nummer 12 von 32."
    },
    "score_piece_13": {
     "title": "Partitur 13",
-    "description": "Stadt Forte: Schlosstor"
+    "description": "Finde Partitur Nummer 13 von 32."
    },
    "score_piece_14": {
     "title": "Partitur 14",
-    "description": "Tenuto"
+    "description": "Finde Partitur Nummer 14 von 32."
    },
    "score_piece_15": {
     "title": "Partitur 15",
-    "description": "Stadt Forte: Taverne"
+    "description": "Finde Partitur Nummer 15 von 32."
    },
    "score_piece_16": {
     "title": "Partitur 16",
-    "description": "Assai-Gebirge: Berghütte"
+    "description": "Finde Partitur Nummer 16 von 32."
    },
    "score_piece_17": {
     "title": "Partitur 17",
-    "description": "Stadt Barock: Wohnhaus"
+    "description": "Finde Partitur Nummer 17 von 32."
    },
    "score_piece_18": {
     "title": "Partitur 18",
-    "description": "Mysteriöses Unisono: Kellergeschoss 2, 3, 4, 5, 9, 10, 11, 12"
+    "description": "Finde Partitur Nummer 18 von 32."
    },
    "score_piece_19": {
     "title": "Partitur 19",
-    "description": "Stadt Barock: Weinkeller"
+    "description": "Finde Partitur Nummer 19 von 32."
    },
    "score_piece_20": {
     "title": "Partitur 20",
-    "description": "Cantabile-Gasthaus: Vorderseite"
+    "description": "Finde Partitur Nummer 20 von 32."
    },
    "score_piece_21": {
     "title": "Partitur 21",
-    "description": "Schloss Barock: Gästezimmer"
+    "description": "Finde Partitur Nummer 21 von 32."
    },
    "score_piece_22": {
     "title": "Partitur 22",
-    "description": "Barock-Schiff: Deck"
+    "description": "Finde Partitur Nummer 22 von 32."
    },
    "score_piece_23": {
     "title": "Partitur 23",
-    "description": "Wah-Wah-Lavahöhle"
+    "description": "Finde Partitur Nummer 23 von 32."
    },
    "score_piece_24": {
     "title": "Partitur 24",
-    "description": "Mandolinenkirche, Katakomben: Ostsektor"
+    "description": "Finde Partitur Nummer 24 von 32."
    },
    "score_piece_25": {
     "title": "Partitur 25",
-    "description": "Assai-Gebirge: Zweiter Wegpunkt"
+    "description": "Finde Partitur Nummer 25 von 32."
    },
    "score_piece_26": {
     "title": "Partitur 26",
-    "description": "Celesta-Wald: Eingang"
+    "description": "Finde Partitur Nummer 26 von 32."
    },
    "score_piece_27": {
     "title": "Partitur 27",
-    "description": "Cellobaum"
+    "description": "Finde Partitur Nummer 27 von 32."
    },
    "score_piece_28": {
     "title": "Partitur 28",
-    "description": "Holzblock-Hain: Nördliche Mitte"
+    "description": "Finde Partitur Nummer 28 von 32."
    },
    "score_piece_29": {
     "title": "Partitur 29",
-    "description": "Himmelsspiegel-Feld"
+    "description": "Finde Partitur Nummer 29 von 32."
    },
    "score_piece_30": {
     "title": "Partitur 30",
-    "description": "Stadt Barock: Gästezimmer"
+    "description": "Finde Partitur Nummer 30 von 32."
    },
    "score_piece_31": {
     "title": "Partitur 31",
-    "description": "Cabasa-Brücke"
+    "description": "Finde Partitur Nummer 31 von 32."
    },
    "score_piece_32": {
     "title": "Partitur 32",
-    "description": "Mysteriöses Unisono: Kellergeschoss 2, 3, 4, 5, 9, 10, 11, 12"
+    "description": "Finde Partitur Nummer 32 von 32."
    },
    "costume_allegretto_2": {
     "title": "Neues Kostüm von Allegretto",
@@ -240,50 +204,6 @@
    "costume_beat_2": {
     "title": "Neues Kostüm von Beat",
     "description": "In einer Truhe zu finden. Ort: Kanalisation, Ritardando."
-   },
-   "piano_raindrops": {
-    "title": "Klavier: Regentropfen",
-    "description": "Schalte Regentropfen im Menü Klaviermusik frei."
-   },
-   "piano_revolution": {
-    "title": "Klavier: Revolution",
-    "description": "Schalte Revolution im Menü Klaviermusik frei."
-   },
-   "piano_fantaisie_impromptu": {
-    "title": "Klavier: Fantaisie-Impromptu",
-    "description": "Schalte Fantaisie-Impromptu im Menü Klaviermusik frei."
-   },
-   "piano_grande_valse_brillante": {
-    "title": "Klavier: Grande Valse Brillante",
-    "description": "Schalte Grande Valse Brillante im Menü Klaviermusik frei."
-   },
-   "piano_nocturne": {
-    "title": "Klavier: Nocturne",
-    "description": "Schalte Nocturne im Menü Klaviermusik frei."
-   },
-   "piano_tristesse": {
-    "title": "Klavier: Tristesse",
-    "description": "Schalte Tristesse im Menü Klaviermusik frei."
-   },
-   "piano_heroic": {
-    "title": "Klavier: Héroïque",
-    "description": "Schalte Héroïque im Menü Klaviermusik frei."
-   },
-   "piano_all": {
-    "title": "Konzertsaal",
-    "description": "Schalte alle sieben Klavierstücke frei."
-   },
-   "music_event": {
-    "title": "OST: Event-Themen",
-    "description": "Schalte jedes Stück auf dem Reiter Event im Musikmenü frei."
-   },
-   "music_field": {
-    "title": "OST: Themen unterwegs",
-    "description": "Schalte jedes Stück auf dem Reiter Unterwegs im Musikmenü frei."
-   },
-   "music_battle": {
-    "title": "OST: Kampfthemen",
-    "description": "Schalte jedes Stück auf dem Reiter Kampf im Musikmenü frei."
    },
    "first_battle": {
     "title": "Erste Begegnung",
@@ -452,7 +372,6 @@
    }
   },
   "categories": {
-   "story": "Handlung",
    "party": "Gruppe",
    "scorepieces": "Partituren",
    "music": "Musik und Klavier",
@@ -465,20 +384,17 @@
   "tiles": {
    "overview": "Übersicht",
    "timeline": "Tagesfortschritt",
-   "goals:story": "Handlung",
    "party": "Gruppe",
    "map": "Karten",
    "challenges": "Partitur-Sessions",
    "equipment": "Ausrüstung",
    "goals:scorepieces": "Partituren",
-   "goals:music": "Musik",
    "goals:battle": "Kampf",
    "goals:costumes": "Kostüme",
    "photos": "Screenshots",
    "album": "Fotos",
    "trophies": "Trophäen",
    "stats": "Statistiken",
-   "community": "Community",
    "settings": "Einstellungen"
   },
   "groups": {
