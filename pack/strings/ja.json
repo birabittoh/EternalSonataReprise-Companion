@@ -284,14 +284,8 @@
    "music_unlocked": {
     "title": "解放したミュージック"
    },
-   "photos_in_album": {
-    "title": "アルバム内の写真"
-   },
    "photos_taken": {
     "title": "撮影した写真"
-   },
-   "photos_developed": {
-    "title": "現像した写真"
    },
    "items_distinct": {
     "title": "所持しているアイテムの種類"

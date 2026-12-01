@@ -5,6 +5,10 @@
   "short_title": "Sonata",
   "authoritative": true,
   "play_time_stat": "play_time",
+  "collection": {
+    "session_rewards": "assets/icons/sessions.png",
+    "equipment_found": "assets/icons/equipment.png"
+  },
   "default_variant": "360",
   "screenshot_variants": [
     "full"
@@ -656,7 +660,7 @@
       "unit": "currency",
       "category": "general",
       "order": 30,
-      "icon": "assets/icons/equipment.png"
+      "icon": "assets/icons/gold.png"
     },
     {
       "id": "gamerscore",
@@ -694,7 +698,7 @@
       "unit": "count",
       "category": "general",
       "order": 60,
-      "icon": "assets/icons/overview.png",
+      "icon": "assets/icons/cutscenes.png",
       "tiers": [
         10,
         25,
@@ -832,7 +836,9 @@
         16,
         24,
         32
-      ]
+      ],
+      "collection": true,
+      "total": 32
     },
     {
       "id": "piano_unlocked",
@@ -863,20 +869,12 @@
       ]
     },
     {
-      "id": "photos_in_album",
-      "title": "Photos in the album",
-      "unit": "count",
-      "category": "photos",
-      "order": 230,
-      "icon": "assets/icons/album.png"
-    },
-    {
       "id": "photos_taken",
       "title": "Photos taken",
       "unit": "count",
       "category": "photos",
-      "order": 240,
-      "icon": "assets/icons/photos.png",
+      "order": 230,
+      "icon": "assets/icons/album.png",
       "tiers": [
         5,
         10,
@@ -886,36 +884,25 @@
       ]
     },
     {
-      "id": "photos_developed",
-      "title": "Photos developed",
-      "unit": "count",
-      "category": "photos",
-      "order": 250,
-      "icon": "assets/icons/photos.png",
-      "tiers": [
-        5,
-        10,
-        25
-      ]
-    },
-    {
       "id": "items_distinct",
       "title": "Distinct items owned",
       "unit": "count",
       "category": "general",
-      "order": 260,
-      "icon": "assets/icons/equipment.png"
+      "order": 240,
+      "icon": "assets/icons/items.png"
     },
     {
       "id": "costumes_found",
       "title": "Costumes found",
       "unit": "count",
       "category": "costumes",
-      "order": 270,
+      "order": 250,
       "icon": "assets/icons/costumes.png",
       "variants": [
         "ps3"
-      ]
+      ],
+      "collection": true,
+      "total": 4
     }
   ],
   "achievements": [

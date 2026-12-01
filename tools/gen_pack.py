@@ -131,17 +131,15 @@ TIERS = {
     "piano_unlocked": [1, 3, 5, 7],
     "music_unlocked": [10, 25, 40, 62],
     "photos_taken": [5, 10, 25, 50, 100],
-    "photos_developed": [5, 10, 25],
 }
 
 
 # Game art per stat: a character's level shows their face, the rest reuse the menu icons.
 STAT_ICONS = {
-    "play_time": "daily", "chapter": "overview", "area_time": "map", "gold": "equipment",
-    "gamerscore": "trophies", "areas_visited": "map", "cutscenes_watched": "overview",
-    "saves_made": "settings", "items_distinct": "equipment", "score_pieces_found": "scorepieces",
-    "piano_unlocked": "music", "music_unlocked": "music", "photos_in_album": "album",
-    "photos_taken": "photos", "photos_developed": "photos", "costumes_found": "costumes",
+    "play_time": "daily", "chapter": "overview", "area_time": "map", "gold": "gold",
+    "gamerscore": "trophies", "areas_visited": "map", "cutscenes_watched": "cutscenes",
+    "saves_made": "settings", "items_distinct": "items", "score_pieces_found": "scorepieces",
+    "piano_unlocked": "music", "music_unlocked": "music", "photos_taken": "album", "costumes_found": "costumes",
 }
 
 
@@ -170,14 +168,12 @@ for cid, name, _ in CHARACTERS:
     s(f"level_{cid}", f"{name} level", "raw", "party")
 for cid, name, _ in PS3_CHARACTERS:
     s(f"level_{cid}", f"{name} level", "raw", "party", variants=["ps3"])
-s("score_pieces_found", "Score Pieces found", "count", "scorepieces")
+s("score_pieces_found", "Score Pieces found", "count", "scorepieces", collection=True, total=32)
 s("piano_unlocked", "Piano pieces unlocked", "count", "music")
 s("music_unlocked", "Music tracks unlocked", "count", "music")
-s("photos_in_album", "Photos in the album", "count", "photos")
 s("photos_taken", "Photos taken", "count", "photos")
-s("photos_developed", "Photos developed", "count", "photos")
 s("items_distinct", "Distinct items owned", "count", "general")
-s("costumes_found", "Costumes found", "count", "costumes", variants=["ps3"])
+s("costumes_found", "Costumes found", "count", "costumes", variants=["ps3"], collection=True, total=4)
 
 assert not TIERS, f"tiers for unknown stats: {sorted(TIERS)}"
 
@@ -226,6 +222,7 @@ pack = {
     "short_title": "Sonata",
     "authoritative": True,
     "play_time_stat": "play_time",
+    "collection": {"session_rewards": "assets/icons/sessions.png", "equipment_found": "assets/icons/equipment.png"},
     "default_variant": "360",
     "screenshot_variants": ["full"],
     "icon": "icon-512.png",
