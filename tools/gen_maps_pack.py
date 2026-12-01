@@ -562,7 +562,7 @@ def party(maps_dir, texts=None):
         if not own or wrong:
             print(f"warning: i18n_ui.CHARACTERS disagrees with the game for {first['name']}: {wrong or 'missing'}")
         cid = first["id"]
-        e = {"id": cid, "name": str(name), "portrait": f"assets/portraits/{cid}.webp"}
+        e = {"id": cid, "name": str(name), "portrait": f"assets/portraits/{cid}.webp", "joined": f"joined_{cid}"}
         if (PORTRAITS / f"{cid}_big.webp").is_file():
             e["portrait_big"] = f"assets/portraits/{cid}_big.webp"
         if len(by_rel) < len(rels):

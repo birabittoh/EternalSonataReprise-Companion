@@ -732,7 +732,8 @@
       "unit": "raw",
       "category": "party",
       "order": 80,
-      "icon": "assets/portraits/allegretto.webp"
+      "icon": "assets/portraits/allegretto.webp",
+      "character": "allegretto"
     },
     {
       "id": "level_polka",
@@ -740,7 +741,8 @@
       "unit": "raw",
       "category": "party",
       "order": 90,
-      "icon": "assets/portraits/polka.webp"
+      "icon": "assets/portraits/polka.webp",
+      "character": "polka"
     },
     {
       "id": "level_beat",
@@ -748,7 +750,8 @@
       "unit": "raw",
       "category": "party",
       "order": 100,
-      "icon": "assets/portraits/beat.webp"
+      "icon": "assets/portraits/beat.webp",
+      "character": "beat"
     },
     {
       "id": "level_frederic",
@@ -756,7 +759,8 @@
       "unit": "raw",
       "category": "party",
       "order": 110,
-      "icon": "assets/portraits/frederic.webp"
+      "icon": "assets/portraits/frederic.webp",
+      "character": "frederic"
     },
     {
       "id": "level_viola",
@@ -764,7 +768,8 @@
       "unit": "raw",
       "category": "party",
       "order": 120,
-      "icon": "assets/portraits/viola.webp"
+      "icon": "assets/portraits/viola.webp",
+      "character": "viola"
     },
     {
       "id": "level_salsa",
@@ -772,7 +777,8 @@
       "unit": "raw",
       "category": "party",
       "order": 130,
-      "icon": "assets/portraits/salsa.webp"
+      "icon": "assets/portraits/salsa.webp",
+      "character": "salsa"
     },
     {
       "id": "level_jazz",
@@ -780,7 +786,8 @@
       "unit": "raw",
       "category": "party",
       "order": 140,
-      "icon": "assets/portraits/jazz.webp"
+      "icon": "assets/portraits/jazz.webp",
+      "character": "jazz"
     },
     {
       "id": "level_falsetto",
@@ -788,7 +795,8 @@
       "unit": "raw",
       "category": "party",
       "order": 150,
-      "icon": "assets/portraits/falsetto.webp"
+      "icon": "assets/portraits/falsetto.webp",
+      "character": "falsetto"
     },
     {
       "id": "level_claves",
@@ -796,7 +804,8 @@
       "unit": "raw",
       "category": "party",
       "order": 160,
-      "icon": "assets/portraits/claves.webp"
+      "icon": "assets/portraits/claves.webp",
+      "character": "claves"
     },
     {
       "id": "level_march",
@@ -804,7 +813,8 @@
       "unit": "raw",
       "category": "party",
       "order": 170,
-      "icon": "assets/portraits/march.webp"
+      "icon": "assets/portraits/march.webp",
+      "character": "march"
     },
     {
       "id": "level_crescendo",
@@ -813,6 +823,7 @@
       "category": "party",
       "order": 180,
       "icon": "assets/portraits/crescendo.webp",
+      "character": "crescendo",
       "variants": [
         "ps3"
       ]
@@ -824,6 +835,7 @@
       "category": "party",
       "order": 190,
       "icon": "assets/portraits/serenade.webp",
+      "character": "serenade",
       "variants": [
         "ps3"
       ]
@@ -1090,6 +1102,7 @@
   "maps": [],
   "album": {
     "title": "Photos",
+    "in_photos": true,
     "grades": [
       {
         "id": 0,
@@ -1103,8 +1116,7 @@
         "id": 2,
         "name": "C"
       }
-    ],
-    "in_photos": true
+    ]
   },
   "home": {
     "background": "assets/home_bg.webp",

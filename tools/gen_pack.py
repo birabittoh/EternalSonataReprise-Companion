@@ -148,6 +148,7 @@ def s(id, title, unit, cat, **extra):  # extra may hold variants
     stat = {"id": id, "title": title, "unit": unit, "category": cat, "order": len(stats) * 10}
     if id.startswith("level_"):
         stat["icon"] = f"assets/portraits/{id[6:]}.webp"
+        stat["character"] = id[6:]
     elif id in STAT_ICONS:
         stat["icon"] = f"assets/icons/{STAT_ICONS[id]}.png"
     if id in TIERS:
