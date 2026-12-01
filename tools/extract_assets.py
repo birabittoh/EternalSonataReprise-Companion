@@ -14,7 +14,10 @@ Sources (texture ordinals are positions of NTEX chunks in file order):
   AppKeep.bmd  #63..66 frame and parchment art, menu icons (see ICONS):
                #104 three figures (party), #88 red book (daily progress)
   AppKeep.bmd  #190..199 party face portraits, in game character order (PORTRAITS)
+  AppKeep.bmd  #113..122 the status screen's waist up portraits (512 px tall,
+               some 1024 wide), cropped to the figure: portraits/<id>_big.webp
   PS3 appkeep.bmd  #175 Crescendo, #176 Serenade faces (PS3_PORTRAITS, optional),
+               #120 Crescendo, #121 Serenade status portraits (PS3_BIG_PORTRAITS)
                #259 costume on a stand (PS3_ICONS)
   src/images/icon_trophies.png  the game repo's trophy icon (trophies tile and
                the default achievement icon)
@@ -69,6 +72,12 @@ PORTRAITS = ["allegretto", "polka", "beat", "frederic", "viola",
 PORTRAIT_FIRST = 190
 # The PS3 release adds two characters; their faces are in its own AppKeep.
 PS3_PORTRAITS = {"crescendo": 175, "serenade": 176}
+# The status screen's portraits, same order; the largest clean character art
+# (the 256 px busts at #127 have no PS3 counterpart). Ordinal, size.
+BIG_PORTRAIT_FIRST = 113
+BIG_PORTRAIT_SIZES = [(512, 512)] * 4 + [(1024, 512), (512, 512), (1024, 512)] + [(512, 512)] * 3
+PS3_BIG_PORTRAITS = {"crescendo": (120, (1024, 512)), "serenade": (121, (512, 512))}
+BIG_MARGIN = 8
 # PS3 only menu icons, same style as ICONS.
 PS3_ICONS = {"costumes": (259, (64, 64))}
 FRAME_ART = {"frame": 65, "parchment": 66, "pattern": 64}
@@ -197,6 +206,15 @@ def make_frames(frame, parchment, pattern):
     return light, dark
 
 
+def save_big_portrait(im, path):
+    """The figure cropped out of its mostly empty texture, alpha kept."""
+    l, t, r, b = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
+    im = im.crop((max(0, l - BIG_MARGIN), max(0, t - BIG_MARGIN),
+                  min(im.width, r + BIG_MARGIN), min(im.height, b + BIG_MARGIN)))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    im.save(path, format="WEBP", quality=90, method=6)
+
+
 def make_icon(im):
     bbox = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
     if bbox:
@@ -269,7 +287,7 @@ def same_art(a, b):
 def item_icons(keep_bmd, keep3_bmd, args, out):
     """assets/items/<icon>.png and items/icons.json."""
     import extract_sessions as E
-    xex = args.xex or next((c / "default.xex" for c in (args.game_dir, args.game_dir.parent)
+    xex = args.xex or next((c / "default.xex" for c in (args.data_root, args.game_dir, args.game_dir.parent)
                             if (c / "default.xex").is_file()), None)
     if not xex or not xex.is_file():
         print("no default.xex (--xex); skipping item icons")
@@ -323,7 +341,7 @@ def main():
     args = ap.parse_args()
 
     unpack_e = load_unpacker(args.scripts_dir.resolve())
-    data_root = find_data_root(args.game_dir.resolve())
+    data_root = args.data_root = find_data_root(args.game_dir.resolve())
     out = args.out
 
     print("decoding title.bmd ...")
@@ -352,6 +370,8 @@ def main():
         p = out / "portraits" / f"{cid}.webp"
         p.parent.mkdir(parents=True, exist_ok=True)
         tex(keep, "AppKeep.bmd", PORTRAIT_FIRST + n, (96, 96)).save(p, format="WEBP", quality=92, method=6)
+        save_big_portrait(tex(keep, "AppKeep.bmd", BIG_PORTRAIT_FIRST + n, BIG_PORTRAIT_SIZES[n]),
+                          out / "portraits" / f"{cid}_big.webp")
 
     ps3 = args.ps3_dir.resolve()
     keep3_bmd = None
@@ -362,6 +382,8 @@ def main():
         for cid, idx in PS3_PORTRAITS.items():
             tex(keep3, "PS3 appkeep.bmd", idx, (96, 96)).save(
                 out / "portraits" / f"{cid}.webp", format="WEBP", quality=92, method=6)
+        for cid, (idx, size) in PS3_BIG_PORTRAITS.items():
+            save_big_portrait(tex(keep3, "PS3 appkeep.bmd", idx, size), out / "portraits" / f"{cid}_big.webp")
         for key, (idx, size) in PS3_ICONS.items():
             save_png(make_icon(tex(keep3, "PS3 appkeep.bmd", idx, size)), out / "icons" / f"{key}.png")
     else:

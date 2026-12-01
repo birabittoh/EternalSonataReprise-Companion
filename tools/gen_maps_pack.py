@@ -490,6 +490,88 @@ def equipment(maps_dir, texts=None):
     return json.loads(json.dumps(block))   # plain str everywhere
 
 
+# --- party -------------------------------------------------------------------
+
+PORTRAITS = Path(__file__).resolve().parent.parent / "pack" / "assets" / "portraits"
+
+
+def merge_ordered(per_release):
+    """One list from {release: [entry]} whose entries filtered by a release
+    give back that release's list in its order: entries equal in every release
+    appear once, the rest once per release with their own `variants`."""
+    rels = list(per_release)
+    if len(rels) == 1:
+        return list(per_release[rels[0]])
+    a, b = (per_release[r] for r in rels[:2])
+    # Longest common subsequence: the shared entries keep one position each.
+    lcs = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(len(a) - 1, -1, -1):
+        for j in range(len(b) - 1, -1, -1):
+            lcs[i][j] = lcs[i + 1][j + 1] + 1 if a[i] == b[j] else max(lcs[i + 1][j], lcs[i][j + 1])
+    out, i, j = [], 0, 0
+    while i < len(a) or j < len(b):
+        if i < len(a) and j < len(b) and a[i] == b[j]:
+            out.append(a[i])
+            i, j = i + 1, j + 1
+        elif j >= len(b) or (i < len(a) and lcs[i + 1][j] >= lcs[i][j + 1]):
+            out.append({**a[i], "variants": [rels[0]]})
+            i += 1
+        else:
+            out.append({**b[j], "variants": [rels[1]]})
+            j += 1
+    return out
+
+
+def party(maps_dir, texts=None):
+    """The pack's `party` block from each release's magic.json, or None: every
+    character with their magic in the game's display order. A magic whose
+    level, echo cost or name differs between releases is listed once per
+    release. `texts`, when given, collects the names for strings()."""
+    per = {}
+    for rel in RELEASES:
+        f = maps_dir / rel / "magic.json"
+        if f.is_file():
+            for c in json.loads(f.read_text(encoding="utf-8"))["characters"]:
+                per.setdefault(c["character"], {})[rel] = c
+    if not per:
+        return None
+    rels = [r for r in RELEASES if any(r in v for v in per.values())]
+    characters = []
+    for num in sorted(per):
+        by_rel = per[num]
+        first = by_rel[next(r for r in rels if r in by_rel)]
+        name = l10n.L(first["name"], first["tr"])
+        for r, c in by_rel.items():
+            if (c["name"], c["tr"]) != (first["name"], first["tr"]):
+                print(f"note: character {num} is named differently in {r}: {c['name']} {c['tr']}")
+        own = i18n_ui.CHARACTERS.get(first["name"].lower())
+        wrong = {c: (i18n_ui.pick(own, c), name.in_lang(c)) for c in l10n.CODES
+                 if own and name.in_lang(c) and i18n_ui.pick(own, c) != name.in_lang(c)}
+        if not own or wrong:
+            print(f"warning: i18n_ui.CHARACTERS disagrees with the game for {first['name']}: {wrong or 'missing'}")
+        cid = first["id"]
+        e = {"id": cid, "name": str(name), "portrait": f"assets/portraits/{cid}.webp"}
+        if (PORTRAITS / f"{cid}_big.webp").is_file():
+            e["portrait_big"] = f"assets/portraits/{cid}_big.webp"
+        if len(by_rel) < len(rels):
+            e["variants"] = [r for r in rels if r in by_rel]
+        magic = {}
+        for r, c in by_rel.items():
+            magic[r] = []
+            for m in c["magic"]:
+                x = {"id": m["id"], "name": m["name"], "kind": m["kind"], "level": m["level"]}
+                if m["echoes"]:
+                    x["echoes"] = m["echoes"]
+                magic[r].append(x)
+                if texts is not None:
+                    texts.append(l10n.L(m["name"], m.get("tr")))
+        e["magic"] = merge_ordered(magic)
+        if texts is not None:
+            texts.append(name)
+        characters.append(e)
+    return {"title": "Party", "characters": characters}
+
+
 SESSIONS_TEXT = ("Pick a score piece to play along with these NPCs. Each result gives its own "
                  "reward once, and you can play again as often as you like.")
 
@@ -720,6 +802,7 @@ def strings(maps_dir):
                         put(c, mk["detail"], t.get("detail"))
     texts = []
     equipment(maps_dir, texts)
+    party(maps_dir, texts)
     for t in texts:
         if isinstance(t, l10n.L):
             for c in l10n.CODES:

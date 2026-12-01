@@ -229,6 +229,60 @@ def check_equipment(root, eq, maps):
                 check_variants(f"{name} sources[{n}] markers[{k}]", mk.get("variants"))
 
 
+
+MAGIC_KINDS = {"light", "dark"}
+
+
+def disjoint(seen, key, variants):
+    """True when key was not seen yet for any variant `variants` covers; records it."""
+    prev = seen.get(key)
+    if key in seen and (prev is None or variants is None or set(prev) & set(variants)):
+        return False
+    seen[key] = None if variants is None else (prev or []) + variants
+    return True
+
+
+def check_party(root, party):
+    """Characters with portraits and their magic, in display order."""
+    if party is None:
+        return
+    if not isinstance(party, dict) or not isinstance(party.get("characters"), list):
+        return err("party: characters must be a list")
+    chars = {}
+    for c in party["characters"]:
+        name = f"party {c.get('id')}"
+        if not isinstance(c.get("id"), str) or not ID_RE.match(c["id"]) or not c.get("name"):
+            err(f"{name}: id and name required")
+        check_variants(name, c.get("variants"))
+        if not disjoint(chars, c.get("id"), c.get("variants")):
+            err(f"{name}: duplicate id without disjoint variants")
+        for key in ("portrait", "portrait_big"):
+            if key in c:
+                check_asset(root, f"{name}.{key}", c[key])
+        if "portrait" not in c:
+            err(f"{name}: portrait required")
+        if not isinstance(c.get("magic"), list):
+            err(f"{name}: magic must be a list")
+            continue
+        seen = {}
+        for n, m in enumerate(c["magic"]):
+            what = f"{name} magic[{n}]"
+            if not isinstance(m.get("id"), int) or m["id"] < 1 or not m.get("name"):
+                err(f"{what}: positive integer id and name required")
+            if m.get("kind") not in MAGIC_KINDS:
+                err(f"{what}: kind must be light or dark")
+            if not isinstance(m.get("level"), int) or not 1 <= m["level"] <= 999:
+                err(f"{what}: level must be 1..999")
+            if "echoes" in m and (not isinstance(m["echoes"], int) or m["echoes"] < 0):
+                err(f"{what}: echoes must be a non negative integer")
+            if "icon" in m:
+                check_asset(root, what, m["icon"])
+            check_variants(what, m.get("variants"))
+            if c.get("variants") and m.get("variants") and not set(m["variants"]) <= set(c["variants"]):
+                err(f"{what}: variants outside the character's")
+            if not disjoint(seen, m.get("id"), m.get("variants")):
+                err(f"{what}: magic {m.get('id')} repeated without disjoint variants")
+
 STRING_LANGS = ("en", "it", "fr", "de", "es", "ja")
 FIELD_SECTIONS = ("milestones", "stats", "achievements")
 MAP_SECTIONS = ("categories", "tiles", "maps", "groups")
@@ -384,6 +438,7 @@ def main():
             check_asset(root, f"achievement {a['id']}", a["icon"])
     check_challenges(pack.get("challenges"), ms, maps)
     check_equipment(root, pack.get("equipment"), maps)
+    check_party(root, pack.get("party"))
     for mp in pack.get("maps", []):
         check_map(root, mp, maps)
     check_strings(root, pack, cats, ms, st, ac, maps)
