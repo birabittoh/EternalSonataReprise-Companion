@@ -12,6 +12,7 @@ minute because the codec is pure Python.
 Sources (texture ordinals are positions of NTEX chunks in file order):
   title.bmd    #14 night sky (background), #20 logo
   AppKeep.bmd  #63..66 frame and parchment art, menu icons (see ICONS):
+               #106 Beat's camera (album)
                #104 three figures (party), #88 red book (daily progress)
   AppKeep.bmd  #190..199 party face portraits, in game character order (PORTRAITS)
   AppKeep.bmd  #113..122 the status screen's waist up portraits (512 px tall,
@@ -60,6 +61,7 @@ ICONS = {
     "daily": (88, (48, 48)),
     "battle": (258, (64, 64)),
     "photos": (237, (64, 64)),
+    "album": (106, (64, 64)),
     "stats": (103, (64, 64)),
     "community": (240, (64, 64)),
     "settings": (109, (64, 64)),

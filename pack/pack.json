@@ -1594,7 +1594,7 @@
       {
         "view": "album",
         "title": "Beat's photos",
-        "icon": "assets/icons/photos.png",
+        "icon": "assets/icons/album.png",
         "style": "light"
       },
       {

@@ -254,7 +254,7 @@ home = {
         tile("goals", "Battle", "battle", "light", "battle"),
         tile("goals", "Costumes", "costumes", "light", "costumes", ["ps3"]),
         tile("photos", "Photos", "photos", "light"),
-        tile("album", "Beat's photos", "photos", "light"),
+        tile("album", "Beat's photos", "album", "light"),
         tile("trophies", "Trophies", "trophies", "light"),
         tile("stats", "Stats", "stats", "light"),
         tile("community", "Community", "community", "light"),
