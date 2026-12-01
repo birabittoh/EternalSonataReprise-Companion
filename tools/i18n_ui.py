@@ -17,7 +17,7 @@ CATEGORIES = {
     "party": ("Gruppo", "Groupe", "Gruppe", "Grupo", "パーティ"),
     "scorepieces": ("Brani musicali", "Partitions", "Partituren", "Fragmentos de partitura", "スコアピース"),
     "music": ("Musica e piano", "Musique et piano", "Musik und Klavier", "Música y piano", "ミュージックとピアノ"),
-    "photos": ("Fotografia", "Photographie", "Fotografie", "Fotografía", "写真撮影"),
+    "photos": ("Foto", "Photos", "Fotos", "Fotos", "写真"),
     "battle": ("Battaglia", "Combat", "Kampf", "Batalla", "バトル"),
     "costumes": ("Costumi", "Costumes", "Kostüme", "Trajes", "衣装"),
     "encore": ("Encore", "Encore", "Encore", "Encore", "アンコール"),

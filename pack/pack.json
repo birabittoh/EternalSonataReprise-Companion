@@ -557,7 +557,8 @@
       "order": 470,
       "variants": [
         "ps3"
-      ]
+      ],
+      "image": "assets/costumes/allegretto_2.webp"
     },
     {
       "id": "costume_polka_2",
@@ -569,7 +570,8 @@
       "order": 480,
       "variants": [
         "ps3"
-      ]
+      ],
+      "image": "assets/costumes/polka_2.webp"
     },
     {
       "id": "costume_polka_3",
@@ -581,7 +583,8 @@
       "order": 490,
       "variants": [
         "ps3"
-      ]
+      ],
+      "image": "assets/costumes/polka_3.webp"
     },
     {
       "id": "costume_beat_2",
@@ -593,7 +596,8 @@
       "order": 500,
       "variants": [
         "ps3"
-      ]
+      ],
+      "image": "assets/costumes/beat_2.webp"
     },
     {
       "id": "encore_1",
@@ -1099,7 +1103,8 @@
         "id": 2,
         "name": "C"
       }
-    ]
+    ],
+    "in_photos": true
   },
   "home": {
     "background": "assets/home_bg.webp",
@@ -1134,6 +1139,15 @@
         "style": "light"
       },
       {
+        "view": "goals",
+        "title": "Score Pieces",
+        "icon": "assets/icons/scorepieces.png",
+        "style": "light",
+        "params": {
+          "category": "scorepieces"
+        }
+      },
+      {
         "view": "challenges",
         "title": "Score piece sessions",
         "icon": "assets/icons/sessions.png",
@@ -1144,15 +1158,6 @@
         "title": "Equipment",
         "icon": "assets/icons/battle.png",
         "style": "light"
-      },
-      {
-        "view": "goals",
-        "title": "Score Pieces",
-        "icon": "assets/icons/scorepieces.png",
-        "style": "light",
-        "params": {
-          "category": "scorepieces"
-        }
       },
       {
         "view": "goals",
@@ -1168,12 +1173,6 @@
       },
       {
         "view": "photos",
-        "title": "Screenshots",
-        "icon": "assets/icons/photos.png",
-        "style": "light"
-      },
-      {
-        "view": "album",
         "title": "Photos",
         "icon": "assets/icons/album.png",
         "style": "light"

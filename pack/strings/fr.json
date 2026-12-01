@@ -298,7 +298,7 @@
    "party": "Groupe",
    "scorepieces": "Partitions",
    "music": "Musique et piano",
-   "photos": "Photographie",
+   "photos": "Photos",
    "encore": "Encore",
    "general": "Voyage",
    "costumes": "Costumes"
@@ -313,7 +313,6 @@
    "goals:scorepieces": "Partitions",
    "goals:costumes": "Costumes",
    "photos": "Captures d'écran",
-   "album": "Photos",
    "trophies": "Trophées",
    "stats": "Statistiques",
    "settings": "Réglages"

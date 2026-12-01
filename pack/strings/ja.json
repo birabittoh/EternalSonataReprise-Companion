@@ -298,7 +298,7 @@
    "party": "パーティ",
    "scorepieces": "スコアピース",
    "music": "ミュージックとピアノ",
-   "photos": "写真撮影",
+   "photos": "写真",
    "encore": "アンコール",
    "general": "冒険",
    "costumes": "衣装"
@@ -313,7 +313,6 @@
    "goals:scorepieces": "スコアピース",
    "goals:costumes": "衣装",
    "photos": "スクリーンショット",
-   "album": "写真",
    "trophies": "トロフィー",
    "stats": "統計",
    "settings": "設定"
