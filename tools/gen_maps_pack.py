@@ -644,6 +644,17 @@ def iou(a, b):
     return i / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i)
 
 
+# Places whose layout changes in play, one map per state. Fort Fermata's switches
+# slide a room along the central corridor; each half exists once per position, the
+# last with the room in the other half.
+LAYOUTS = [
+    ("fmt02", [("fmt02", "Room at the west end"), ("fmt10", "Room near the center"),
+               ("fmt12", "Room in the east half")]),
+    ("fmt03", [("fmt03", "Room at the east end"), ("fmt11", "Room near the center"),
+               ("fmt13", "Room in the west half")]),
+]
+
+
 def alt_groups(areas):
     """{map id: alt entry} for the day, evening and night versions of one place:
     same English title, world rectangles overlapping by IoU >= 0.9, a different
@@ -674,6 +685,12 @@ def alt_groups(areas):
             for i in mem:
                 label, icon, order = ALT[cand[i]["time"]]
                 out[i] = {"group": mem[0], "label": label, "icon": icon, "order": order}
+    for group, members in LAYOUTS:
+        have = [(i, label) for i, label in members if i in areas]
+        if len(have) < 2:
+            continue
+        for order, (i, label) in enumerate(have):
+            out[i] = {"group": have[0][0], "label": label, "order": order}
     return out
 
 

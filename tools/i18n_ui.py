@@ -61,6 +61,17 @@ TEXT = {
     "Day": ("Giorno", "Jour", "Tag", "Día", "昼"),
     "Evening": ("Sera", "Soir", "Abend", "Tarde", "夕方"),
     "Night": ("Notte", "Nuit", "Nacht", "Noche", "夜"),
+    # Fort Fermata layouts (tools/gen_maps_pack.py LAYOUTS).
+    "Room at the west end": ("Stanza all'estremità ovest", "Salle à l'extrémité ouest", "Raum am Westende",
+                             "Sala en el extremo oeste", "部屋：西端"),
+    "Room at the east end": ("Stanza all'estremità est", "Salle à l'extrémité est", "Raum am Ostende",
+                             "Sala en el extremo este", "部屋：東端"),
+    "Room near the center": ("Stanza vicino al centro", "Salle près du centre", "Raum nahe der Mitte",
+                             "Sala cerca del centro", "部屋：中央寄り"),
+    "Room in the east half": ("Stanza nella metà est", "Salle dans la moitié est", "Raum in der Osthälfte",
+                              "Sala en la mitad este", "部屋：東側"),
+    "Room in the west half": ("Stanza nella metà ovest", "Salle dans la moitié ouest", "Raum in der Westhälfte",
+                              "Sala en la mitad oeste", "部屋：西側"),
     "Accessories": ("Accessori", "Accessoires", "Accessoires", "Accesorios", "アクセサリー"),
     "Pick a score piece to play along with these NPCs. Each result gives its own reward once, "
     "and you can play again as often as you like.": (

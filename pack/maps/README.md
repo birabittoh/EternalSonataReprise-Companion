@@ -201,6 +201,12 @@ own image, transform, markers and passages. `alt` is computed per release; if it
 differs between releases the entry splits into `variants` as for any other
 difference. The labels are translated in `tools/i18n_ui.py` (`TEXT`).
 
+Layouts that change in play are grouped the same way from the `LAYOUTS` table in
+`gen_maps_pack.py`, with a label per state and no icon: Fort Fermata's switches
+slide a room along the central corridor, so each half (`fmt02`/`fmt10`/`fmt12`
+west, `fmt03`/`fmt11`/`fmt13` east) has a map with the room at the outer end,
+one with it near the center and one with it in the other half.
+
 In the overview an alt group is one node: `overview.py` lays out the primary
 (the `group` member; a passage to any member counts as one to the primary) and
 gives every other member the same rectangle, its own thumbnail cut from the same

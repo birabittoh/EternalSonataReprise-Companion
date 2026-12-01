@@ -132,7 +132,7 @@ ALT_LABELS = {"Day": "sun", "Evening": "sunset", "Night": "moon"}
 
 
 def check_alts(maps):
-    """`alt`: day and night versions of one place. Per variant, every group has
+    """`alt`: day and night versions or layouts of one place. Per variant, every group has
     at least two members, one of them the group id, with distinct labels."""
     rels = {v for m in maps for v in (m.get("variants") or [])} or {None}
     for m in maps:
@@ -142,7 +142,7 @@ def check_alts(maps):
         name = f"map {m.get('id')} alt"
         if not isinstance(a, dict) or not isinstance(a.get("group"), str):
             err(f"{name}: needs a group id")
-        elif ALT_LABELS.get(a.get("label")) != a.get("icon"):
+        elif a.get("label") in ALT_LABELS and ALT_LABELS[a["label"]] != a.get("icon"):
             err(f"{name}: label {a.get('label')!r} and icon {a.get('icon')!r} do not match "
                 "(Day sun, Evening sunset, Night moon)")
         if not isinstance(a.get("order"), int) or isinstance(a.get("order"), bool):
