@@ -61,7 +61,9 @@ TEXT = {
     "Day": ("Giorno", "Jour", "Tag", "Día", "昼"),
     "Evening": ("Sera", "Soir", "Abend", "Tarde", "夕方"),
     "Night": ("Notte", "Nuit", "Nacht", "Noche", "夜"),
-    # Fort Fermata layouts (tools/gen_maps_pack.py LAYOUTS).
+    # Layouts (tools/gen_maps_pack.py LAYOUTS).
+    "First visit": ("Prima visita", "Première visite", "Erster Besuch", "Primera visita", "初回"),
+    "Later visits": ("Visite successive", "Visites suivantes", "Spätere Besuche", "Visitas posteriores", "再訪時"),
     "Room at the west end": ("Stanza all'estremità ovest", "Salle à l'extrémité ouest", "Raum am Westende",
                              "Sala en el extremo oeste", "部屋：西端"),
     "Room at the east end": ("Stanza all'estremità est", "Salle à l'extrémité est", "Raum am Ostende",

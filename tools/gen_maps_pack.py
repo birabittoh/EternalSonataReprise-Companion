@@ -652,7 +652,17 @@ LAYOUTS = [
                ("fmt12", "Room in the east half")]),
     ("fmt03", [("fmt03", "Room at the east end"), ("fmt11", "Room near the center"),
                ("fmt13", "Room in the west half")]),
+    # Agogo Forest: the 01/02 set is two pockets with no way to the village (the
+    # party split on the first trip), the 03/04 set one road from Ritardando.
+    ("agn01", [("agn01", "First visit"), ("agn03", "Later visits")]),
+    ("agn02", [("agn02", "First visit"), ("agn04", "Later visits")]),
+    ("ags01", [("ags01", "First visit"), ("ags03", "Later visits")]),
+    ("ags02", [("ags02", "First visit"), ("ags04", "Later visits")]),
 ]
+
+# Lighting the classifier misreads. Glissando Cliffs 01..04 join the evening
+# Forte City (ftm02) and have a peach fog but no orange sun.
+TIME_FIX = {"gls01": "evening", "gls02": "evening", "gls03": "evening", "gls04": "evening"}
 
 
 def alt_groups(areas):
@@ -660,6 +670,7 @@ def alt_groups(areas):
     same English title, world rectangles overlapping by IoU >= 0.9, a different
     `time` each. Where a set repeats a time, the member of each time that best
     matches the others is kept (the rest stay plain maps)."""
+    areas = {i: dict(a, time=TIME_FIX.get(i, a.get("time"))) for i, a in areas.items()}
     cand = {i: a for i, a in areas.items()
             if a.get("time") in ALT and "image_of" not in a and not i.startswith("uns") and a.get("title")}
     rect = {i: world_rect(a) for i, a in cand.items()}

@@ -205,7 +205,14 @@ Layouts that change in play are grouped the same way from the `LAYOUTS` table in
 `gen_maps_pack.py`, with a label per state and no icon: Fort Fermata's switches
 slide a room along the central corridor, so each half (`fmt02`/`fmt10`/`fmt12`
 west, `fmt03`/`fmt11`/`fmt13` east) has a map with the room at the outer end,
-one with it near the center and one with it in the other half.
+one with it near the center and one with it in the other half. Agogo Forest
+exists twice with the same walk mesh and chests: the 01/02 areas are two pockets
+with no way to the village (the first trip, party split), the 03/04 areas one
+road from Ritardando to the village; they are First visit and Later visits.
+
+`TIME_FIX` in `gen_maps_pack.py` corrects the classifier where it misreads:
+Glissando Cliffs 01..04 lead to the evening Forte City (`ftm02`) and have a
+peach fog but no orange sun, so they are evening.
 
 In the overview an alt group is one node: `overview.py` lays out the primary
 (the `group` member; a passage to any member counts as one to the primary) and
