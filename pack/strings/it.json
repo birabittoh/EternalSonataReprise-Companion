@@ -205,38 +205,6 @@
     "title": "Nuovo costume di Beat",
     "description": "Si trova in uno scrigno. Luogo: Fogne di Ritardando."
    },
-   "first_battle": {
-    "title": "Primo scontro",
-    "description": "Inizia una battaglia."
-   },
-   "first_victory": {
-    "title": "Prima vittoria",
-    "description": "Vinci una battaglia."
-   },
-   "battles_won_100": {
-    "title": "Esecutore esperto",
-    "description": "Vinci 100 battaglie."
-   },
-   "first_harmony_chain": {
-    "title": "In armonia",
-    "description": "Realizza una Catena d'armonia in battaglia."
-   },
-   "first_parry": {
-    "title": "Tempismo perfetto",
-    "description": "Para un attacco nemico in battaglia."
-   },
-   "first_critical": {
-    "title": "Colpo da maestro",
-    "description": "Metti a segno un colpo critico in battaglia."
-   },
-   "first_counterattack": {
-    "title": "Risposta a tono",
-    "description": "Contrattacca un nemico."
-   },
-   "photo_best": {
-    "title": "Il migliore in mostra",
-    "description": "Scatta una foto che ottenga il massimo grado di qualità."
-   },
    "encore_1": {
     "title": "Encore",
     "description": "Inizia una seconda partita con Encore."
@@ -252,9 +220,6 @@
    },
    "chapter": {
     "title": "Capitolo attuale"
-   },
-   "scenario": {
-    "title": "Contatore scenario"
    },
    "area_time": {
     "title": "Tempo in ogni area"
@@ -310,39 +275,6 @@
    "level_serenade": {
     "title": "Livello di Serenata"
    },
-   "battles_started": {
-    "title": "Battaglie iniziate"
-   },
-   "battles_won": {
-    "title": "Battaglie vinte"
-   },
-   "battles_lost": {
-    "title": "Sconfitte"
-   },
-   "battles_fled": {
-    "title": "Fughe dalla battaglia"
-   },
-   "enemies_defeated": {
-    "title": "Nemici sconfitti"
-   },
-   "party_knockouts": {
-    "title": "Membri del gruppo KO"
-   },
-   "criticals": {
-    "title": "Colpi critici"
-   },
-   "parries": {
-    "title": "Parate"
-   },
-   "harmony_chains": {
-    "title": "Catene d'armonia"
-   },
-   "counterattacks": {
-    "title": "Contrattacchi"
-   },
-   "items_used": {
-    "title": "Oggetti usati in battaglia"
-   },
    "score_pieces_found": {
     "title": "Brani musicali trovati"
    },
@@ -366,9 +298,6 @@
    },
    "costumes_found": {
     "title": "Costumi trovati"
-   },
-   "encore_count": {
-    "title": "Numero di Encore"
    }
   },
   "categories": {
@@ -376,7 +305,6 @@
    "scorepieces": "Brani musicali",
    "music": "Musica e piano",
    "photos": "Fotografia",
-   "battle": "Battaglia",
    "encore": "Encore",
    "general": "Viaggio",
    "costumes": "Costumi"
@@ -389,7 +317,6 @@
    "challenges": "Sessioni di brani musicali",
    "equipment": "Equipaggiamento",
    "goals:scorepieces": "Brani musicali",
-   "goals:battle": "Battaglia",
    "goals:costumes": "Costumi",
    "photos": "Screenshot",
    "album": "Foto",

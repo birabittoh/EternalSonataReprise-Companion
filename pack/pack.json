@@ -40,11 +40,6 @@
       "order": 4
     },
     {
-      "id": "battle",
-      "title": "Battle",
-      "order": 5
-    },
-    {
       "id": "encore",
       "title": "Encore",
       "order": 6
@@ -597,85 +592,13 @@
       ]
     },
     {
-      "id": "first_battle",
-      "title": "First encounter",
-      "description": "Start a battle.",
-      "category": "battle",
-      "total": 0,
-      "secret": false,
-      "order": 510
-    },
-    {
-      "id": "first_victory",
-      "title": "First victory",
-      "description": "Win a battle.",
-      "category": "battle",
-      "total": 0,
-      "secret": false,
-      "order": 520
-    },
-    {
-      "id": "battles_won_100",
-      "title": "Seasoned performer",
-      "description": "Win 100 battles.",
-      "category": "battle",
-      "total": 100,
-      "secret": false,
-      "order": 530
-    },
-    {
-      "id": "first_harmony_chain",
-      "title": "In harmony",
-      "description": "Land a Harmony Chain in battle.",
-      "category": "battle",
-      "total": 0,
-      "secret": false,
-      "order": 540
-    },
-    {
-      "id": "first_parry",
-      "title": "Well timed",
-      "description": "Parry an enemy attack in battle.",
-      "category": "battle",
-      "total": 0,
-      "secret": false,
-      "order": 550
-    },
-    {
-      "id": "first_critical",
-      "title": "Striking a chord",
-      "description": "Land a critical hit in battle.",
-      "category": "battle",
-      "total": 0,
-      "secret": false,
-      "order": 560
-    },
-    {
-      "id": "first_counterattack",
-      "title": "Answering back",
-      "description": "Counterattack an enemy.",
-      "category": "battle",
-      "total": 0,
-      "secret": false,
-      "order": 570
-    },
-    {
-      "id": "photo_best",
-      "title": "Best in show",
-      "description": "Take a photograph that earns the top quality rank.",
-      "category": "battle",
-      "total": 0,
-      "secret": false,
-      "order": 580
-    },
-    {
       "id": "encore_1",
       "title": "Encore",
       "description": "Start a second playthrough with Encore.",
       "category": "encore",
       "total": 0,
       "secret": true,
-      "order": 590
+      "order": 510
     },
     {
       "id": "encore_3",
@@ -684,7 +607,7 @@
       "category": "encore",
       "total": 0,
       "secret": true,
-      "order": 600
+      "order": 520
     }
   ],
   "stats": [
@@ -711,18 +634,11 @@
       "order": 10
     },
     {
-      "id": "scenario",
-      "title": "Scenario counter",
-      "unit": "raw",
-      "category": "general",
-      "order": 20
-    },
-    {
       "id": "area_time",
       "title": "Time in each area",
       "unit": "seconds",
       "category": "general",
-      "order": 30,
+      "order": 20,
       "breakdown": {
         "labels": "areas",
         "groups": {
@@ -736,14 +652,14 @@
       "title": "Gold",
       "unit": "currency",
       "category": "general",
-      "order": 40
+      "order": 30
     },
     {
       "id": "gamerscore",
       "title": "Gamerscore",
       "unit": "count",
       "category": "general",
-      "order": 50,
+      "order": 40,
       "tiers": [
         100,
         250,
@@ -757,7 +673,7 @@
       "title": "Areas entered",
       "unit": "count",
       "category": "general",
-      "order": 60,
+      "order": 50,
       "tiers": [
         10,
         25,
@@ -771,7 +687,7 @@
       "title": "Cutscenes watched",
       "unit": "count",
       "category": "general",
-      "order": 70,
+      "order": 60,
       "tiers": [
         10,
         25,
@@ -785,7 +701,7 @@
       "title": "Saves made",
       "unit": "count",
       "category": "general",
-      "order": 80,
+      "order": 70,
       "tiers": [
         5,
         10,
@@ -799,77 +715,77 @@
       "title": "Allegretto level",
       "unit": "raw",
       "category": "party",
-      "order": 90
+      "order": 80
     },
     {
       "id": "level_polka",
       "title": "Polka level",
       "unit": "raw",
       "category": "party",
-      "order": 100
+      "order": 90
     },
     {
       "id": "level_beat",
       "title": "Beat level",
       "unit": "raw",
       "category": "party",
-      "order": 110
+      "order": 100
     },
     {
       "id": "level_frederic",
       "title": "Frederic level",
       "unit": "raw",
       "category": "party",
-      "order": 120
+      "order": 110
     },
     {
       "id": "level_viola",
       "title": "Viola level",
       "unit": "raw",
       "category": "party",
-      "order": 130
+      "order": 120
     },
     {
       "id": "level_salsa",
       "title": "Salsa level",
       "unit": "raw",
       "category": "party",
-      "order": 140
+      "order": 130
     },
     {
       "id": "level_jazz",
       "title": "Jazz level",
       "unit": "raw",
       "category": "party",
-      "order": 150
+      "order": 140
     },
     {
       "id": "level_falsetto",
       "title": "Falsetto level",
       "unit": "raw",
       "category": "party",
-      "order": 160
+      "order": 150
     },
     {
       "id": "level_claves",
       "title": "Claves level",
       "unit": "raw",
       "category": "party",
-      "order": 170
+      "order": 160
     },
     {
       "id": "level_march",
       "title": "March level",
       "unit": "raw",
       "category": "party",
-      "order": 180
+      "order": 170
     },
     {
       "id": "level_crescendo",
       "title": "Crescendo level",
       "unit": "raw",
       "category": "party",
-      "order": 190,
+      "order": 180,
       "variants": [
         "ps3"
       ]
@@ -879,140 +795,9 @@
       "title": "Serenade level",
       "unit": "raw",
       "category": "party",
-      "order": 200,
+      "order": 190,
       "variants": [
         "ps3"
-      ]
-    },
-    {
-      "id": "battles_started",
-      "title": "Battles started",
-      "unit": "count",
-      "category": "battle",
-      "order": 210
-    },
-    {
-      "id": "battles_won",
-      "title": "Battles won",
-      "unit": "count",
-      "category": "battle",
-      "order": 220,
-      "tiers": [
-        10,
-        50,
-        100,
-        250,
-        500,
-        1000
-      ]
-    },
-    {
-      "id": "battles_lost",
-      "title": "Defeats",
-      "unit": "count",
-      "category": "battle",
-      "order": 230
-    },
-    {
-      "id": "battles_fled",
-      "title": "Battles escaped",
-      "unit": "count",
-      "category": "battle",
-      "order": 240
-    },
-    {
-      "id": "enemies_defeated",
-      "title": "Enemies defeated",
-      "unit": "count",
-      "category": "battle",
-      "order": 250,
-      "tiers": [
-        50,
-        250,
-        1000,
-        2500,
-        5000
-      ]
-    },
-    {
-      "id": "party_knockouts",
-      "title": "Party members knocked out",
-      "unit": "count",
-      "category": "battle",
-      "order": 260,
-      "tiers": [
-        10,
-        50,
-        100,
-        250
-      ]
-    },
-    {
-      "id": "criticals",
-      "title": "Critical hits",
-      "unit": "count",
-      "category": "battle",
-      "order": 270,
-      "tiers": [
-        10,
-        50,
-        100,
-        500,
-        1000
-      ]
-    },
-    {
-      "id": "parries",
-      "title": "Parries",
-      "unit": "count",
-      "category": "battle",
-      "order": 280,
-      "tiers": [
-        10,
-        50,
-        100,
-        250,
-        500
-      ]
-    },
-    {
-      "id": "harmony_chains",
-      "title": "Harmony Chains",
-      "unit": "count",
-      "category": "battle",
-      "order": 290,
-      "tiers": [
-        10,
-        50,
-        100,
-        250
-      ]
-    },
-    {
-      "id": "counterattacks",
-      "title": "Counterattacks",
-      "unit": "count",
-      "category": "battle",
-      "order": 300,
-      "tiers": [
-        10,
-        50,
-        100,
-        250
-      ]
-    },
-    {
-      "id": "items_used",
-      "title": "Items used in battle",
-      "unit": "count",
-      "category": "battle",
-      "order": 310,
-      "tiers": [
-        10,
-        25,
-        50,
-        100,
-        250
       ]
     },
     {
@@ -1020,7 +805,7 @@
       "title": "Score Pieces found",
       "unit": "count",
       "category": "scorepieces",
-      "order": 320,
+      "order": 200,
       "tiers": [
         8,
         16,
@@ -1033,7 +818,7 @@
       "title": "Piano pieces unlocked",
       "unit": "count",
       "category": "music",
-      "order": 330,
+      "order": 210,
       "tiers": [
         1,
         3,
@@ -1046,7 +831,7 @@
       "title": "Music tracks unlocked",
       "unit": "count",
       "category": "music",
-      "order": 340,
+      "order": 220,
       "tiers": [
         10,
         25,
@@ -1059,14 +844,14 @@
       "title": "Photos in the album",
       "unit": "count",
       "category": "photos",
-      "order": 350
+      "order": 230
     },
     {
       "id": "photos_taken",
       "title": "Photos taken",
       "unit": "count",
       "category": "photos",
-      "order": 360,
+      "order": 240,
       "tiers": [
         5,
         10,
@@ -1080,7 +865,7 @@
       "title": "Photos developed",
       "unit": "count",
       "category": "photos",
-      "order": 370,
+      "order": 250,
       "tiers": [
         5,
         10,
@@ -1092,24 +877,17 @@
       "title": "Distinct items owned",
       "unit": "count",
       "category": "general",
-      "order": 380
+      "order": 260
     },
     {
       "id": "costumes_found",
       "title": "Costumes found",
       "unit": "count",
       "category": "costumes",
-      "order": 390,
+      "order": 270,
       "variants": [
         "ps3"
       ]
-    },
-    {
-      "id": "encore_count",
-      "title": "Encore count",
-      "unit": "count",
-      "category": "encore",
-      "order": 400
     }
   ],
   "achievements": [
@@ -1349,7 +1127,7 @@
       {
         "view": "equipment",
         "title": "Equipment",
-        "icon": "assets/icons/equipment.png",
+        "icon": "assets/icons/battle.png",
         "style": "light"
       },
       {
@@ -1359,15 +1137,6 @@
         "style": "light",
         "params": {
           "category": "scorepieces"
-        }
-      },
-      {
-        "view": "goals",
-        "title": "Battle",
-        "icon": "assets/icons/battle.png",
-        "style": "light",
-        "params": {
-          "category": "battle"
         }
       },
       {

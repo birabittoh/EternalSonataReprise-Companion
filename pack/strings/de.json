@@ -205,38 +205,6 @@
     "title": "Neues Kostüm von Beat",
     "description": "In einer Truhe zu finden. Ort: Kanalisation, Ritardando."
    },
-   "first_battle": {
-    "title": "Erste Begegnung",
-    "description": "Beginne einen Kampf."
-   },
-   "first_victory": {
-    "title": "Erster Sieg",
-    "description": "Gewinne einen Kampf."
-   },
-   "battles_won_100": {
-    "title": "Erfahrener Künstler",
-    "description": "Gewinne 100 Kämpfe."
-   },
-   "first_harmony_chain": {
-    "title": "Im Einklang",
-    "description": "Lande eine Harmoniekette im Kampf."
-   },
-   "first_parry": {
-    "title": "Gut getimt",
-    "description": "Pariere einen gegnerischen Angriff im Kampf."
-   },
-   "first_critical": {
-    "title": "Treffer ins Schwarze",
-    "description": "Lande einen kritischen Treffer im Kampf."
-   },
-   "first_counterattack": {
-    "title": "Gegenschlag",
-    "description": "Kontere einen Gegner mit einem Gegenangriff."
-   },
-   "photo_best": {
-    "title": "Bestes Foto",
-    "description": "Mache ein Foto, das den höchsten Qualitätsrang erhält."
-   },
    "encore_1": {
     "title": "Encore",
     "description": "Beginne einen zweiten Durchgang mit Encore."
@@ -252,9 +220,6 @@
    },
    "chapter": {
     "title": "Aktuelles Kapitel"
-   },
-   "scenario": {
-    "title": "Szenario-Zähler"
    },
    "area_time": {
     "title": "Zeit in jedem Gebiet"
@@ -310,39 +275,6 @@
    "level_serenade": {
     "title": "Level von Serenade"
    },
-   "battles_started": {
-    "title": "Begonnene Kämpfe"
-   },
-   "battles_won": {
-    "title": "Gewonnene Kämpfe"
-   },
-   "battles_lost": {
-    "title": "Niederlagen"
-   },
-   "battles_fled": {
-    "title": "Geflohene Kämpfe"
-   },
-   "enemies_defeated": {
-    "title": "Besiegte Gegner"
-   },
-   "party_knockouts": {
-    "title": "K.o. gegangene Gruppenmitglieder"
-   },
-   "criticals": {
-    "title": "Kritische Treffer"
-   },
-   "parries": {
-    "title": "Paraden"
-   },
-   "harmony_chains": {
-    "title": "Harmonieketten"
-   },
-   "counterattacks": {
-    "title": "Gegenangriffe"
-   },
-   "items_used": {
-    "title": "Im Kampf benutzte Items"
-   },
    "score_pieces_found": {
     "title": "Gefundene Partituren"
    },
@@ -366,9 +298,6 @@
    },
    "costumes_found": {
     "title": "Gefundene Kostüme"
-   },
-   "encore_count": {
-    "title": "Encore-Zähler"
    }
   },
   "categories": {
@@ -376,7 +305,6 @@
    "scorepieces": "Partituren",
    "music": "Musik und Klavier",
    "photos": "Fotografie",
-   "battle": "Kampf",
    "encore": "Encore",
    "general": "Reise",
    "costumes": "Kostüme"
@@ -389,7 +317,6 @@
    "challenges": "Partitur-Sessions",
    "equipment": "Ausrüstung",
    "goals:scorepieces": "Partituren",
-   "goals:battle": "Kampf",
    "goals:costumes": "Kostüme",
    "photos": "Screenshots",
    "album": "Fotos",

@@ -205,38 +205,6 @@
     "title": "ビートの新衣装",
     "description": "宝箱にある。場所: リタルダント用水路"
    },
-   "first_battle": {
-    "title": "初めての遭遇",
-    "description": "バトルを開始する。"
-   },
-   "first_victory": {
-    "title": "初勝利",
-    "description": "バトルに勝利する。"
-   },
-   "battles_won_100": {
-    "title": "歴戦の演奏家",
-    "description": "バトルに100回勝利する。"
-   },
-   "first_harmony_chain": {
-    "title": "ハーモニー",
-    "description": "バトルでハーモニーチェインを決める。"
-   },
-   "first_parry": {
-    "title": "絶妙なタイミング",
-    "description": "バトルで敵の攻撃をパリィする。"
-   },
-   "first_critical": {
-    "title": "会心の一撃",
-    "description": "バトルでクリティカルヒットを出す。"
-   },
-   "first_counterattack": {
-    "title": "反撃開始",
-    "description": "敵に反撃する。"
-   },
-   "photo_best": {
-    "title": "ベストショット",
-    "description": "最高ランクの品質の写真を撮影する。"
-   },
    "encore_1": {
     "title": "アンコール",
     "description": "アンコールで2周目を開始する。"
@@ -252,9 +220,6 @@
    },
    "chapter": {
     "title": "現在の章"
-   },
-   "scenario": {
-    "title": "シナリオカウンター"
    },
    "area_time": {
     "title": "エリアごとの滞在時間"
@@ -310,39 +275,6 @@
    "level_serenade": {
     "title": "セレナーデのレベル"
    },
-   "battles_started": {
-    "title": "開始したバトル"
-   },
-   "battles_won": {
-    "title": "勝利したバトル"
-   },
-   "battles_lost": {
-    "title": "敗北"
-   },
-   "battles_fled": {
-    "title": "逃走したバトル"
-   },
-   "enemies_defeated": {
-    "title": "倒した敵"
-   },
-   "party_knockouts": {
-    "title": "戦闘不能になった仲間"
-   },
-   "criticals": {
-    "title": "クリティカルヒット"
-   },
-   "parries": {
-    "title": "パリィ"
-   },
-   "harmony_chains": {
-    "title": "ハーモニーチェイン"
-   },
-   "counterattacks": {
-    "title": "反撃"
-   },
-   "items_used": {
-    "title": "バトルで使ったアイテム"
-   },
    "score_pieces_found": {
     "title": "見つけたスコアピース"
    },
@@ -366,9 +298,6 @@
    },
    "costumes_found": {
     "title": "見つけた衣装"
-   },
-   "encore_count": {
-    "title": "アンコール回数"
    }
   },
   "categories": {
@@ -376,7 +305,6 @@
    "scorepieces": "スコアピース",
    "music": "ミュージックとピアノ",
    "photos": "写真撮影",
-   "battle": "バトル",
    "encore": "アンコール",
    "general": "冒険",
    "costumes": "衣装"
@@ -389,7 +317,6 @@
    "challenges": "スコアピースセッション",
    "equipment": "装備",
    "goals:scorepieces": "スコアピース",
-   "goals:battle": "バトル",
    "goals:costumes": "衣装",
    "photos": "スクリーンショット",
    "album": "写真",

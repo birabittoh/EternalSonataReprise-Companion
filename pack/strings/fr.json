@@ -205,38 +205,6 @@
     "title": "Nouveau costume : Piccolo",
     "description": "Dans un coffre. Lieu : Égouts de Ritardando."
    },
-   "first_battle": {
-    "title": "Première rencontre",
-    "description": "Lancer un combat."
-   },
-   "first_victory": {
-    "title": "Première victoire",
-    "description": "Gagner un combat."
-   },
-   "battles_won_100": {
-    "title": "Artiste chevronné",
-    "description": "Gagner 100 combats."
-   },
-   "first_harmony_chain": {
-    "title": "En harmonie",
-    "description": "Réussir une Chaîne d'harmonie en combat."
-   },
-   "first_parry": {
-    "title": "Bien synchronisé",
-    "description": "Parer une attaque ennemie en combat."
-   },
-   "first_critical": {
-    "title": "Touche juste",
-    "description": "Infliger un coup critique en combat."
-   },
-   "first_counterattack": {
-    "title": "Réplique",
-    "description": "Contre-attaquer un ennemi."
-   },
-   "photo_best": {
-    "title": "Meilleure photo",
-    "description": "Prendre une photo qui obtient le meilleur rang de qualité."
-   },
    "encore_1": {
     "title": "Encore",
     "description": "Commencer une seconde partie avec Encore."
@@ -252,9 +220,6 @@
    },
    "chapter": {
     "title": "Chapitre actuel"
-   },
-   "scenario": {
-    "title": "Compteur de scénario"
    },
    "area_time": {
     "title": "Temps passé dans chaque zone"
@@ -310,39 +275,6 @@
    "level_serenade": {
     "title": "Sérénade : niveau"
    },
-   "battles_started": {
-    "title": "Combats lancés"
-   },
-   "battles_won": {
-    "title": "Combats gagnés"
-   },
-   "battles_lost": {
-    "title": "Défaites"
-   },
-   "battles_fled": {
-    "title": "Combats fuis"
-   },
-   "enemies_defeated": {
-    "title": "Ennemis vaincus"
-   },
-   "party_knockouts": {
-    "title": "Membres du groupe mis K.O."
-   },
-   "criticals": {
-    "title": "Coups critiques"
-   },
-   "parries": {
-    "title": "Parades"
-   },
-   "harmony_chains": {
-    "title": "Chaînes d'harmonie"
-   },
-   "counterattacks": {
-    "title": "Contre-attaques"
-   },
-   "items_used": {
-    "title": "Objets utilisés en combat"
-   },
    "score_pieces_found": {
     "title": "Partitions trouvées"
    },
@@ -366,9 +298,6 @@
    },
    "costumes_found": {
     "title": "Costumes trouvés"
-   },
-   "encore_count": {
-    "title": "Nombre d'Encore"
    }
   },
   "categories": {
@@ -376,7 +305,6 @@
    "scorepieces": "Partitions",
    "music": "Musique et piano",
    "photos": "Photographie",
-   "battle": "Combat",
    "encore": "Encore",
    "general": "Voyage",
    "costumes": "Costumes"
@@ -389,7 +317,6 @@
    "challenges": "Sessions de partitions",
    "equipment": "Équipement",
    "goals:scorepieces": "Partitions",
-   "goals:battle": "Combat",
    "goals:costumes": "Costumes",
    "photos": "Captures d'écran",
    "album": "Photos",

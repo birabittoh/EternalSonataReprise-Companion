@@ -77,7 +77,7 @@ PS3_CHARACTERS = [  # only on PS3 data, hidden for the 360 release
 
 categories = [
     ("party", "Party", 1), ("scorepieces", "Score Pieces", 2),
-    ("music", "Music and Piano", 3), ("photos", "Photography", 4), ("battle", "Battle", 5),
+    ("music", "Music and Piano", 3), ("photos", "Photography", 4),
     ("encore", "Encore", 6), ("general", "Journey", 7), ("costumes", "Costumes", 8),
 ]
 
@@ -112,14 +112,6 @@ for mid, title, desc in [
 ]:
     m(mid, title, desc, "costumes", variants=["ps3"])
 
-m("first_battle", "First encounter", "Start a battle.", "battle")
-m("first_victory", "First victory", "Win a battle.", "battle")
-m("battles_won_100", "Seasoned performer", "Win 100 battles.", "battle", 100)
-m("first_harmony_chain", "In harmony", "Land a Harmony Chain in battle.", "battle")
-m("first_parry", "Well timed", "Parry an enemy attack in battle.", "battle")
-m("first_critical", "Striking a chord", "Land a critical hit in battle.", "battle")
-m("first_counterattack", "Answering back", "Counterattack an enemy.", "battle")
-m("photo_best", "Best in show", "Take a photograph that earns the top quality rank.", "battle")
 
 m("encore_1", "Encore", "Start a second playthrough with Encore.", "encore", 0, True)
 m("encore_3", "Encore, again", "Reach Encore 3.", "encore", 0, True)
@@ -135,14 +127,6 @@ TIERS = {
     "areas_visited": [10, 25, 50, 100, 200],
     "cutscenes_watched": [10, 25, 50, 100, 250],
     "saves_made": [5, 10, 25, 50, 100],
-    "battles_won": [10, 50, 100, 250, 500, 1000],
-    "enemies_defeated": [50, 250, 1000, 2500, 5000],
-    "party_knockouts": [10, 50, 100, 250],
-    "criticals": [10, 50, 100, 500, 1000],
-    "parries": [10, 50, 100, 250, 500],
-    "harmony_chains": [10, 50, 100, 250],
-    "counterattacks": [10, 50, 100, 250],
-    "items_used": [10, 25, 50, 100, 250],
     "score_pieces_found": [8, 16, 24, 32],
     "piano_unlocked": [1, 3, 5, 7],
     "music_unlocked": [10, 25, 40, 62],
@@ -161,7 +145,6 @@ def s(id, title, unit, cat, **extra):  # extra may hold variants
 
 s("play_time", "Play time", "seconds", "general")
 s("chapter", "Current chapter", "raw", "general")
-s("scenario", "Scenario counter", "raw", "general")
 s("area_time", "Time in each area", "seconds", "general",
   breakdown={"labels": "areas", "groups": {"first": "First play", "encore": "Encore"}})
 s("gold", "Gold", "currency", "general")
@@ -173,17 +156,6 @@ for cid, name, _ in CHARACTERS:
     s(f"level_{cid}", f"{name} level", "raw", "party")
 for cid, name, _ in PS3_CHARACTERS:
     s(f"level_{cid}", f"{name} level", "raw", "party", variants=["ps3"])
-s("battles_started", "Battles started", "count", "battle")
-s("battles_won", "Battles won", "count", "battle")
-s("battles_lost", "Defeats", "count", "battle")
-s("battles_fled", "Battles escaped", "count", "battle")
-s("enemies_defeated", "Enemies defeated", "count", "battle")
-s("party_knockouts", "Party members knocked out", "count", "battle")
-s("criticals", "Critical hits", "count", "battle")
-s("parries", "Parries", "count", "battle")
-s("harmony_chains", "Harmony Chains", "count", "battle")
-s("counterattacks", "Counterattacks", "count", "battle")
-s("items_used", "Items used in battle", "count", "battle")
 s("score_pieces_found", "Score Pieces found", "count", "scorepieces")
 s("piano_unlocked", "Piano pieces unlocked", "count", "music")
 s("music_unlocked", "Music tracks unlocked", "count", "music")
@@ -192,7 +164,6 @@ s("photos_taken", "Photos taken", "count", "photos")
 s("photos_developed", "Photos developed", "count", "photos")
 s("items_distinct", "Distinct items owned", "count", "general")
 s("costumes_found", "Costumes found", "count", "costumes", variants=["ps3"])
-s("encore_count", "Encore count", "count", "encore")
 
 assert not TIERS, f"tiers for unknown stats: {sorted(TIERS)}"
 
@@ -223,9 +194,8 @@ home = {
         tile("party", "Party", "party", "light"),
         tile("map", "Maps", "map", "light"),
         tile("challenges", "Score piece sessions", "sessions", "light"),
-        tile("equipment", "Equipment", "equipment", "light"),
+        tile("equipment", "Equipment", "battle", "light"),
         tile("goals", "Score Pieces", "scorepieces", "light", "scorepieces"),
-        tile("goals", "Battle", "battle", "light", "battle"),
         tile("goals", "Costumes", "costumes", "light", "costumes", ["ps3"]),
         tile("photos", "Screenshots", "photos", "light"),
         tile("album", "Photos", "album", "light"),
