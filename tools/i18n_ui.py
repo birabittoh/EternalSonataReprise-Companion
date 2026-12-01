@@ -51,9 +51,6 @@ TILES = {
 TEXT = {
     # The in-game photo album (pack "album" block in tools/gen_pack.py).
     "Beat's photos": TILES["album"],
-    "Excellent": ("Eccellente", "Excellente", "Ausgezeichnet", "Excelente", "素晴らしい"),
-    "Good": ("Buona", "Bonne", "Gut", "Buena", "良い"),
-    "Poor": ("Scarsa", "Médiocre", "Schwach", "Mala", "いまいち"),
     "First play": ("Prima partita", "Première partie", "Erster Durchgang", "Primera partida", "1周目"),
     "Encore": ("Encore", "Encore", "Encore", "Encore", "アンコール"),
     # The session list (tools/gen_maps_pack.py challenges()).

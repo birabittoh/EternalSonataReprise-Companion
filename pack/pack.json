@@ -1481,15 +1481,15 @@
     "grades": [
       {
         "id": 0,
-        "name": "Excellent"
+        "name": "A"
       },
       {
         "id": 1,
-        "name": "Good"
+        "name": "B"
       },
       {
         "id": 2,
-        "name": "Poor"
+        "name": "C"
       }
     ]
   },
