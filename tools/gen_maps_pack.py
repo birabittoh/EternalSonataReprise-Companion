@@ -703,6 +703,35 @@ def located_items(rel_dir):
             yield from json.loads(f.read_text(encoding="utf-8")).items()
 
 
+def piece_places(maps_dir):
+    """{score piece milestone id: {"en" and each language code: place name}} from the
+    map titles of each release's score_pieces.json. Where the releases place a piece
+    in different maps of one area only the part before the colon is kept."""
+    seen = {}
+    for rel in RELEASES:
+        f = maps_dir / rel / "score_pieces.json"
+        if f.is_file():
+            for mid, p in json.loads(f.read_text(encoding="utf-8")).items():
+                if p.get("markers"):
+                    seen.setdefault(mid, []).append(p["markers"][0])
+    out = {}
+    words, _ = strings(maps_dir)
+    for mid, marks in seen.items():
+        title = marks[0]["title"]
+        if not all(m["title"] == title for m in marks):
+            title = re.split(r"\s*:", title)[0]
+        head = re.split(r"\s*:", title)[0]
+        row = {"en": title}
+        for code in l10n.CODES:
+            text, groups = words[code]["text"], words[code]["groups"]
+            full = text.get(title) or groups.get(title) or marks[0].get("tr", {}).get(code, {}).get("label") or title
+            first = text.get(head) or groups.get(head)
+            # The Japanese sub area names drop the parent: put it back.
+            row[code] = f"{first}・{full}" if code == "ja" and head != title and first and not full.startswith(first) else full
+        out[mid] = row
+    return out
+
+
 def piece_markers(maps_dir):
     """{milestone id: [marker]} from each release's score_pieces.json and costumes.json. x and y
     are pixels of the map entry that release sees (the transform it was

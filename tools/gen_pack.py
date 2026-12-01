@@ -280,6 +280,7 @@ pack = {
     "maps": [],
     "home": home,
 }
+PLACES = {}
 if ARGS.with_maps:
     game_maps = gen_maps_pack.build(ROOT / "pack" / "maps")
     if game_maps is None:
@@ -300,6 +301,10 @@ if ARGS.with_maps:
         for mile in pack["milestones"]:
             if mile["id"] in located:
                 mile["markers"] = located[mile["id"]]
+        PLACES = gen_maps_pack.piece_places(ROOT / "pack" / "maps")
+        for mile in pack["milestones"]:
+            if mile["id"] in PLACES:
+                mile["description"] = PLACES[mile["id"]]["en"]
 elif any((ROOT / "pack" / "maps" / r / "areas.json").is_file() for r in gen_maps_pack.RELEASES):
     print("note: maps left out of the committed form of pack.json; pass --with-maps to deploy them")
 (ROOT / "pack" / "pack.json").write_text(json.dumps(pack, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -317,6 +322,8 @@ def authored_strings(code):
         if t is None:
             raise SystemExit(f"gen_pack: no {code} text for milestone {mile['id']} (tools/i18n_ui.py)")
         mil[mile["id"]] = {"title": t[0], "description": t[1]}
+        if mile["id"] in PLACES:
+            mil[mile["id"]]["description"] = PLACES[mile["id"]][code]
     st = {}
     for stat in stats:
         sid = stat["id"]
