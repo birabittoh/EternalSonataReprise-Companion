@@ -10,7 +10,7 @@ is idempotent. Requires Pillow (pip install pillow); decoding takes about a
 minute because the codec is pure Python.
 
 Sources (texture ordinals are positions of NTEX chunks in file order):
-  title.bmd    #14 night sky (background), #20 logo
+  title.bmd    #14 night sky (background)
   AppKeep.bmd  #63..66 frame and parchment art, menu icons (see ICONS):
                #106 Beat's camera (album)
                #104 three figures (party), #88 red book (daily progress)
@@ -39,6 +39,7 @@ import io
 import json
 import re
 import struct
+import shutil
 import sys
 from pathlib import Path
 
@@ -80,7 +81,7 @@ BIG_MARGIN = 8
 # PS3 only menu icons, same style as ICONS.
 PS3_ICONS = {"costumes": (259, (64, 64))}
 FRAME_ART = {"frame": 65, "parchment": 66, "pattern": 64}
-TITLE_SKY, TITLE_LOGO = 14, 20
+TITLE_SKY = 14
 # The project's own trophy art, read from the game repo (not in the game data).
 TROPHY_SRC = Path("src") / "images" / "icon_trophies.png"
 
@@ -169,11 +170,6 @@ def make_background(sky):
         if buf.tell() <= BG_BUDGET:
             return buf.getvalue()
     fail("background does not fit the size budget")
-
-
-def make_logo(im):
-    bbox = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
-    return im.crop(bbox)
 
 
 def interior_mask(frame):
@@ -346,7 +342,6 @@ def main():
     print("decoding title.bmd ...")
     title = decode_textures(unpack_e, data_root, "title.bmd")
     sky = tex(title, "title.bmd", TITLE_SKY, (1280, 720))
-    logo = tex(title, "title.bmd", TITLE_LOGO, (768, 512))
     del title
 
     print("decoding AppKeep.bmd ...")
@@ -355,7 +350,7 @@ def main():
 
     out.mkdir(parents=True, exist_ok=True)
     (out / "home_bg.webp").write_bytes(make_background(sky))
-    save_png(make_logo(logo), out / "logo.png")
+    shutil.copyfile(ROOT / "brand" / "logo.png", out / "logo.png")  # the README logo
 
     light, dark = make_frames(*(tex(keep, "AppKeep.bmd", FRAME_ART[k], (128, 128))
                                 for k in ("frame", "parchment", "pattern")))
