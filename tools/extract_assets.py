@@ -83,6 +83,8 @@ PS3_BIG_PORTRAITS = {"crescendo": (120, (1024, 512)), "serenade": (121, (512, 51
 BIG_MARGIN = 8
 # PS3 only menu icons, same style as ICONS.
 PS3_ICONS = {"costumes": (259, (64, 64))}
+# PS3 costume status portraits (camp_char.bmd), by the pack's costume milestone id suffix.
+PS3_COSTUMES = {"allegretto_2": 21, "polka_2": 22, "polka_3": 27, "beat_2": 23}
 FRAME_ART = {"frame": 65, "parchment": 66, "pattern": 64}
 TITLE_SKY = 14
 # The project's own trophy art, read from the game repo (not in the game data).
@@ -383,6 +385,9 @@ def main():
             save_big_portrait(tex(keep3, "PS3 appkeep.bmd", idx, size), out / "portraits" / f"{cid}_big.webp")
         for key, (idx, size) in PS3_ICONS.items():
             save_png(make_icon(tex(keep3, "PS3 appkeep.bmd", idx, size)), out / "icons" / f"{key}.png")
+        camp3 = decode_textures(unpack_e, ps3, "campdata/camp_char.bmd")
+        for cid, idx in PS3_COSTUMES.items():
+            save_big_portrait(tex(camp3, "PS3 camp_char.bmd", idx), out / "costumes" / f"{cid}.webp")
     else:
         print(f"no PS3 data at {ps3}; skipping Crescendo and Serenade portraits and PS3 item icons")
 

@@ -84,10 +84,11 @@ categories = [
 ms = []
 
 
-def m(id, title, desc, cat, total=0, secret=False, variants=None):
+def m(id, title, desc, cat, total=0, secret=False, variants=None, image=None):
     ms.append({"id": id, "title": title, "description": desc, "category": cat,
                "total": total, "secret": secret, "order": len(ms) * 10,
-               **({"variants": variants} if variants else {})})
+               **({"variants": variants} if variants else {}),
+               **({"image": image} if image else {})})
 
 
 for cid, name, sec in CHARACTERS:
@@ -110,7 +111,7 @@ for mid, title, desc in [
     ("costume_polka_3", "Polka's New Costume 2", "Found in Polka's house in Tenuto Village."),
     ("costume_beat_2", "Beat's New Costume", "Found in a chest in Ritardando Sewers."),
 ]:
-    m(mid, title, desc, "costumes", variants=["ps3"])
+    m(mid, title, desc, "costumes", variants=["ps3"], image=f"assets/costumes/{mid[8:]}.webp")
 
 
 m("encore_1", "Encore", "Start a second playthrough with Encore.", "encore", 0, True)
@@ -203,12 +204,11 @@ home = {
         tile("timeline", "Daily progress", "daily", "light"),
         tile("party", "Party", "party", "light"),
         tile("map", "Maps", "map", "light"),
+        tile("goals", "Score Pieces", "scorepieces", "light", "scorepieces"),
         tile("challenges", "Score piece sessions", "sessions", "light"),
         tile("equipment", "Equipment", "battle", "light"),
-        tile("goals", "Score Pieces", "scorepieces", "light", "scorepieces"),
         tile("goals", "Costumes", "costumes", "light", "costumes", ["ps3"]),
-        tile("photos", "Screenshots", "photos", "light"),
-        tile("album", "Photos", "album", "light"),
+        tile("photos", "Photos", "album", "light"),
         tile("trophies", "Trophies", "trophies", "light"),
         tile("stats", "Stats", "stats", "light"),
         tile("settings", "Settings", "settings", "light"),
@@ -234,7 +234,7 @@ pack = {
     "stats": stats,
     "achievements": ach,
     "maps": [],
-    "album": {"title": "Photos",
+    "album": {"title": "Photos", "in_photos": True,
               "grades": [{"id": 0, "name": "A"}, {"id": 1, "name": "B"},
                          {"id": 2, "name": "C"}]},
     "home": home,
