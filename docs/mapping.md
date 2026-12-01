@@ -372,18 +372,21 @@ Server budget: 12 auto shots per player per game (oldest evicted), at most 1
 per 30 s, 120 KiB each. Native achievements alone are 22, so the ring always
 holds the 12 most recent highlights; that is intended.
 
-| Trigger | `trigger` string | `caption` |
+| Trigger | goal in the `trigger` | `caption` |
 |---|---|---|
-| Native achievement unlock (always) | `achievement:<id>` | `Unlocked: <title>` |
-| `game_clear` first done, unless an achievement shot was taken within 30 s | `milestone:game_clear` | `The Curtain Falls` |
-| `encore_1` first done | `milestone:encore_1` | `Encore begins` |
-| `piano_all` first done | `milestone:piano_all` | `All piano pieces unlocked` |
+| Native achievement unlock | `achievement:<id>` | `Unlocked: <title>` |
+| Any milestone latched for the first time | `milestone:<id>` | its title (magic by name) |
+| Equipment (item category 1 to 3) held for the first time | `equipment:<item id>` | the item's name |
+| Session reward flag (1733 to 1809) set for the first time | `reward:<flag>` | `Session reward` |
 
-No other milestone takes a shot: chapter clears already produce an achievement
-shot, and first-time battle or photo milestones would burn the ring early. Do
-not fire any auto shot for state restored by loading a save (compare against
-the baseline snapshot, section 1) or during a cutscene skip. Manual shots use the
-host's own bind, with trigger `manual`.
+Goals reached within a second of each other share one shot: the trigger lists
+them all separated by `|` (at most 255 characters) and the server attaches the
+shot to every matching timeline event; the caption names the first two. During
+a won battle's wrap-up the batch waits for the settled results or the level-up
+page that shows it. Nothing shoots outside gameplay or within 4 s of a save
+load, so restored progress is adopted silently; the first ever read of the
+equipment and reward sets is adopted too. Manual shots use the host's own
+bind, with trigger `manual`.
 
 ## 6. API deliberately not used
 
