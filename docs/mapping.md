@@ -90,6 +90,7 @@ chapter, `docs/flags.md` 4).
 | `joined_crescendo`, `joined_serenade` (ids 11, 12; `variants: ["ps3"]`) | same | same; only polled when the game runs PS3 data, never sent on the 360 |
 | `party_roster` (total 10; `variants: ["360"]`) | same | `progress` = number of `joined_*` latched; sent only on the 360 |
 | `party_roster_ps3` (total 12; `variants: ["ps3"]`) | same | `progress` = number of `joined_*` latched, over twelve characters; sent only on PS3 data |
+| `magic_<id>` (one per castable magic record; deploy form only, built from `magic.json`) | `EternalSonataHasLearnedMagic(c, id)` (poll, characters with `joined_*` latched) | returns 1 (latched); during a won battle's wrap-up it is checked on that character's completed level-up page instead, and shot there |
 
 ### Score Pieces
 

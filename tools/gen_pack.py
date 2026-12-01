@@ -76,7 +76,7 @@ PS3_CHARACTERS = [  # only on PS3 data, hidden for the 360 release
 ]
 
 categories = [
-    ("party", "Party", 1), ("scorepieces", "Score Pieces", 2),
+    ("party", "Party", 1), ("magic", "Magic", 5), ("scorepieces", "Score Pieces", 2),
     ("music", "Music and Piano", 3), ("photos", "Photography", 4),
     ("encore", "Encore", 6), ("general", "Journey", 7), ("costumes", "Costumes", 8),
 ]
@@ -240,7 +240,42 @@ pack = {
                          {"id": 2, "name": "C"}]},
     "home": home,
 }
+def magic_goals(party):
+    """[(milestone, {code: title})]: one goal per castable magic, magic_<id>, which the game
+    latches when the character learns it. Titles are the game's magic names."""
+    names = {}
+    for rel in gen_maps_pack.RELEASES:
+        f = ROOT / "pack" / "maps" / rel / "magic.json"
+        if f.is_file():
+            for c in json.loads(f.read_text(encoding="utf-8"))["characters"]:
+                for x in c["magic"]:
+                    names.setdefault(x["id"], x.get("tr", {}))
+    secret = {cid: sec for cid, _n, sec in CHARACTERS + PS3_CHARACTERS}
+    rels = set(gen_maps_pack.RELEASES)
+    by_id = {}
+    for c in party["characters"]:
+        for x in c["magic"]:
+            # A magic whose level differs per release is listed once per release.
+            v = set(x.get("variants") or c.get("variants") or rels)
+            e = by_id.setdefault(x["id"], {"c": c, "name": x["name"], "v": set()})
+            e["v"] |= v
+    out = []
+    for mid, e in by_id.items():
+        c = e["c"]
+        g = {"id": f"magic_{mid}", "title": e["name"],
+             "description": i18n_ui.MAGIC_LEARNED["en"].format(name=c["name"]), "category": "magic",
+             "total": 0, "secret": secret.get(c["id"], False), "order": len(ms) * 10 + len(out) * 10}
+        if e["v"] != rels:
+            g["variants"] = sorted(e["v"])
+        tr = {code: {"title": names.get(mid, {}).get(code) or e["name"],
+                     "description": i18n_ui.MAGIC_LEARNED[code].format(name=i18n_ui.pick(i18n_ui.CHARACTERS[c["id"]], code))}
+              for code in l10n.CODES}
+        out.append((g, tr))
+    return out
+
+
 PLACES = {}
+MAGIC = []
 if ARGS.with_maps:
     game_maps = gen_maps_pack.build(ROOT / "pack" / "maps")
     if game_maps is None:
@@ -260,6 +295,8 @@ if ARGS.with_maps:
         members = gen_maps_pack.party(ROOT / "pack" / "maps")
         if members:
             pack["party"] = members
+            MAGIC = magic_goals(members)
+            pack["milestones"] = ms + [g for g, _tr in MAGIC]
         located = gen_maps_pack.piece_markers(ROOT / "pack" / "maps")
         for mile in pack["milestones"]:
             if mile["id"] in located:
@@ -362,6 +399,7 @@ if ARGS.with_maps:
         g["text"].update({p: g["groups"][p] for p in place if p in g["groups"] and g["groups"][p] != p})
         catalogue = {"achievements": {i: e[code] for i, e in sorted(achievements.items(), key=lambda kv: int(kv[0]))
                                       if code in e and i in have_ids},
+                     "milestones": {g["id"]: tr[code] for g, tr in MAGIC},
                      "maps": {i: t for i, t in g["maps"].items() if i in pack_ids}, "groups": g["groups"]}
         dump(STRINGS / f"{code}.game.json", {"catalogue": catalogue, "text": g["text"]}, sort_keys=True)
         counts[code][2:5] = [len(catalogue["achievements"]), len(catalogue["maps"]), len(g["text"])]
