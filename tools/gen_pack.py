@@ -135,8 +135,22 @@ TIERS = {
 }
 
 
+# Game art per stat: a character's level shows their face, the rest reuse the menu icons.
+STAT_ICONS = {
+    "play_time": "daily", "chapter": "overview", "area_time": "map", "gold": "equipment",
+    "gamerscore": "trophies", "areas_visited": "map", "cutscenes_watched": "overview",
+    "saves_made": "settings", "items_distinct": "equipment", "score_pieces_found": "scorepieces",
+    "piano_unlocked": "music", "music_unlocked": "music", "photos_in_album": "album",
+    "photos_taken": "photos", "photos_developed": "photos", "costumes_found": "costumes",
+}
+
+
 def s(id, title, unit, cat, **extra):  # extra may hold variants
     stat = {"id": id, "title": title, "unit": unit, "category": cat, "order": len(stats) * 10}
+    if id.startswith("level_"):
+        stat["icon"] = f"assets/portraits/{id[6:]}.webp"
+    elif id in STAT_ICONS:
+        stat["icon"] = f"assets/icons/{STAT_ICONS[id]}.png"
     if id in TIERS:
         stat["tiers"] = TIERS.pop(id)
     stat.update(extra)
