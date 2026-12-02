@@ -126,7 +126,7 @@ def markers_of(area_id, a, entities, have, sessions=None, rel="360"):
         s = by_obj.get(e.get("object_id")) if e["kind"] == "npc" else None
         if s and session_flags(s):
             m["flags"] = session_flags(s)
-            m["challenge"] = f"session_{s['session']:02d}"
+            m["focus"] = f"session_{s['session']:02d}"
             tagged.add(s["session"])
         out.append(m)
     # Sessions held across a counter are examine spots, not NPC markers.
@@ -134,7 +134,7 @@ def markers_of(area_id, a, entities, have, sessions=None, rel="360"):
         if s["session"] in tagged or not session_flags(s):
             continue
         out.append({"x": round(sm["px"]), "y": round(sm["py"]), "kind": "npc", "title": str(session_label(s)),
-                    "flags": session_flags(s), "challenge": f"session_{s['session']:02d}"})
+                    "flags": session_flags(s), "focus": f"session_{s['session']:02d}"})
     return out
 
 

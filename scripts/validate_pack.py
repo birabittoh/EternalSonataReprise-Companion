@@ -13,8 +13,9 @@ from pathlib import Path
 ID_RE = re.compile(r"^[a-z0-9_.:-]{1,64}$")
 UNITS = {"count", "seconds", "currency", "percent", "distance", "raw"}
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
-VIEWS = {"overview", "goals", "stats", "trophies", "photos", "map", "party", "settings", "timeline",
-         "challenges", "equipment", "album"}
+VIEWS = {"overview", "goals", "stats", "trophies", "photos", "map", "community", "settings", "timeline"}
+PAGE_TYPES = {"roster", "checklist", "items", "album"}
+PAGE_IDS = set()
 STYLES = {"light", "dark"}
 VARIANT_RE = re.compile(r"^[a-z0-9_-]{1,16}$")
 errors = []
@@ -92,7 +93,7 @@ def check_home(root, home, cats):
         return
     for n, t in enumerate(tiles):
         name = f"home.tiles[{n}]"
-        if t.get("view") not in VIEWS:
+        if t.get("view") not in VIEWS | PAGE_IDS:
             err(f"{name}: unknown view {t.get('view')!r}")
         if not t.get("title") or len(t["title"]) > 40:
             err(f"{name}: title missing or over 40 chars")
@@ -197,8 +198,8 @@ def check_map(root, mp, map_ids):
             err(f"{name} marker {n}: flags must be a non empty list of flag numbers")
         if "icon" in mk:
             check_asset(root, f"{name} marker {n}", mk["icon"])
-        if "challenge" in mk and mk["challenge"] not in CHALLENGE_IDS:
-            err(f"{name} marker {n}: challenge {mk['challenge']!r} is not a challenges entry")
+        if "focus" in mk and mk["focus"] not in CHALLENGE_IDS:
+            err(f"{name} marker {n}: focus {mk['focus']!r} is not a sessions entry")
 
 
 CHALLENGE_IDS = set()
@@ -237,6 +238,9 @@ def check_challenges(ch, ms, maps):
                 err(f"{name} rewards[{n}]: tier must be a positive integer")
             if "flag" in r and not is_flag(r["flag"]):
                 err(f"{name} rewards[{n}]: bad flag")
+            link = r.get("link")
+            if link is not None and (link.get("page") != "equipment" or not ID_RE.match(str(link.get("id", "")))):
+                err(f"{name} rewards[{n}]: link must name an equipment entry")
             if not all(i in ms for i in r.get("items", [])):
                 err(f"{name} rewards[{n}]: items must be milestones")
             check_variants(f"{name} rewards[{n}]", r.get("variants"))
@@ -272,8 +276,9 @@ def check_equipment(root, eq, maps):
                 err(f"{name} sources[{n}]: known kind and title required")
             if "flag" in s and not is_flag(s["flag"]):
                 err(f"{name} sources[{n}]: bad flag")
-            if "challenge" in s and s["challenge"] not in CHALLENGE_IDS:
-                err(f"{name} sources[{n}]: challenge {s['challenge']!r} is not a challenges entry")
+            link = s.get("link")
+            if link is not None and (link.get("page") != "sessions" or link.get("id") not in CHALLENGE_IDS):
+                err(f"{name} sources[{n}]: link {link!r} is not a sessions entry")
             check_variants(f"{name} sources[{n}]", s.get("variants"))
             for k, mk in enumerate(s.get("markers", [])):
                 if mk.get("map_id") not in maps or not (is_num(mk.get("x")) and is_num(mk.get("y"))):
@@ -313,19 +318,20 @@ def check_party(root, party):
                 check_asset(root, f"{name}.{key}", c[key])
         if "portrait" not in c:
             err(f"{name}: portrait required")
-        if not isinstance(c.get("magic"), list):
-            err(f"{name}: magic must be a list")
+        if not isinstance(c.get("abilities"), list):
+            err(f"{name}: abilities must be a list")
             continue
         seen = {}
-        for n, m in enumerate(c["magic"]):
-            what = f"{name} magic[{n}]"
+        for n, m in enumerate(c["abilities"]):
+            what = f"{name} abilities[{n}]"
             if not isinstance(m.get("id"), int) or m["id"] < 1 or not m.get("name"):
                 err(f"{what}: positive integer id and name required")
             if m.get("kind") not in MAGIC_KINDS:
                 err(f"{what}: kind must be light or dark")
             if not isinstance(m.get("level"), int) or not 1 <= m["level"] <= 999:
                 err(f"{what}: level must be 1..999")
-            if "echoes" in m and (not isinstance(m["echoes"], int) or m["echoes"] < 0):
+            echoes = (m.get("fields") or {}).get("echoes")
+            if echoes is not None and (not isinstance(echoes, int) or echoes < 0):
                 err(f"{what}: echoes must be a non negative integer")
             if "icon" in m:
                 check_asset(root, what, m["icon"])
@@ -423,7 +429,10 @@ def main():
     if not pack.get("title"):
         err("title missing")
     for k, v in pack.get("theme", {}).items():
-        if k != "font" and not HEX.match(v):
+        if k == "radius":
+            if not isinstance(v, int) or not 0 <= v <= 40:
+                err("theme.radius must be 0 to 40")
+        elif k != "font" and not HEX.match(v):
             err(f"theme.{k} is not #rrggbb")
 
     variants = pack.get("screenshot_variants", ["full"])
@@ -488,9 +497,19 @@ def main():
             err(f"achievement {a['id']}: gamerscore not an int")
         if a.get("icon"):
             check_asset(root, f"achievement {a['id']}", a["icon"])
-    check_challenges(pack.get("challenges"), ms, maps)
-    check_equipment(root, pack.get("equipment"), maps)
-    check_party(root, pack.get("party"))
+    pages = {}
+    for pg in pack.get("pages", []):
+        if pg.get("type") not in PAGE_TYPES or pg.get("id") in pages:
+            err(f"page {pg.get('id')!r}: unknown type or duplicate id")
+        pages[pg.get("id")] = pg
+    PAGE_IDS.update(pages)
+    if not pack.get("maps"):
+        # Game derived pages exist only in the deploy form; their tiles are dropped until then.
+        PAGE_IDS.update({"sessions", "equipment"})
+    by_type = lambda t: next((pg for pg in pages.values() if pg.get("type") == t), None)
+    check_challenges(by_type("checklist"), ms, maps)
+    check_equipment(root, by_type("items"), maps)
+    check_party(root, by_type("roster"))
     for mp in pack.get("maps", []):
         check_map(root, mp, maps)
     check_alts(pack.get("maps", []))

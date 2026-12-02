@@ -115,8 +115,8 @@ collide and the one hour cache never serves stale data.
 
 The committed `pack/pack.json` has `"maps": []` so it does not depend on
 anyone's game files. `--with-maps` writes the map entries (group, image,
-transform, `markers_src`) and the `challenges`, `equipment` and `party`
-blocks into it for local testing and deploying: do not commit that version
+transform, `markers_src`), the characters of the `party` page and the
+`sessions` and `equipment` pages into it for local testing and deploying: do not commit that version
 (`git checkout pack/pack.json` or rerun `gen_pack.py` without the flag; a
 copy kept as `pack/pack.deploy.json` is gitignored). Copy the whole `pack/` folder to the server as usual. With
 no `areas.json` the flag prints a warning and emits no maps.
@@ -126,7 +126,7 @@ none. `tools/extract_assets.py` also writes the game's item icons to
 `pack/assets/items/` (with the item to icon table, read from `default.xex` and
 `EBOOT.elf`); `gen_pack.py --with-maps` puts them on chest markers and session
 rewards, so run it first. It also writes the status screen portraits
-(`portraits/<id>_big.webp`) the `party` block points at.
+(`portraits/<id>_big.webp`) the `party` page points at.
 
 ## Translations
 
