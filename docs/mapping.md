@@ -290,14 +290,32 @@ and session NPCs (marker `flags`, every reward flag of that session). Bits
 `EternalSonataIsScorePieceUnlocked(n) == 1`, so the app knows which pieces the
 loaded save holds right now (the `score_piece_NN` milestones are latched).
 
-`pack.challenges` (recomp-companion spec 4.3) lists the score piece sessions,
+The `sessions` checklist page (recomp-companion spec 4.3) lists the score piece sessions,
 built by `tools/gen_pack.py --with-maps` from `pack/maps/<release>/sessions.json`
 (`tools/extract_sessions.py`, see `docs/sessions-notes.md`). Its `held` maps
-`score_piece_NN` to flag `2048 + NN`.
+`score_piece_NN` to flag `2048 + NN`. A reward that is a piece of equipment
+links to its `equipment` page entry, and the page records timeline events of
+kind `reward` (labelled "Session reward") that fold in that item's own event
+within 120 s.
+
+### Pages
+
+`tools/gen_pack.py` (`build_pages`) declares everything the companion module
+does not know about this game: the `party` roster (request `party`, light and
+dark magic kinds, the Echoes field, the EXP table of `sub_821E8308` as
+`levels`, an HP gauge with the game's red to green colours), the `sessions`
+and `equipment` pages above (source kind labels, `equipment` timeline events),
+and the `album` page (fields `score` as a percent and `grade` as A, B or C,
+shown once `develop` reaches 0; `develop` drives a white veil over 15 s, and
+saving waits for it). The game sends those three album fields from
+`UpdateAlbum` in `companion_system.cpp`. The pack also turns community numbers
+off and sets square corners (`theme.radius` 0, brand `corner_radius` 0), and
+leaves `chapter` and the `level_*` stats out of the daily data
+(`daily: false`) while `photos_taken` shows its running total.
 
 ### Equipment
 
-`pack.equipment` lists every weapon (item category 1), armor piece (2) and
+The `equipment` items page lists every weapon (item category 1), armor piece (2) and
 accessory (3) of the release as three groups. An entry is keyed by the item id
 as a string (`"1"` is the Hunting Knife) and carries `owners` (the characters
 whose flag bit allows it), its `sources` and `variants` for release only items

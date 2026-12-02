@@ -14,5 +14,7 @@
   },
   "font_family": "Cormorant Garamond",
   "font_body_family": "Inter",
-  "font_css_url": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap"
+  "font_css_url": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap",
+  "corner_radius": 0,
+  "community": false
 }

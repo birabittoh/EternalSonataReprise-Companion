@@ -12,6 +12,7 @@ derived: achievements, map and marker text). Copy pack/strings to the server.
 import argparse
 import json
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -153,6 +154,11 @@ def s(id, title, unit, cat, **extra):  # extra may hold variants
         stat["icon"] = f"assets/icons/{STAT_ICONS[id]}.png"
     if id in TIERS:
         stat["tiers"] = TIERS.pop(id)
+    # A chapter number or a level is noise as a daily change; the photo count reads as a running total.
+    if id == "chapter" or id.startswith("level_"):
+        stat["daily"] = False
+    if id == "photos_taken":
+        stat["daily_total"] = True
     stat.update(extra)
     stats.append(stat)
 
@@ -206,10 +212,11 @@ home = {
         tile("party", "Party", "party", "light"),
         tile("map", "Maps", "map", "light"),
         tile("goals", "Score Pieces", "scorepieces", "light", "scorepieces"),
-        tile("challenges", "Score piece sessions", "sessions", "light"),
+        tile("sessions", "Score piece sessions", "sessions", "light"),
         tile("equipment", "Equipment", "battle", "light"),
         tile("goals", "Costumes", "costumes", "light", "costumes", ["ps3"]),
-        tile("photos", "Photos", "album", "light"),
+        tile("photos", "Screenshots", "album", "light"),
+        tile("album", "Photos", "album", "light"),
         tile("trophies", "Trophies", "trophies", "light"),
         tile("stats", "Stats", "stats", "light"),
         tile("settings", "Settings", "settings", "light"),
@@ -223,23 +230,98 @@ pack = {
     "short_title": "Sonata",
     "authoritative": True,
     "play_time_stat": "play_time",
-    "collection": {"session_rewards": "assets/icons/sessions.png", "equipment_found": "assets/icons/equipment.png"},
+    "community": False,
     "default_variant": "360",
     "screenshot_variants": ["full"],
     "icon": "icon-512.png",
     "theme": {"primary": "#4a5cc0", "accent": "#e9bc5c", "background": "#0b0e26",
-              "surface": "#151a40", "text": "#f6f0e1", "font": "Cormorant Garamond"},
+              "surface": "#151a40", "text": "#f6f0e1", "font": "Cormorant Garamond",
+              "radius": 0},
     "categories": [{"id": i, "title": t, "order": o} for i, t, o in categories],
     "labels": {"areas": AREAS},
     "milestones": ms,
     "stats": stats,
     "achievements": ach,
     "maps": [],
-    "album": {"title": "Photos", "in_photos": True,
-              "grades": [{"id": 0, "name": "A"}, {"id": 1, "name": "B"},
-                         {"id": 2, "name": "C"}]},
     "home": home,
 }
+
+
+def exp_levels():
+    """Total EXP at which each level 1..99 starts: the game's curve (sub_821E8308), in float32 like the game."""
+    f32 = lambda x: struct.unpack("f", struct.pack("f", x))[0]
+    c, inc, step = 200.0, 10.0, 45.0
+    out = [0]
+    for _ in range(98):
+        out.append(min(99_999_999, out[-1] + int(c)))
+        c, inc, step = f32(c + inc), f32(inc + step), f32(step + 9)
+    return out
+
+
+# Where a piece of equipment comes from, by the source kinds of tools/gen_maps_pack.py.
+SOURCE_KINDS = {"chest": "Chest", "hidden": "Hidden item", "unison": "Mysterious Unison", "session": "Session reward",
+                "shop": "Shop", "give": "Gift", "drop": "Enemy drop", "start": "Starting gear"}
+
+
+def build_pages(party, sessions, gear):
+    """recomp-companion pages: the party roster, the score piece sessions, the equipment and the album."""
+    pages = []
+    p = {"id": "party", "type": "roster", "title": "Party", "request": "party",
+         "ability_kinds": [{"id": "light", "title": "Light", "icon": "sun", "shape": "circle", "color": "#e0a82e"},
+                           {"id": "dark", "title": "Dark", "icon": "moon", "shape": "diamond", "color": "#8c6bd6"}],
+         "ability_fields": [{"id": "echoes", "label": "Echoes"}],
+         "levels": exp_levels(),
+         "gauges": [{"value": "hp", "max": "hp_max", "label": "HP",
+                     "colors": ["#e0301e", "#f08a1c", "#e8c820", "#5fb52a"]}],
+         "characters": []}
+    for c in (party or {}).get("characters", []):
+        ch = {k: v for k, v in c.items() if k != "magic"}
+        ch["abilities"] = [{**{k: v for k, v in m.items() if k != "echoes"}, **({"fields": {"echoes": m["echoes"]}} if "echoes" in m else {})}
+                           for m in c["magic"]]
+        p["characters"].append(ch)
+    if gear:
+        p["items"] = "equipment"
+    pages.append(p)
+    if sessions:
+        # A reward that is a piece of equipment links to it, which also folds its timeline event in.
+        gives = {(s["challenge"], s.get("flag")): e["id"] for e in (gear or {}).get("entries", [])
+                 for s in e.get("sources", []) if s.get("kind") == "session" and "challenge" in s}
+        entries = []
+        for e in sessions["entries"]:
+            rewards = []
+            for r in e["rewards"]:
+                item = gives.get((e["id"], r.get("flag")))
+                rewards.append({**r, "link": {"page": "equipment", "id": item}} if item and not r.get("milestone") else r)
+            entries.append({**e, "rewards": rewards})
+        pages.append({"id": "sessions", "type": "checklist", **{k: v for k, v in sessions.items() if k != "entries"},
+                      "events": {"kind": "reward", "label": "Session reward", "merge_s": 120},
+                      "collection": {"title": "Session rewards collected", "icon": "assets/icons/sessions.png"},
+                      "entries": entries})
+    if gear:
+        def source(src):
+            if "challenge" not in src:
+                return src
+            out = {k: v for k, v in src.items() if k != "challenge"}
+            if sessions:
+                out["link"] = {"page": "sessions", "id": src["challenge"]}
+            return out
+        pages.append({"id": "equipment", "type": "items", **{k: v for k, v in gear.items() if k != "entries"},
+                      "kinds": SOURCE_KINDS, "events": {"label": "Equipment"},
+                      "collection": {"title": "Equipment found", "icon": "assets/icons/equipment.png"},
+                      "entries": [{**e, **({"sources": [source(x) for x in e["sources"]]} if "sources" in e else {})}
+                                  for e in gear["entries"]]})
+    # The game sends score, grade and develop per photo; develop 1 is white, 0 developed.
+    done = {"field": "develop", "max": 0}
+    pages.append({"id": "album", "type": "album", "title": "Photos",
+                  "fields": [{"id": "score", "format": "percent", "show_when": done},
+                             {"id": "grade", "format": "label", "show_when": done,
+                              "labels": {"0": {"name": "A"}, "1": {"name": "B"}, "2": {"name": "C"}}}],
+                  "image": {"effects": [{"field": "develop", "kind": "veil", "color": "#ffffff"}],
+                            "transition_s": 15, "save_when": done, "pending_label": "Developing"}})
+    return pages
+
+
+pack["pages"] = build_pages(None, None, None)
 def magic_goals(party):
     """[(milestone, {code: title})]: one goal per castable magic, magic_<id>, which the game
     latches when the character learns it. Titles are the game's magic names."""
@@ -287,14 +369,10 @@ if ARGS.with_maps:
             pack["overview"] = world
         # Piece locations are game derived too: only the deploy form has them.
         sessions = gen_maps_pack.challenges(ROOT / "pack" / "maps")
-        if sessions:
-            pack["challenges"] = sessions
         gear = gen_maps_pack.equipment(ROOT / "pack" / "maps")
-        if gear:
-            pack["equipment"] = gear
         members = gen_maps_pack.party(ROOT / "pack" / "maps")
+        pack["pages"] = build_pages(members, sessions, gear)
         if members:
-            pack["party"] = members
             MAGIC = magic_goals(members)
             pack["milestones"] = ms + [g for g, _tr in MAGIC]
         located = gen_maps_pack.piece_markers(ROOT / "pack" / "maps")

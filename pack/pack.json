@@ -5,10 +5,7 @@
   "short_title": "Sonata",
   "authoritative": true,
   "play_time_stat": "play_time",
-  "collection": {
-    "session_rewards": "assets/icons/sessions.png",
-    "equipment_found": "assets/icons/equipment.png"
-  },
+  "community": false,
   "default_variant": "360",
   "screenshot_variants": [
     "full"
@@ -20,7 +17,8 @@
     "background": "#0b0e26",
     "surface": "#151a40",
     "text": "#f6f0e1",
-    "font": "Cormorant Garamond"
+    "font": "Cormorant Garamond",
+    "radius": 0
   },
   "categories": [
     {
@@ -646,7 +644,8 @@
       "unit": "raw",
       "category": "general",
       "order": 10,
-      "icon": "assets/icons/overview.png"
+      "icon": "assets/icons/overview.png",
+      "daily": false
     },
     {
       "id": "area_time",
@@ -738,7 +737,8 @@
       "category": "party",
       "order": 80,
       "icon": "assets/portraits/allegretto.webp",
-      "character": "allegretto"
+      "character": "allegretto",
+      "daily": false
     },
     {
       "id": "level_polka",
@@ -747,7 +747,8 @@
       "category": "party",
       "order": 90,
       "icon": "assets/portraits/polka.webp",
-      "character": "polka"
+      "character": "polka",
+      "daily": false
     },
     {
       "id": "level_beat",
@@ -756,7 +757,8 @@
       "category": "party",
       "order": 100,
       "icon": "assets/portraits/beat.webp",
-      "character": "beat"
+      "character": "beat",
+      "daily": false
     },
     {
       "id": "level_frederic",
@@ -765,7 +767,8 @@
       "category": "party",
       "order": 110,
       "icon": "assets/portraits/frederic.webp",
-      "character": "frederic"
+      "character": "frederic",
+      "daily": false
     },
     {
       "id": "level_viola",
@@ -774,7 +777,8 @@
       "category": "party",
       "order": 120,
       "icon": "assets/portraits/viola.webp",
-      "character": "viola"
+      "character": "viola",
+      "daily": false
     },
     {
       "id": "level_salsa",
@@ -783,7 +787,8 @@
       "category": "party",
       "order": 130,
       "icon": "assets/portraits/salsa.webp",
-      "character": "salsa"
+      "character": "salsa",
+      "daily": false
     },
     {
       "id": "level_jazz",
@@ -792,7 +797,8 @@
       "category": "party",
       "order": 140,
       "icon": "assets/portraits/jazz.webp",
-      "character": "jazz"
+      "character": "jazz",
+      "daily": false
     },
     {
       "id": "level_falsetto",
@@ -801,7 +807,8 @@
       "category": "party",
       "order": 150,
       "icon": "assets/portraits/falsetto.webp",
-      "character": "falsetto"
+      "character": "falsetto",
+      "daily": false
     },
     {
       "id": "level_claves",
@@ -810,7 +817,8 @@
       "category": "party",
       "order": 160,
       "icon": "assets/portraits/claves.webp",
-      "character": "claves"
+      "character": "claves",
+      "daily": false
     },
     {
       "id": "level_march",
@@ -819,7 +827,8 @@
       "category": "party",
       "order": 170,
       "icon": "assets/portraits/march.webp",
-      "character": "march"
+      "character": "march",
+      "daily": false
     },
     {
       "id": "level_crescendo",
@@ -829,6 +838,7 @@
       "order": 180,
       "icon": "assets/portraits/crescendo.webp",
       "character": "crescendo",
+      "daily": false,
       "variants": [
         "ps3"
       ]
@@ -841,6 +851,7 @@
       "order": 190,
       "icon": "assets/portraits/serenade.webp",
       "character": "serenade",
+      "daily": false,
       "variants": [
         "ps3"
       ]
@@ -902,7 +913,8 @@
         25,
         50,
         100
-      ]
+      ],
+      "daily_total": true
     },
     {
       "id": "items_distinct",
@@ -1105,24 +1117,6 @@
     }
   ],
   "maps": [],
-  "album": {
-    "title": "Photos",
-    "in_photos": true,
-    "grades": [
-      {
-        "id": 0,
-        "name": "A"
-      },
-      {
-        "id": 1,
-        "name": "B"
-      },
-      {
-        "id": 2,
-        "name": "C"
-      }
-    ]
-  },
   "home": {
     "background": "assets/home_bg.webp",
     "logo": "assets/logo.png",
@@ -1165,7 +1159,7 @@
         }
       },
       {
-        "view": "challenges",
+        "view": "sessions",
         "title": "Score piece sessions",
         "icon": "assets/icons/sessions.png",
         "style": "light"
@@ -1190,6 +1184,12 @@
       },
       {
         "view": "photos",
+        "title": "Screenshots",
+        "icon": "assets/icons/album.png",
+        "style": "light"
+      },
+      {
+        "view": "album",
         "title": "Photos",
         "icon": "assets/icons/album.png",
         "style": "light"
@@ -1213,5 +1213,199 @@
         "style": "light"
       }
     ]
-  }
+  },
+  "pages": [
+    {
+      "id": "party",
+      "type": "roster",
+      "title": "Party",
+      "request": "party",
+      "ability_kinds": [
+        {
+          "id": "light",
+          "title": "Light",
+          "icon": "sun",
+          "shape": "circle",
+          "color": "#e0a82e"
+        },
+        {
+          "id": "dark",
+          "title": "Dark",
+          "icon": "moon",
+          "shape": "diamond",
+          "color": "#8c6bd6"
+        }
+      ],
+      "ability_fields": [
+        {
+          "id": "echoes",
+          "label": "Echoes"
+        }
+      ],
+      "levels": [
+        0,
+        200,
+        410,
+        675,
+        1049,
+        1595,
+        2385,
+        3500,
+        5030,
+        7074,
+        9740,
+        13145,
+        17415,
+        22685,
+        29099,
+        36810,
+        45980,
+        56780,
+        69390,
+        83999,
+        100805,
+        120015,
+        141845,
+        166520,
+        194274,
+        225350,
+        260000,
+        298485,
+        341075,
+        388049,
+        439695,
+        496310,
+        558200,
+        625680,
+        699074,
+        778715,
+        864945,
+        958115,
+        1058585,
+        1166724,
+        1282910,
+        1407530,
+        1540980,
+        1683665,
+        1835999,
+        1998405,
+        2171315,
+        2355170,
+        2550420,
+        2757524,
+        2976950,
+        3209175,
+        3454685,
+        3713975,
+        3987549,
+        4275920,
+        4579610,
+        4899150,
+        5235080,
+        5587949,
+        5958315,
+        6346745,
+        6753815,
+        7180110,
+        7626224,
+        8092760,
+        8580330,
+        9089555,
+        9621065,
+        10175499,
+        10753505,
+        11355740,
+        11982870,
+        12635570,
+        13314524,
+        14020425,
+        14753975,
+        15515885,
+        16306875,
+        17127674,
+        17979020,
+        18861660,
+        19776350,
+        20723855,
+        21704949,
+        22720415,
+        23771045,
+        24857640,
+        25981010,
+        27141974,
+        28341360,
+        29580005,
+        30858755,
+        32178465,
+        33539999,
+        34944230,
+        36392040,
+        37884320,
+        39421970
+      ],
+      "gauges": [
+        {
+          "value": "hp",
+          "max": "hp_max",
+          "label": "HP",
+          "colors": [
+            "#e0301e",
+            "#f08a1c",
+            "#e8c820",
+            "#5fb52a"
+          ]
+        }
+      ],
+      "characters": []
+    },
+    {
+      "id": "album",
+      "type": "album",
+      "title": "Photos",
+      "fields": [
+        {
+          "id": "score",
+          "format": "percent",
+          "show_when": {
+            "field": "develop",
+            "max": 0
+          }
+        },
+        {
+          "id": "grade",
+          "format": "label",
+          "show_when": {
+            "field": "develop",
+            "max": 0
+          },
+          "labels": {
+            "0": {
+              "name": "A"
+            },
+            "1": {
+              "name": "B"
+            },
+            "2": {
+              "name": "C"
+            }
+          }
+        }
+      ],
+      "image": {
+        "effects": [
+          {
+            "field": "develop",
+            "kind": "veil",
+            "color": "#ffffff"
+          }
+        ],
+        "transition_s": 15,
+        "save_when": {
+          "field": "develop",
+          "max": 0
+        },
+        "pending_label": "Developing"
+      }
+    }
+  ]
 }

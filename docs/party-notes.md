@@ -1,10 +1,12 @@
 # Party screen notes
 
-Where the pack's `party` block comes from. `tools/extract_magic.py` reads the
-executable once per release into `pack/maps/<release>/magic.json`;
+Where the characters of the pack's `party` page come from. `tools/extract_magic.py`
+reads the executable once per release into `pack/maps/<release>/magic.json`;
 `tools/gen_pack.py --with-maps` joins the two releases through
-`gen_maps_pack.party()`. Like `maps` and `equipment`, the block is game
-derived and only exists in the deploy form of `pack.json`.
+`gen_maps_pack.party()` and turns each magic into an ability (`echoes` becomes a
+field). Like `maps` and `equipment`, the characters are game derived and only
+exist in the deploy form of `pack.json`; the committed form keeps the page
+with no characters, which shows the game's live party answer.
 
 ## Tables
 

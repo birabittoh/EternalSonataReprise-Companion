@@ -31,8 +31,8 @@ TILES = {
     "timeline": ("Progressi giornalieri", "Progression du jour", "Tagesfortschritt", "Progreso diario", "日ごとの進捗"),
     "party": CATEGORIES["party"],
     "map": ("Mappe", "Cartes", "Karten", "Mapas", "マップ"),
-    "challenges": ("Sessioni di brani musicali", "Sessions de partitions", "Partitur-Sessions",
-                   "Sesiones de fragmentos de partitura", "スコアピースセッション"),
+    "sessions": ("Sessioni di brani musicali", "Sessions de partitions", "Partitur-Sessions",
+                 "Sesiones de fragmentos de partitura", "スコアピースセッション"),
     "equipment": ("Equipaggiamento", "Équipement", "Ausrüstung", "Equipo", "装備"),
     "goals:scorepieces": CATEGORIES["scorepieces"],
     "goals:battle": CATEGORIES["battle"],
@@ -46,17 +46,36 @@ TILES = {
 
 # Plain strings the PWA shows from the pack's English text (breakdown groups).
 TEXT = {
-    # The in-game photo album (pack "album" block in tools/gen_pack.py).
+    # The in-game photo album (album page in tools/gen_pack.py).
     "Photos": TILES["album"],
+    "Developing": ("In sviluppo", "Développement en cours", "Wird entwickelt", "Revelando", "現像中"),
     "First play": ("Prima partita", "Première partie", "Erster Durchgang", "Primera partida", "1周目"),
     "Encore": ("Encore", "Encore", "Encore", "Encore", "アンコール"),
-    # The session list (tools/gen_maps_pack.py challenges()).
-    "Score piece sessions": TILES["challenges"],
+    # The session list (tools/gen_maps_pack.py challenges(), sessions page in tools/gen_pack.py).
+    "Score piece sessions": TILES["sessions"],
+    "Session reward": ("Premio di una sessione", "Récompense de session", "Sessionbelohnung", "Recompensa de sesión", "セッション報酬"),
+    "Session rewards collected": ("Ricompense delle sessioni ottenute", "Récompenses de session obtenues",
+                                  "Gesammelte Session-Belohnungen", "Recompensas de sesión obtenidas", "獲得したセッション報酬"),
     "Score Pieces": CATEGORIES["scorepieces"],
     # The equipment list (tools/gen_maps_pack.py equipment()).
     "Equipment": TILES["equipment"],
     "Weapons": ("Armi", "Armes", "Waffen", "Armas", "武器"),
     "Armor": ("Armature", "Armures", "Rüstungen", "Armaduras", "防具"),
+    "Equipment found": ("Equipaggiamento trovato", "Équipement trouvé", "Gefundene Ausrüstung", "Equipo encontrado", "見つけた装備"),
+    # Where equipment is found (SOURCE_KINDS in tools/gen_pack.py).
+    "Chest": ("Forziere", "Coffre", "Truhe", "Cofre", "宝箱"),
+    "Hidden item": ("Oggetto nascosto", "Objet caché", "Verstecktes Item", "Objeto oculto", "隠しアイテム"),
+    "Mysterious Unison": ("Unisono misterioso", "Unisson mystérieux", "Geheimnisvolles Unisono", "Unísono misterioso", "ミステリアスユニゾン"),
+    "Shop": ("Negozio", "Boutique", "Laden", "Tienda", "ショップ"),
+    "Gift": ("Regalo", "Cadeau", "Geschenk", "Regalo", "もらえる物"),
+    "Enemy drop": ("Bottino nemico", "Butin d'ennemi", "Gegnerbeute", "Botín de enemigo", "敵のドロップ"),
+    "Starting gear": ("Equipaggiamento iniziale", "Équipement de départ", "Startausrüstung", "Equipo inicial", "初期装備"),
+    # The party page (tools/gen_pack.py party_page()).
+    "Party": CATEGORIES["party"],
+    "Light": ("Luce", "Lumière", "Licht", "Luz", "光"),
+    "Dark": ("Oscurità", "Ombre", "Dunkel", "Oscuridad", "闇"),
+    "Echoes": ("Echi", "Échos", "Echos", "Ecos", "エコー"),
+    "HP": ("PS", "PV", "LP", "PS", "HP"),
     # Day and night versions of a map (tools/gen_maps_pack.py alt_groups()).
     "Day": ("Giorno", "Jour", "Tag", "Día", "昼"),
     "Evening": ("Sera", "Soir", "Abend", "Tarde", "夕方"),
