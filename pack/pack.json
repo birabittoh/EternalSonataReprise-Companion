@@ -1183,15 +1183,15 @@
         }
       },
       {
-        "view": "photos",
-        "title": "Screenshots",
+        "view": "album",
+        "title": "Photos",
         "icon": "assets/icons/album.png",
         "style": "light"
       },
       {
-        "view": "album",
-        "title": "Photos",
-        "icon": "assets/icons/album.png",
+        "view": "photos",
+        "title": "Screenshots",
+        "icon": "assets/icons/screenshots.png",
         "style": "light"
       },
       {
