@@ -19,7 +19,7 @@ Sources (texture ordinals are positions of NTEX chunks in file order):
                some 1024 wide), cropped to the figure: portraits/<id>_big.webp
   PS3 appkeep.bmd  #175 Crescendo, #176 Serenade faces (PS3_PORTRAITS, optional),
                #120 Crescendo, #121 Serenade status portraits (PS3_BIG_PORTRAITS)
-               #259 costume on a stand (PS3_ICONS)
+               #259 costume on a stand, #253 scrapbook (PS3_ICONS)
   src/images/icon_trophies.png  the game repo's trophy icon (trophies tile and
                the default achievement icon)
   AppKeep.bmd  item icons: an item's record in default.xex (100 bytes, u8 icon
@@ -82,7 +82,7 @@ BIG_PORTRAIT_SIZES = [(512, 512)] * 4 + [(1024, 512), (512, 512), (1024, 512)] +
 PS3_BIG_PORTRAITS = {"crescendo": (120, (1024, 512)), "serenade": (121, (512, 512))}
 BIG_MARGIN = 8
 # PS3 only menu icons, same style as ICONS.
-PS3_ICONS = {"costumes": (259, (64, 64))}
+PS3_ICONS = {"costumes": (259, (64, 64)), "screenshots": (253, (64, 64))}
 # PS3 costume status portraits (camp_char.bmd), by the pack's costume milestone id suffix.
 PS3_COSTUMES = {"allegretto_2": 21, "polka_2": 22, "polka_3": 27, "beat_2": 23}
 FRAME_ART = {"frame": 65, "parchment": 66, "pattern": 64}
