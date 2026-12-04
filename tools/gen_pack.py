@@ -232,6 +232,7 @@ pack = {
     "play_time_stat": "play_time",
     "community": False,
     "default_variant": "360",
+    "variant_labels": {"360": "Xbox 360", "ps3": "PlayStation 3"},
     "screenshot_variants": ["full"],
     "icon": "icon-512.png",
     "theme": {"primary": "#4a5cc0", "accent": "#e9bc5c", "background": "#0b0e26",

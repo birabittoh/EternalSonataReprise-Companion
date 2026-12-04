@@ -442,6 +442,9 @@ def main():
     dv = pack.get("default_variant")
     if dv is not None and not (isinstance(dv, str) and VARIANT_RE.match(dv)):
         err("default_variant must be a variant id")
+    vl = pack.get("variant_labels", {})
+    if not isinstance(vl, dict) or not all(isinstance(k, str) and VARIANT_RE.match(k) and isinstance(v, str) for k, v in vl.items()):
+        err("variant_labels must map variant ids to strings")
 
     cats = check_ids("category", pack.get("categories", []))
     ms = check_ids("milestone", pack.get("milestones", []))

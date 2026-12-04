@@ -7,6 +7,10 @@
   "play_time_stat": "play_time",
   "community": false,
   "default_variant": "360",
+  "variant_labels": {
+    "360": "Xbox 360",
+    "ps3": "PlayStation 3"
+  },
   "screenshot_variants": [
     "full"
   ],
