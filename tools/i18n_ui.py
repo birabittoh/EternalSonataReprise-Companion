@@ -75,6 +75,7 @@ TEXT = {
     "Light": ("Luce", "Lumière", "Licht", "Luz", "光"),
     "Dark": ("Oscurità", "Ombre", "Dunkel", "Oscuridad", "闇"),
     "Echoes": ("Echi", "Échos", "Echos", "Ecos", "エコー"),
+    "Costumes": CATEGORIES["costumes"],
     "HP": ("PS", "PV", "LP", "PS", "HP"),
     # Day and night versions of a map (tools/gen_maps_pack.py alt_groups()).
     "Day": ("Giorno", "Jour", "Tag", "Día", "昼"),

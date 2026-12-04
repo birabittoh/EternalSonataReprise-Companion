@@ -271,6 +271,7 @@ def build_pages(party, sessions, gear):
          "ability_kinds": [{"id": "light", "title": "Light", "icon": "sun", "shape": "circle", "color": "#e0a82e"},
                            {"id": "dark", "title": "Dark", "icon": "moon", "shape": "diamond", "color": "#8c6bd6"}],
          "ability_fields": [{"id": "echoes", "label": "Echoes"}],
+         "milestones_title": "Costumes",
          "levels": exp_levels(),
          "gauges": [{"value": "hp", "max": "hp_max", "label": "HP",
                      "colors": ["#e0301e", "#f08a1c", "#e8c820", "#5fb52a"]}],
@@ -279,6 +280,10 @@ def build_pages(party, sessions, gear):
         ch = {k: v for k, v in c.items() if k != "magic"}
         ch["abilities"] = [{**{k: v for k, v in m.items() if k != "echoes"}, **({"fields": {"echoes": m["echoes"]}} if "echoes" in m else {})}
                            for m in c["magic"]]
+        # Costume ids are costume_<character>_<n>; PS3 only, so the 360 page skips them.
+        outfits = [x["id"] for x in ms if x["id"].startswith(f"costume_{ch['id']}_")]
+        if outfits:
+            ch["milestones"] = outfits
         p["characters"].append(ch)
     if gear:
         p["items"] = "equipment"
