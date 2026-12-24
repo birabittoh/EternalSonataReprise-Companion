@@ -8,7 +8,14 @@
   "cloud_save": {
     "max_bytes": 1048576,
     "slots": 10,
-    "ext": "zip"
+    "ext": "zip",
+    "preview": {
+      "file": "savedata.txt",
+      "offset": 40,
+      "width": 320,
+      "height": 160,
+      "format": "argb"
+    }
   },
   "community": false,
   "default_variant": "360",

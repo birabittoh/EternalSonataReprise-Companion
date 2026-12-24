@@ -231,7 +231,9 @@ pack = {
     "short_title": "Sonata",
     "authoritative": True,
     "play_time_stat": "play_time",
-    "cloud_save": {"max_bytes": 1048576, "slots": 10, "ext": "zip"},
+    # The preview is the picture the load menu shows, after the container's and the slot's headers.
+    "cloud_save": {"max_bytes": 1048576, "slots": 10, "ext": "zip",
+                   "preview": {"file": "savedata.txt", "offset": 40, "width": 320, "height": 160, "format": "argb"}},
     "community": False,
     "default_variant": "360",
     "variant_labels": {"360": "Xbox 360", "ps3": "PlayStation 3"},
