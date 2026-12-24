@@ -11,6 +11,8 @@ minute because the codec is pure Python.
 
 Sources (texture ordinals are positions of NTEX chunks in file order):
   title.bmd    #14 night sky (background)
+  PS3 title.bmd  #20 the logo, "Eternal Sonata" or, in the Japanese release,
+               "Trusty Bell" (LOGO; the 360 has smaller or older ones)
   AppKeep.bmd  #63..66 frame and parchment art, menu icons (see ICONS):
                #106 Beat's camera (album)
                #104 three figures (party), #88 red book (daily progress)
@@ -39,7 +41,6 @@ import io
 import json
 import re
 import struct
-import shutil
 import sys
 from pathlib import Path
 
@@ -88,6 +89,9 @@ PS3_ICONS = {"costumes": (259, (64, 64)), "screenshots": (253, (64, 64))}
 PS3_COSTUMES = {"allegretto_2": 21, "polka_2": 22, "polka_3": 27, "beat_2": 23}
 FRAME_ART = {"frame": 65, "parchment": 66, "pattern": 64}
 TITLE_SKY = 14
+# The PS3 title screen's logo, the same place in every release.
+LOGO = 20
+LOGO_SIZE = (1024, 512)
 # The project's own trophy art, read from the game repo (not in the game data).
 TROPHY_SRC = Path("src") / "images" / "icon_trophies.png"
 
@@ -176,6 +180,17 @@ def make_background(sky):
         if buf.tell() <= BG_BUDGET:
             return buf.getvalue()
     fail("background does not fit the size budget")
+
+
+def save_logo(unpack_e, data_root, path):
+    """The title screen's logo of a PS3 release, without its empty border."""
+    if not (data_root / "index.vmtoc").is_file():
+        print(f"no PS3 data at {data_root}; {path.name} not written")
+        return
+    im = tex(decode_textures(unpack_e, data_root, "title.bmd"), "PS3 title.bmd", LOGO, LOGO_SIZE)
+    im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
+    path.parent.mkdir(parents=True, exist_ok=True)
+    im.save(path, format="WEBP", quality=92, method=6)
 
 
 def interior_mask(frame):
@@ -335,6 +350,8 @@ def main():
     ap.add_argument("--scripts-dir", type=Path, default=ROOT.parent / "EternalSonataReprise" / "scripts")
     ap.add_argument("--ps3-dir", type=Path, default=ROOT.parent / "EternalSonataReprise" / "assets" / "ps3-usa",
                     help="PS3 data folder (optional) for the Crescendo and Serenade portraits and PS3 item icons")
+    ap.add_argument("--ps3-jp-dir", type=Path, default=ROOT.parent / "EternalSonataReprise" / "assets" / "ps3-jp",
+                    help="Japanese PS3 data folder (optional) for the Japanese logo")
     ap.add_argument("--out", type=Path, default=ROOT / "pack" / "assets")
     ap.add_argument("--xex", type=Path, help="360 default.xex for item icons (default: next to the game data)")
     ap.add_argument("--eboot", type=Path, default=ROOT.parent / "EternalSonataReprise-Assets" / "EBOOT.elf",
@@ -356,7 +373,8 @@ def main():
 
     out.mkdir(parents=True, exist_ok=True)
     (out / "home_bg.webp").write_bytes(make_background(sky))
-    shutil.copyfile(ROOT / "brand" / "logo.png", out / "logo.png")  # the README logo
+    save_logo(unpack_e, args.ps3_dir.resolve(), out / "logo_en.webp")
+    save_logo(unpack_e, args.ps3_jp_dir.resolve(), out / "logo_ja.webp")
 
     light, dark = make_frames(*(tex(keep, "AppKeep.bmd", FRAME_ART[k], (128, 128))
                                 for k in ("frame", "parchment", "pattern")))

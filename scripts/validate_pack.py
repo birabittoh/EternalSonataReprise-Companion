@@ -79,6 +79,8 @@ def check_home(root, home, cats):
     for key in ("background", "logo"):
         if key in home:
             check_asset(root, f"home.{key}", home[key])
+    for lang, rel in home.get("logos", {}).items():
+        check_asset(root, f"home.logos.{lang}", rel)
     frame = home.get("tile_frame", {})
     if not isinstance(frame, dict):
         err("home.tile_frame must be an object")

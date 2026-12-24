@@ -11,6 +11,7 @@ derived: achievements, map and marker text). Copy pack/strings to the server.
 """
 import argparse
 import json
+import os
 import re
 import struct
 import sys
@@ -26,7 +27,7 @@ import overview
 sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parent.parent
-GAME = ROOT.parent / "EternalSonataReprise"
+GAME = Path(os.environ.get("ES_REPO") or ROOT.parent / "EternalSonataReprise")
 AREA_HEADER = GAME / "src" / "area_names.generated.h"
 XLAST = GAME / "src" / "xlast.generated.h"
 XLAST_JA = GAME / "src" / "engine" / "achievement_text_jp.toml"
@@ -204,7 +205,8 @@ def tile(view, title, icon, style, category=None, variants=None):
 
 home = {
     "background": "assets/home_bg.webp",
-    "logo": "assets/logo.png",
+    "logo": "assets/logo_en.webp",
+    "logos": {"ja": "assets/logo_ja.webp"},
     "tile_frame": {"light": "assets/frame_light.png", "dark": "assets/frame_dark.png"},
     "tiles": [
         tile("overview", "Overview", "overview", "light"),

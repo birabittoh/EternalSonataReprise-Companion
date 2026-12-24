@@ -10,6 +10,7 @@ few pixels of float noise count as the same; markers that differ inside an
 otherwise shared map carry their own `variants`."""
 import hashlib
 import json
+import os
 import re
 from collections import Counter
 from pathlib import Path
@@ -140,7 +141,7 @@ def markers_of(area_id, a, entities, have, sessions=None, rel="360"):
 
 # The game's item names, as its menus show them, keyed by item id - 1 (the
 # game repo's guest data; the PS3 release has its own table).
-GAME = Path(__file__).resolve().parent.parent.parent / "EternalSonataReprise"
+GAME = Path(os.environ.get("ES_REPO") or Path(__file__).resolve().parent.parent.parent / "EternalSonataReprise")
 ITEM_TABLES = {"360": GAME / "src" / "guest_data" / "text" / "items.txt",
                "ps3": GAME / "src" / "guest_data" / "ps3" / "text" / "items.txt"}
 ITEM_LANGS = {"USA": "en", "ITA": "it", "FRA": "fr", "DEU": "de", "ESP": "es", "JPN": "ja"}

@@ -1135,7 +1135,10 @@
   "maps": [],
   "home": {
     "background": "assets/home_bg.webp",
-    "logo": "assets/logo.png",
+    "logo": "assets/logo_en.webp",
+    "logos": {
+      "ja": "assets/logo_ja.webp"
+    },
     "tile_frame": {
       "light": "assets/frame_light.png",
       "dark": "assets/frame_dark.png"

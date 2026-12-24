@@ -46,7 +46,9 @@ folder is mounted read-only, so a restart is enough to pick up changes. Copy
 the whole `pack/` folder to the server, including the extracted `assets/` and
 `strings/` (see Translations).
 
-To regenerate the icons: `pip install pillow && python3 tools/gen_icons.py`.
+The committed icons are original artwork: `pip install pillow && python3 tools/gen_icons.py`.
+`tools/gen_game_icon.py default.xex` writes the game's own icon to the gitignored
+`brand/game-icons/`, for a private deploy; never commit it.
 
 ## Assets
 

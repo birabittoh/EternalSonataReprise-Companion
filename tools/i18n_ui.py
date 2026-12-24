@@ -47,6 +47,9 @@ TILES = {
 
 # Plain strings the PWA shows from the pack's English text (breakdown groups).
 TEXT = {
+    # The game's own title: Japan has another.
+    "Eternal Sonata": ("Eternal Sonata", "Eternal Sonata", "Eternal Sonata", "Eternal Sonata",
+                       "トラスティベル ～ショパンの夢～"),
     # The in-game photo album (album page in tools/gen_pack.py).
     "Photos": TILES["album"],
     "Developing": ("In sviluppo", "Développement en cours", "Wird entwickelt", "Revelando", "現像中"),

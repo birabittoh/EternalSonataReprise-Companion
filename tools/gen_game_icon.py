@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Writes the brand and pack icons from the game's own title icon (XEX resource).
+"""Writes the app's icons from the game's own title icon (XEX resource) to brand/game-icons/.
+
+That folder is gitignored: game art is copyrighted and must never be committed. The committed
+icons are the original ones of gen_icons.py; a private deploy copies these over them.
 
 Usage: python tools/gen_game_icon.py path/to/default.xex  (needs Pillow and the
 game repo's scripts/gen-icon.py next to this repo).
@@ -29,12 +32,13 @@ def render(src, size, maskable=False):
 
 def main(xex):
     src = Image.open(io.BytesIO(extract(xex))).convert("RGB")
-    out = ROOT / "brand" / "icons"
+    out = ROOT / "brand" / "game-icons"
+    out.mkdir(exist_ok=True)
     for name, size, mask in [("icon-192.png", 192, False), ("icon-512.png", 512, False),
                              ("icon-maskable-192.png", 192, True), ("icon-maskable-512.png", 512, True),
                              ("apple-touch-icon.png", 180, False), ("favicon-32.png", 32, False)]:
         render(src, size, mask).save(out / name)
-    render(src, 512).save(ROOT / "pack" / "icon-512.png")
+    render(src, 512).save(out / "pack-icon-512.png")
 
 
 if __name__ == "__main__":
