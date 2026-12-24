@@ -40,6 +40,10 @@ jobs:
             type=ref,event=branch
             type=sha,prefix=,format=short
 
+      - name: Read the module's commit
+        id: module
+        run: echo "sha=$(git -C ext/recomp-companion rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
@@ -48,6 +52,8 @@ jobs:
           build-args: |
             SRC=ext/recomp-companion
             BRAND_DIR=brand
+            BUILD_APP=${{ github.sha }}
+            BUILD_MODULE=${{ steps.module.outputs.sha }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

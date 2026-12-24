@@ -231,6 +231,7 @@ pack = {
     "short_title": "Sonata",
     "authoritative": True,
     "play_time_stat": "play_time",
+    "cloud_save": {"max_bytes": 1048576, "slots": 10, "ext": "zip"},
     "community": False,
     "default_variant": "360",
     "variant_labels": {"360": "Xbox 360", "ps3": "PlayStation 3"},

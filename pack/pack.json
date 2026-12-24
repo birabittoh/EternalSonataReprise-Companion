@@ -5,6 +5,11 @@
   "short_title": "Sonata",
   "authoritative": true,
   "play_time_stat": "play_time",
+  "cloud_save": {
+    "max_bytes": 1048576,
+    "slots": 10,
+    "ext": "zip"
+  },
   "community": false,
   "default_variant": "360",
   "variant_labels": {
