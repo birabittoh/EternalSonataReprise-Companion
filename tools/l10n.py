@@ -241,6 +241,15 @@ TPL = {
         "en": "Score piece session: {0}", "it": "Sessione di brani musicali: {0}",
         "fr": "Session de partitions : {0}", "de": "Partitur-Session: {0}",
         "es": "Sesión de fragmentos de partitura: {0}", "ja": "スコアピースセッション：{0}"},
+    "trade_place": {
+        "en": "Quest {0}, {1}", "it": "Missione {0}, {1}", "fr": "Quête {0}, {1}", "de": "Quest {0}, {1}",
+        "es": "Misión {0}, {1}", "ja": "クエスト{0}、{1}"},
+    "trade_needs": {
+        "en": "Needs: {0}", "it": "Serve: {0}", "fr": "Requis : {0}", "de": "Benötigt: {0}",
+        "es": "Requiere: {0}", "ja": "必要な物：{0}"},
+    "trade_handed": {
+        "en": "Handed over: {0}", "it": "Consegnato: {0}", "fr": "Remis : {0}", "de": "Übergeben: {0}",
+        "es": "Entregado: {0}", "ja": "渡した物：{0}"},
     "shop_named": {
         "en": "Shop ({0})", "it": "Negozio ({0})", "fr": "Magasin ({0})", "de": "Laden ({0})",
         "es": "Tienda ({0})", "ja": "ショップ({0})"},

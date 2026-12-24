@@ -298,6 +298,13 @@ links to its `equipment` page entry, and the page records timeline events of
 kind `reward` (labelled "Session reward") that fold in that item's own event
 within 120 s.
 
+The `trades` checklist page lists the two trading quests, one entry per trade,
+from `pack/maps/<release>/trades.json` (`tools/extract_trades.py`, see
+`docs/trades-notes.md`). Each names the item it needs and the one it gives; both link
+to `equipment` or to `trade_items`, an items page (no home tile) for the traded items
+that are not equipment. Neither page has a `collection`, which keeps them out of
+the overall percentage.
+
 ### Pages
 
 `tools/gen_pack.py` (`build_pages`) declares everything the companion module

@@ -1169,6 +1169,12 @@
         "style": "light"
       },
       {
+        "view": "trades",
+        "title": "Trading quests",
+        "icon": "assets/icons/items.png",
+        "style": "light"
+      },
+      {
         "view": "equipment",
         "title": "Equipment",
         "icon": "assets/icons/battle.png",

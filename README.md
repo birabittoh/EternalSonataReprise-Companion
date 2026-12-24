@@ -95,6 +95,9 @@ python3 tools/time_of_day.py --game-dir ../EternalSonataReprise/assets/ps3-usa
 # Score piece sessions, per release (the grade table comes from default.xex or EBOOT.elf)
 python3 tools/extract_sessions.py --game-dir ../EternalSonataReprise/assets-build
 python3 tools/extract_sessions.py --game-dir ../EternalSonataReprise/assets/ps3-usa
+# Trading quests, per release (docs/trades-notes.md)
+python3 tools/extract_trades.py --game-dir ../EternalSonataReprise/assets/360-pal
+python3 tools/extract_trades.py --game-dir ../EternalSonataReprise/assets/ps3-usa
 # Equipment tables (item master, shop stock, starting gear, enemy drops), per release;
 # the drops also read btldata/enemy/ep*.bop, so pass the game folder
 python3 tools/extract_equipment.py --game-dir ../EternalSonataReprise/assets-build
@@ -116,7 +119,7 @@ collide and the one hour cache never serves stale data.
 The committed `pack/pack.json` has `"maps": []` so it does not depend on
 anyone's game files. `--with-maps` writes the map entries (group, image,
 transform, `markers_src`), the characters of the `party` page and the
-`sessions` and `equipment` pages into it for local testing and deploying: do not commit that version
+`sessions`, `trades` and `equipment` pages into it for local testing and deploying: do not commit that version
 (`git checkout pack/pack.json` or rerun `gen_pack.py` without the flag; a
 copy kept as `pack/pack.deploy.json` is gitignored). Copy the whole `pack/` folder to the server as usual. With
 no `areas.json` the flag prints a warning and emits no maps.

@@ -198,11 +198,16 @@ def check_map(root, mp, map_ids):
             err(f"{name} marker {n}: flags must be a non empty list of flag numbers")
         if "icon" in mk:
             check_asset(root, f"{name} marker {n}", mk["icon"])
-        if "focus" in mk and mk["focus"] not in CHALLENGE_IDS:
+        if "focus" in mk and mk["focus"] not in {i for _page, i in ENTRY_IDS}:
             err(f"{name} marker {n}: focus {mk['focus']!r} is not a sessions entry")
 
 
-CHALLENGE_IDS = set()
+ENTRY_IDS = set()       # (page id, entry id) of every page entry
+
+
+def check_link(name, link):
+    if link is not None and (link.get("page"), link.get("id")) not in ENTRY_IDS:
+        err(f"{name}: link {link!r} is not an entry of a page")
 
 
 def is_flag(v):
@@ -225,7 +230,6 @@ def check_challenges(ch, ms, maps):
         name = f"challenge {e.get('id')}"
         if not ID_RE.match(e.get("id", "")) or not e.get("title"):
             err(f"{name}: id and title required")
-        CHALLENGE_IDS.add(e.get("id"))
         check_variants(name, e.get("variants"))
         for n, mk in enumerate(e.get("markers", [])):
             if mk.get("map_id") not in maps or not (is_num(mk.get("x")) and is_num(mk.get("y"))):
@@ -239,14 +243,13 @@ def check_challenges(ch, ms, maps):
             if "flag" in r and not is_flag(r["flag"]):
                 err(f"{name} rewards[{n}]: bad flag")
             link = r.get("link")
-            if link is not None and (link.get("page") != "equipment" or not ID_RE.match(str(link.get("id", "")))):
-                err(f"{name} rewards[{n}]: link must name an equipment entry")
+            check_link(f"{name} rewards[{n}]", link)
             if not all(i in ms for i in r.get("items", [])):
                 err(f"{name} rewards[{n}]: items must be milestones")
             check_variants(f"{name} rewards[{n}]", r.get("variants"))
 
 
-SOURCE_KINDS = {"chest", "hidden", "unison", "session", "shop", "give", "start", "drop"}
+SOURCE_KINDS = {"chest", "hidden", "unison", "session", "shop", "give", "start", "drop", "trade"}
 
 
 def check_equipment(root, eq, maps):
@@ -277,8 +280,7 @@ def check_equipment(root, eq, maps):
             if "flag" in s and not is_flag(s["flag"]):
                 err(f"{name} sources[{n}]: bad flag")
             link = s.get("link")
-            if link is not None and (link.get("page") != "sessions" or link.get("id") not in CHALLENGE_IDS):
-                err(f"{name} sources[{n}]: link {link!r} is not a sessions entry")
+            check_link(f"{name} sources[{n}]", link)
             check_variants(f"{name} sources[{n}]", s.get("variants"))
             for k, mk in enumerate(s.get("markers", [])):
                 if mk.get("map_id") not in maps or not (is_num(mk.get("x")) and is_num(mk.get("y"))):
@@ -506,12 +508,16 @@ def main():
             err(f"page {pg.get('id')!r}: unknown type or duplicate id")
         pages[pg.get("id")] = pg
     PAGE_IDS.update(pages)
+    ENTRY_IDS.update((i, e.get("id")) for i, pg in pages.items() for e in pg.get("entries") or [])
     if not pack.get("maps"):
         # Game derived pages exist only in the deploy form; their tiles are dropped until then.
-        PAGE_IDS.update({"sessions", "equipment"})
+        PAGE_IDS.update({"sessions", "trades", "equipment"})
     by_type = lambda t: next((pg for pg in pages.values() if pg.get("type") == t), None)
-    check_challenges(by_type("checklist"), ms, maps)
-    check_equipment(root, by_type("items"), maps)
+    for pg in pages.values():
+        if pg.get("type") == "checklist":
+            check_challenges(pg, ms, maps)
+        elif pg.get("type") == "items":
+            check_equipment(root, pg, maps)
     check_party(root, by_type("roster"))
     for mp in pack.get("maps", []):
         check_map(root, mp, maps)

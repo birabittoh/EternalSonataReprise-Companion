@@ -33,6 +33,7 @@ TILES = {
     "map": ("Mappe", "Cartes", "Karten", "Mapas", "マップ"),
     "sessions": ("Sessioni di brani musicali", "Sessions de partitions", "Partitur-Sessions",
                  "Sesiones de fragmentos de partitura", "スコアピースセッション"),
+    "trades": ("Missioni di scambio", "Quêtes d'échange", "Tauschquests", "Misiones de intercambio", "物々交換クエスト"),
     "equipment": ("Equipaggiamento", "Équipement", "Ausrüstung", "Equipo", "装備"),
     "goals:scorepieces": CATEGORIES["scorepieces"],
     "goals:battle": CATEGORIES["battle"],
@@ -57,6 +58,29 @@ TEXT = {
     "Session rewards collected": ("Ricompense delle sessioni ottenute", "Récompenses de session obtenues",
                                   "Gesammelte Session-Belohnungen", "Recompensas de sesión obtenidas", "獲得したセッション報酬"),
     "Score Pieces": CATEGORIES["scorepieces"],
+    # The trading quests (tools/gen_maps_pack.py trades()).
+    "Trading quests": TILES["trades"],
+    "Two chains of trades, each step needing the item from the one before. "
+    "The ticks follow the loaded save, so a new Encore run starts over.": (
+        "Due catene di scambi: ogni passo richiede l'oggetto del precedente. Le spunte seguono il "
+        "salvataggio caricato, quindi una nuova partita Encore riparte da zero.",
+        "Deux chaînes d'échanges : chaque étape demande l'objet de la précédente. Les coches suivent la "
+        "sauvegarde chargée, une nouvelle partie Encore repart donc de zéro.",
+        "Zwei Tauschketten: Jeder Schritt braucht den Gegenstand aus dem vorigen. Die Häkchen folgen dem "
+        "geladenen Spielstand, ein neuer Encore-Durchgang beginnt also von vorn.",
+        "Dos cadenas de intercambios: cada paso pide el objeto del anterior. Las marcas siguen la partida "
+        "cargada, así que una nueva partida Encore empieza de cero.",
+        "2つの物々交換の連鎖です。各段階では、前の段階で手に入れた物が必要です。チェックはロード中の"
+        "セーブデータに従うため、アンコールを始めると最初からになります。"),
+    "Trade items": ("Oggetti di scambio", "Objets d'échange", "Tauschgegenstände", "Objetos de intercambio", "交換アイテム"),
+    "Trade": ("Scambio", "Échange", "Tausch", "Intercambio", "交換"),
+    "Quest 1": ("Missione 1", "Quête 1", "Quest 1", "Misión 1", "クエスト1"),
+    "Quest 2": ("Missione 2", "Quête 2", "Quest 2", "Misión 2", "クエスト2"),
+    "20 monster photos": ("20 foto di mostri", "20 photos de monstres", "20 Monsterfotos", "20 fotos de monstruos", "モンスターの写真20枚"),
+    "Photo request accepted": ("Richiesta di foto accettata", "Demande de photos acceptée", "Fotowunsch angenommen",
+                               "Petición de fotos aceptada", "写真の依頼を引き受けた"),
+    "Rested at the hotel": ("Riposo in hotel", "Repos à l'hôtel", "Im Hotel übernachtet", "Descanso en el hotel", "ホテルで休んだ"),
+    "Seal opened": ("Sigillo aperto", "Sceau ouvert", "Siegel geöffnet", "Sello abierto", "封印が解けた"),
     # The equipment list (tools/gen_maps_pack.py equipment()).
     "Equipment": TILES["equipment"],
     "Weapons": ("Armi", "Armes", "Waffen", "Armas", "武器"),

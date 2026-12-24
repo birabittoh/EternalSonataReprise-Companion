@@ -213,6 +213,7 @@ home = {
         tile("map", "Maps", "map", "light"),
         tile("goals", "Score Pieces", "scorepieces", "light", "scorepieces"),
         tile("sessions", "Score piece sessions", "sessions", "light"),
+        tile("trades", "Trading quests", "items", "light"),
         tile("equipment", "Equipment", "battle", "light"),
         tile("goals", "Costumes", "costumes", "light", "costumes", ["ps3"]),
         tile("album", "Photos", "album", "light"),
@@ -261,11 +262,11 @@ def exp_levels():
 
 # Where a piece of equipment comes from, by the source kinds of tools/gen_maps_pack.py.
 SOURCE_KINDS = {"chest": "Chest", "hidden": "Hidden item", "unison": "Mysterious Unison", "session": "Session reward",
-                "shop": "Shop", "give": "Gift", "drop": "Enemy drop", "start": "Starting gear"}
+                "shop": "Shop", "give": "Gift", "drop": "Enemy drop", "start": "Starting gear", "trade": "Trade"}
 
 
-def build_pages(party, sessions, gear):
-    """recomp-companion pages: the party roster, the score piece sessions, the equipment and the album."""
+def build_pages(party, sessions, trades, trade_items, gear):
+    """recomp-companion pages: the party roster, the score piece sessions, the trading quests, the equipment and the album."""
     pages = []
     p = {"id": "party", "type": "roster", "title": "Party", "request": "party",
          "ability_kinds": [{"id": "light", "title": "Light", "icon": "sun", "shape": "circle", "color": "#e0a82e"},
@@ -303,6 +304,17 @@ def build_pages(party, sessions, gear):
                       "events": {"kind": "reward", "label": "Session reward", "merge_s": 120},
                       "collection": {"title": "Session rewards collected", "icon": "assets/icons/sessions.png"},
                       "entries": entries})
+    if trades:
+        page_of = {e["id"]: page for page, block in (("trade_items", trade_items), ("equipment", gear))
+                   for e in (block or {}).get("entries", [])}
+        def linked(r):
+            item = r.get("item")
+            r = {k: v for k, v in r.items() if k != "item"}
+            return {**r, "link": {"page": page_of[item], "id": item}} if item in page_of else r
+        pages.append({"id": "trades", "type": "checklist", **{k: v for k, v in trades.items() if k != "entries"},
+                      "entries": [{**e, "rewards": [linked(r) for r in e["rewards"]]} for e in trades["entries"]]})
+        if trade_items:
+            pages.append({"id": "trade_items", "type": "items", **trade_items, "kinds": SOURCE_KINDS})
     if gear:
         def source(src):
             if "challenge" not in src:
@@ -327,7 +339,7 @@ def build_pages(party, sessions, gear):
     return pages
 
 
-pack["pages"] = build_pages(None, None, None)
+pack["pages"] = build_pages(None, None, None, None, None)
 def magic_goals(party):
     """[(milestone, {code: title})]: one goal per castable magic, magic_<id>, which the game
     latches when the character learns it. Titles are the game's magic names."""
@@ -375,9 +387,11 @@ if ARGS.with_maps:
             pack["overview"] = world
         # Piece locations are game derived too: only the deploy form has them.
         sessions = gen_maps_pack.challenges(ROOT / "pack" / "maps")
+        trades = gen_maps_pack.trades(ROOT / "pack" / "maps")
+        trade_items = gen_maps_pack.trade_items(ROOT / "pack" / "maps")
         gear = gen_maps_pack.equipment(ROOT / "pack" / "maps")
         members = gen_maps_pack.party(ROOT / "pack" / "maps")
-        pack["pages"] = build_pages(members, sessions, gear)
+        pack["pages"] = build_pages(members, sessions, trades, trade_items, gear)
         if members:
             MAGIC = magic_goals(members)
             pack["milestones"] = ms + [g for g, _tr in MAGIC]

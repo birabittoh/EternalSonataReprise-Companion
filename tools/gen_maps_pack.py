@@ -289,6 +289,159 @@ def challenges(maps_dir):
     }
 
 
+# --- trading quests -----------------------------------------------------------
+
+TRADES_TEXT = ("Two chains of trades, each step needing the item from the one before. "
+               "The ticks follow the loaded save, so a new Encore run starts over.")
+TRADE_TEXT = {"photos": "20 monster photos", "accepted": "Photo request accepted",
+              "rested": "Rested at the hotel", "seal": "Seal opened"}
+
+
+def trade_text(v):
+    """An authored string of i18n_ui.TEXT with its translations."""
+    en = TRADE_TEXT[v]
+    return l10n.L(en, dict(zip(l10n.CODES, i18n_ui.TEXT[en])))
+
+
+def load_trades(rel_dir):
+    f = rel_dir / "trades.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else []
+
+
+def trade_place(t):
+    """`Quest 1, <area>` of a trade."""
+    m = t["markers"][0]
+    tr = {c: v["label"] for c, v in m.get("tr", {}).items()}
+    # A name that is the same in a language has no translation; the English stands in.
+    return l10n.fmt("trade_place", t["quest"], l10n.L(m["title"], {c: tr.get(c, m["title"]) for c in l10n.CODES}))
+
+
+def trade_pins(t, have):
+    return [{"map_id": m["map"], "x": round(m["px"]), "y": round(m["py"])}
+            for m in t["markers"] if "px" in m and m["map"] in have]
+
+
+def trade_entry(t, have, rel, texts, source):
+    """One checklist entry: the item needed (ticked by the trade in `source` that
+    gives it), the steps in order, the item received last."""
+    names = item_names(rel)
+
+    def name(v):
+        return trade_text(v) if v in TRADE_TEXT else names.get(v) or f"Item {v}"
+
+    def step(title, flag, item=None):
+        texts.append(title)
+        r = {"title": str(title), "flag": flag, "tier": len(rewards) + 1, "items": []}
+        icon = item_icon(rel, item) if isinstance(item, int) else None
+        if icon:
+            r["icon"] = icon
+        if isinstance(item, int):
+            r["item"] = str(item)      # build_pages turns it into a link
+        rewards.append(r)
+
+    rewards = []
+    handed_over = {s["item"] for s in t["steps"]}
+    for v in t["take"]:
+        if isinstance(v, int) and v not in handed_over:
+            step(l10n.fmt("trade_needs", name(v)), source.get(v, t["flag"]), v)
+    for s in t["steps"]:
+        handed = s["kind"] == "handed"
+        step(l10n.fmt("trade_handed", name(s["item"])) if handed else trade_text(s["kind"]), s["flag"], s["item"])
+    step(name(t["give"]), t["flag"], t["give"])
+    title = l10n.changed(l10n.join(name(v) for v in t["take"]), name(t["give"]))
+    subtitle = trade_place(t)
+    texts += [title, subtitle]
+    e = {"id": t["id"], "title": str(title), "subtitle": str(subtitle)}
+    markers = trade_pins(t, have)
+    if markers:
+        e["markers"] = markers
+    e["rewards"] = rewards
+    return e
+
+
+def trades(maps_dir, texts=None):
+    """The `trades` checklist page from each release's trades.json, or None."""
+    texts = texts if texts is not None else []
+    per = {}
+    for rel in RELEASES:
+        d = maps_dir / rel
+        if not (d / "areas.json").is_file():
+            continue
+        have = {i for i in load_areas(d) if (d / f"{i}.webp").is_file()}
+        rows = load_trades(d)
+        source = {t["give"]: t["flag"] for t in rows}
+        for t in rows:
+            per.setdefault(t["id"], {})[rel] = trade_entry(t, have, rel, texts, source)
+    if not per:
+        return None
+    rels = [r for r in RELEASES if any(r in v for v in per.values())]
+    entries = []
+    for tid in sorted(per):
+        by_rel = per[tid]
+        e = dict(by_rel[next(r for r in rels if r in by_rel)])
+        mk = merge_markers({r: v.get("markers", []) for r, v in by_rel.items()})
+        if mk:
+            e["markers"] = mk
+        e["rewards"] = merge_markers({r: v["rewards"] for r, v in by_rel.items()})
+        if len(by_rel) < len(rels):
+            e["variants"] = [r for r in rels if r in by_rel]
+        entries.append(e)
+    return {"title": "Trading quests", "description": TRADES_TEXT, "entries": entries}
+
+
+def trade_items(maps_dir, texts=None):
+    """The `trade_items` items page: every traded item that is not equipment,
+    with the trade that gives it or the enemy that drops it, or None."""
+    texts = texts if texts is not None else []
+    per = {}
+    for rel in RELEASES:
+        d = maps_dir / rel
+        rows = load_trades(d)
+        if not rows or not (d / "areas.json").is_file() or not (d / "equipment.json").is_file():
+            continue
+        have = {i for i in load_areas(d) if (d / f"{i}.webp").is_file()}
+        quest = {}
+        for t in rows:
+            for v in t["take"] + [t["give"]]:
+                if isinstance(v, int):
+                    quest.setdefault(v, t["quest"])
+        eq, found = equipment_sources(d, set(quest))
+        gear = {i["id"] for i in eq["items"]}
+        for order, (item, q) in enumerate(quest.items(), 1):
+            if item in gear:
+                continue
+            title = item_names(rel).get(item) or f"Item {item}"
+            sources = []
+            for t in rows:
+                if t["give"] == item:
+                    where = trade_place(t)
+                    texts.append(where)
+                    sources.append({"kind": "trade", "title": str(where), "flag": t["flag"],
+                                    "link": {"page": "trades", "id": t["id"]}, "markers": trade_pins(t, have)})
+            for s in found.get(item, []):
+                if s["kind"] != "give":        # the trade itself, seen as an NPC give
+                    texts.append(s["title"])
+                    sources.append({**s, "title": str(s["title"])})
+            texts.append(title)
+            e = {"id": str(item), "title": str(title), "group": f"quest_{q}", "order": order, "sources": sources}
+            icon = item_icon(rel, item)
+            if icon:
+                e["icon"] = icon
+            per.setdefault(item, {})[rel] = e
+    if not per:
+        return None
+    rels = [r for r in RELEASES if any(r in v for v in per.values())]
+    entries = []
+    for by_rel in per.values():
+        e = dict(by_rel[next(r for r in rels if r in by_rel)])
+        e["sources"] = merge_markers({r: v["sources"] for r, v in by_rel.items()})
+        if len(by_rel) < len(rels):
+            e["variants"] = [r for r in rels if r in by_rel]
+        entries.append(e)
+    return {"title": "Trade items", "groups": [{"id": f"quest_{q}", "title": f"Quest {q}"} for q in (1, 2)],
+            "entries": entries}
+
+
 # --- equipment ---------------------------------------------------------------
 
 EQUIP_GROUPS = (("weapon", "Weapons"), ("armor", "Armor"), ("accessory", "Accessories"))
@@ -353,15 +506,16 @@ def enemy_drops(eq, ents, events, have, add, pin):
             add(item, "drop", name)
 
 
-def equipment_sources(d):
-    """(equipment.json, {item id: [source]}) of one release, with L titles."""
+def equipment_sources(d, wanted=None):
+    """(equipment.json, {item id: [source]}) of one release, with L titles.
+    `wanted` picks the item ids, the equipment by default."""
     eq = json.loads((d / "equipment.json").read_text(encoding="utf-8"))
     areas = merged_areas(d, load_areas(d))
     have = {i: a for i, a in areas.items() if (d / f"{image_name(areas, i)}.webp").is_file()}
     ents_file = d / "entities.json"
     ents = merged_entities(d, json.loads(ents_file.read_text(encoding="utf-8")) if ents_file.is_file() else {})
     unison = unison_specs(d)
-    wanted = {i["id"] for i in eq["items"]}
+    wanted = wanted or {i["id"] for i in eq["items"]}
     out = {}
 
     def add(item, kind, title, flag=None, challenge=None, marker=None):
@@ -929,6 +1083,8 @@ def strings(maps_dir):
     texts = []
     equipment(maps_dir, texts)
     party(maps_dir, texts)
+    trades(maps_dir, texts)
+    trade_items(maps_dir, texts)
     for t in texts:
         if isinstance(t, l10n.L):
             for c in l10n.CODES:
