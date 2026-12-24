@@ -55,6 +55,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 ICONS = {
     "overview": (274, (128, 64)),
     "scorepieces": (105, (64, 64)),
+    "music": (107, (64, 64)),
     "sessions": (108, (64, 64)),
     "party": (104, (64, 64)),
     "daily": (88, (48, 48)),
